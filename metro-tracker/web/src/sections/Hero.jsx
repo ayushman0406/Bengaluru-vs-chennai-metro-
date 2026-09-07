@@ -1,210 +1,273 @@
-import { CITIES, COMBINED, SCORE, UPDATED_LABEL } from '../data/overview.js';
-import CentralMetroTrain from '../components/CentralMetroTrain.jsx';
-import { Badge } from '../components/ui.jsx';
-import { useMouseGlow } from '../lib/useMouseGlow.js';
-
-function CityDossier({ city }) {
-  const isBLR = city.code === 'BLR';
-  const { ref, onMouseMove } = useMouseGlow();
-  const accentColor = isBLR ? 'var(--blr)' : 'var(--maa)';
-  const borderHighlight = isBLR ? 'rgba(37, 99, 235, 0.35)' : 'rgba(234, 88, 12, 0.35)';
-  const glowShadow = isBLR
-    ? '0 10px 30px -5px rgba(37, 99, 235, 0.08)'
-    : '0 10px 30px -5px rgba(234, 88, 12, 0.08)';
-
-  const deliveredPct = ((city.openKm / city.sanctionedKm) * 100).toFixed(1);
-
-  return (
-    <article
-      ref={ref}
-      onMouseMove={onMouseMove}
-      className="spotlight-card relative overflow-hidden bg-white border border-slate-200 rounded-2xl p-6 sm:p-7 group transition-all duration-300"
-      style={{
-        boxShadow: glowShadow,
-        borderColor: borderHighlight,
-      }}
-    >
-      {/* City identity banner */}
-      <div className="relative z-10 flex flex-wrap items-start justify-between gap-4 border-b border-slate-100 pb-5">
-        <div className="flex items-center gap-3.5">
-          <div
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl font-bold font-fig text-sm shadow-sm transition-transform group-hover:scale-105"
-            style={{
-              background: `linear-gradient(135deg, ${city.color} 0%, ${city.fill} 100%)`,
-              color: '#ffffff',
-            }}
-          >
-            {city.code}
-          </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <h2 className="text-xl font-bold tracking-tight text-slate-900">{city.name}</h2>
-              <Badge tone={isBLR ? 'blr' : 'maa'}>
-                {isBLR ? 'Leader on Scale' : 'Leader on Discipline'}
-              </Badge>
-            </div>
-            <p className="mt-0.5 text-xs text-slate-500">
-              {city.system} · <span className="text-slate-800 font-semibold">{city.agency}</span>
-            </p>
-          </div>
-        </div>
-
-        <div className="text-right">
-          <span className="font-fig text-sm font-bold text-rose-600">
-            {city.lateCorridors} of {city.totalCorridors}
-          </span>
-          <p className="text-[11px] text-slate-500 font-medium">corridors delayed</p>
-        </div>
-      </div>
-
-      {/* Primary discipline metrics */}
-      <div className="relative z-10 mt-6 grid grid-cols-2 gap-4 sm:gap-6">
-        <div className="rounded-xl border border-slate-100 bg-slate-50/80 p-4 transition-colors hover:border-amber-300">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-slate-500">Cost Escalation</span>
-            {city.worse.overrun && (
-              <span className="rounded bg-rose-100 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider text-rose-700">
-                Higher Overrun
-              </span>
-            )}
-          </div>
-          <p className="font-fig mt-2 text-2xl font-bold leading-none text-amber-700 sm:text-3xl">
-            <span className="text-lg font-normal text-amber-600 mr-0.5">₹</span>
-            {city.overrunCr.toLocaleString('en-IN')}
-            <span className="text-xs font-normal text-slate-500 ml-1">cr</span>
-          </p>
-          <p className="mt-2 text-xs font-medium text-slate-600">
-            +{city.overrunPct}% <span className="text-slate-400 font-normal">over sanction</span>
-          </p>
-        </div>
-
-        <div className="rounded-xl border border-slate-100 bg-slate-50/80 p-4 transition-colors hover:border-rose-300">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-slate-500">Total Delay</span>
-            {city.worse.delay && (
-              <span className="rounded bg-rose-100 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider text-rose-700">
-                Longer Delay
-              </span>
-            )}
-          </div>
-          <p className="font-fig mt-2 text-2xl font-bold leading-none text-rose-600 sm:text-3xl">
-            {city.yearsLate.toFixed(1)}
-            <span className="text-xs font-normal text-slate-500 ml-1">years</span>
-          </p>
-          <p className="mt-2 text-xs font-medium text-slate-600">
-            {city.delayMonths} <span className="text-slate-400 font-normal">corridor-months</span>
-          </p>
-        </div>
-      </div>
-
-      {/* Network delivery progress */}
-      <div className="relative z-10 mt-6 rounded-xl border border-slate-100 bg-slate-50/80 p-4">
-        <div className="flex items-baseline justify-between text-xs">
-          <span className="font-semibold text-slate-700">Sanctioned Network Built</span>
-          <span className="font-fig font-bold text-slate-900">
-            {deliveredPct}% <span className="text-slate-500 font-normal">({city.openKm} of {city.sanctionedKm} km)</span>
-          </span>
-        </div>
-        <div className="mt-2.5 h-2.5 w-full overflow-hidden rounded-full bg-slate-200 border border-slate-200">
-          <div
-            className="h-full rounded-full transition-all duration-700"
-            style={{
-              width: `${deliveredPct}%`,
-              background: `linear-gradient(90deg, ${city.color} 0%, ${city.fill} 100%)`,
-            }}
-          />
-        </div>
-        <div className="mt-3 flex items-center justify-between text-[11px] text-slate-500 font-medium">
-          <span>{city.stations} active stations</span>
-          <span>₹{city.costPerKm} cr / km</span>
-        </div>
-      </div>
-    </article>
-  );
-}
+import { useState } from 'react';
+import { CITIES, COMBINED, ROUNDS, SCORE, UPDATED_LABEL } from '../data/overview.js';
 
 export default function Hero() {
+  const [activeRoundId, setActiveRoundId] = useState(null);
+
   return (
-    <header id="top" className="relative min-h-[96svh] overflow-hidden pt-28 pb-16 bg-gradient-to-b from-white via-slate-50 to-white">
-      {/* Subtle Blueprint Rail Pattern Grid */}
+    <header id="scorecard" className="relative overflow-hidden pt-24 pb-16 sm:pt-28 sm:pb-20 bg-gradient-to-b from-white via-slate-50 to-white border-b border-slate-200">
+      {/* Editorial Watermark & Architectural Grid */}
       <div
         className="absolute inset-0 pointer-events-none opacity-40"
         style={{
-          backgroundImage: 'radial-gradient(#e2e8f0 1.5px, transparent 1.5px)',
+          backgroundImage: 'radial-gradient(#cbd5e1 1.2px, transparent 1.2px)',
           backgroundSize: '24px 24px',
         }}
       />
 
-      <div className="relative z-10 mx-auto w-full max-w-7xl px-4 sm:px-6">
-        {/* Editorial investigation flag */}
-        <div className="flex flex-wrap items-center justify-center gap-3">
-          <span className="inline-flex items-center gap-2 rounded-full border border-blue-200 bg-blue-50 px-3.5 py-1 text-xs font-semibold text-blue-700 shadow-xs">
-            <span className="h-2 w-2 rounded-full bg-blue-600 animate-pulse" />
-            Independent Civic Transport Audit
-          </span>
-          <span className="text-xs text-slate-500 font-medium">
-            Verified from BMRCL & CMRL disclosures · {UPDATED_LABEL}
-          </span>
+      <div className="relative z-10 mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
+        {/* Dateline & Editorial Masthead */}
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 border-b border-slate-200 pb-4 text-xs">
+          <div className="flex items-center gap-2 tracking-wider uppercase font-semibold text-slate-600">
+            <span className="h-2 w-2 rounded-full bg-slate-900" />
+            <span>Civic Transit Audit · Bengaluru vs Chennai</span>
+          </div>
+          <div className="font-fig text-slate-500 font-medium">
+            Published Public Record · {UPDATED_LABEL}
+          </div>
         </div>
 
-        {/* Monumental Headline */}
-        <div className="mt-7 mx-auto max-w-4xl text-center">
-          <h1 className="font-display text-4xl font-normal leading-[1.12] text-slate-900 sm:text-5xl md:text-[3.65rem] md:leading-[1.06] tracking-tight">
-            Neither city is winning.{' '}
-            <span className="block mt-2 text-slate-700">
-              <span className="font-fig text-rose-600 font-bold">
-                33.8 years
-              </span>{' '}
-              late.{' '}
-              <span className="font-fig text-amber-700 font-bold">
-                ₹31,200 crore
-              </span>{' '}
-              over budget.
-            </span>
+        {/* Title and Editorial Hook */}
+        <div className="mt-8 text-center max-w-3xl mx-auto">
+          <h1 className="font-display text-4xl sm:text-5xl lg:text-6xl font-normal text-slate-900 tracking-tight leading-[1.08]">
+            The Metro Scorecard
           </h1>
-          <p className="mt-5 text-base sm:text-lg text-slate-600 leading-relaxed max-w-3xl mx-auto">
-            A public record comparison scoring <strong>Namma Metro (Bengaluru)</strong> against{' '}
-            <strong>Chennai Metro</strong> across 8 rounds of delivery and financial discipline.
-            Bengaluru builds more; Chennai wastes less.
+          <p className="mt-4 text-base sm:text-lg text-slate-600 leading-relaxed font-normal">
+            A head-to-head public performance audit scoring <strong>Bengaluru (Namma Metro)</strong> against{' '}
+            <strong>Chennai Metro</strong> across 8 rounds of delivery and fiscal discipline.
           </p>
         </div>
 
-        {/* The Huge Central Metro Train Feature */}
-        <div className="mt-8">
-          <CentralMetroTrain activeSection="hero" />
-        </div>
-
-        {/* Split City Dossiers flanking the train */}
-        <div className="mt-8 grid gap-6 md:grid-cols-2">
-          <CityDossier city={CITIES.BLR} />
-          <CityDossier city={CITIES.MAA} />
-        </div>
-
-        {/* Telemetry Summary Bar */}
-        <div className="mt-8 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-white/95 px-6 py-4 shadow-sm backdrop-blur-md">
-          <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs sm:text-sm">
-            <span className="flex items-center gap-2 font-bold text-slate-900">
-              <span className="h-2.5 w-2.5 rounded-full bg-emerald-500 shadow-xs" />
-              Current Standings:
-              <strong className="font-fig font-extrabold text-base">
-                <span className="text-[var(--blr)]">BLR {SCORE.blr}</span>
-                <span className="text-slate-400 mx-1.5">–</span>
-                <span className="text-[var(--maa)]">{SCORE.maa} MAA</span>
-              </strong>
-            </span>
-            <span className="hidden sm:inline text-slate-300">|</span>
-            <span className="text-slate-600 font-medium">
-              {COMBINED.opened24mKm} km delivered across both cities in the last 24 months
-            </span>
+        {/* ============================================================ */}
+        {/* THE MAIN SCOREBOARD (Above the Fold) */}
+        {/* ============================================================ */}
+        <div className="mt-10 rounded-2xl border-2 border-slate-200 bg-white p-6 sm:p-8 md:p-10 shadow-sm relative overflow-hidden">
+          {/* Subtle dual-color top highlight bar */}
+          <div className="absolute top-0 inset-x-0 h-1.5 flex">
+            <div className="w-1/2 bg-[var(--blr)]" />
+            <div className="w-1/2 bg-[var(--maa)]" />
           </div>
 
-          <a
-            href="#duel"
-            className="btn-tactile inline-flex items-center gap-1.5 text-xs font-bold text-blue-600 hover:text-blue-800"
-          >
-            <span>See the 8-round breakdown</span>
-            <span className="text-sm">↓</span>
-          </a>
+          {/* Header Row: City Names and Scores */}
+          <div className="grid grid-cols-1 md:grid-cols-[1fr_auto_1fr] items-center gap-6 sm:gap-8 pb-8 border-b border-slate-100">
+            {/* Bengaluru Column */}
+            <div className="flex flex-col md:items-start text-center md:text-left">
+              <div className="inline-flex items-center gap-2 self-center md:self-start">
+                <span className="h-3.5 w-3.5 rounded-full bg-[var(--blr)]" />
+                <span className="text-xs font-bold uppercase tracking-widest text-[var(--blr)]">
+                  {CITIES.BLR.agency} · {CITIES.BLR.system}
+                </span>
+              </div>
+              <h2 className="mt-1 text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+                Bengaluru
+              </h2>
+              <p className="mt-1 text-xs text-slate-500 font-medium">
+                Winner: Scale, Station Coverage, and Execution Pace
+              </p>
+
+              {/* Fast City Vital Signs */}
+              <div className="mt-5 grid grid-cols-2 gap-3 w-full sm:w-auto">
+                <div className="rounded-xl border border-slate-100 bg-slate-50/80 p-3">
+                  <div className="text-[11px] text-slate-500 font-medium">Track Built</div>
+                  <div className="font-fig text-xl font-bold text-slate-900">
+                    {CITIES.BLR.openKm} <span className="text-xs font-normal text-slate-500">km</span>
+                  </div>
+                  <div className="text-[10px] text-slate-500 font-medium mt-0.5">
+                    {CITIES.BLR.stations} active stations
+                  </div>
+                </div>
+
+                <div className="rounded-xl border border-slate-100 bg-slate-50/80 p-3">
+                  <div className="text-[11px] text-slate-500 font-medium">Cost Overrun</div>
+                  <div className="font-fig text-xl font-bold text-amber-700">
+                    +{(CITIES.BLR.overrunPct).toFixed(1)}%
+                  </div>
+                  <div className="text-[10px] text-slate-500 font-medium mt-0.5">
+                    ₹{CITIES.BLR.overrunCr.toLocaleString('en-IN')} cr excess
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Scoreboard Center Emblem */}
+            <div className="flex flex-col items-center justify-center px-4 py-2 text-center">
+              <div className="text-[10px] uppercase font-bold tracking-widest text-slate-400 mb-1">
+                Verified Standings
+              </div>
+              <div className="flex items-center gap-3 sm:gap-5 font-fig text-5xl sm:text-6xl md:text-7xl font-extrabold tracking-tight">
+                <span className="text-[var(--blr)]">{SCORE.blr}</span>
+                <span className="text-slate-300 font-light">–</span>
+                <span className="text-[var(--maa)]">{SCORE.maa}</span>
+              </div>
+              <div className="mt-2 text-xs font-bold text-slate-700 uppercase tracking-wider">
+                Bengaluru Leads by 2 Rounds
+              </div>
+              <div className="mt-1 text-[11px] text-slate-500">
+                8 metrics tested · 0 draws
+              </div>
+            </div>
+
+            {/* Chennai Column */}
+            <div className="flex flex-col md:items-end text-center md:text-right">
+              <div className="inline-flex items-center gap-2 self-center md:self-end">
+                <span className="text-xs font-bold uppercase tracking-widest text-[var(--maa)]">
+                  {CITIES.MAA.agency} · {CITIES.MAA.system}
+                </span>
+                <span className="h-3.5 w-3.5 rounded-full bg-[var(--maa)]" />
+              </div>
+              <h2 className="mt-1 text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+                Chennai
+              </h2>
+              <p className="mt-1 text-xs text-slate-500 font-medium">
+                Winner: Cost Control, Delay Debt, and Budget Restraint
+              </p>
+
+              {/* Fast City Vital Signs */}
+              <div className="mt-5 grid grid-cols-2 gap-3 w-full sm:w-auto">
+                <div className="rounded-xl border border-slate-100 bg-slate-50/80 p-3">
+                  <div className="text-[11px] text-slate-500 font-medium">Track Built</div>
+                  <div className="font-fig text-xl font-bold text-slate-900">
+                    {CITIES.MAA.openKm} <span className="text-xs font-normal text-slate-500">km</span>
+                  </div>
+                  <div className="text-[10px] text-slate-500 font-medium mt-0.5">
+                    {CITIES.MAA.stations} active stations
+                  </div>
+                </div>
+
+                <div className="rounded-xl border border-slate-100 bg-slate-50/80 p-3">
+                  <div className="text-[11px] text-slate-500 font-medium">Cost Overrun</div>
+                  <div className="font-fig text-xl font-bold text-emerald-700">
+                    +{(CITIES.MAA.overrunPct).toFixed(1)}%
+                  </div>
+                  <div className="text-[10px] text-slate-500 font-medium mt-0.5">
+                    ₹{CITIES.MAA.overrunCr.toLocaleString('en-IN')} cr excess
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* ============================================================ */}
+          {/* THE 8 ROUNDS MATCH BREAKDOWN GRID */}
+          {/* ============================================================ */}
+          <div className="mt-6">
+            <div className="flex items-center justify-between mb-4">
+              <span className="text-xs font-bold uppercase tracking-wider text-slate-700">
+                Round-by-Round Outcome (Click to Inspect)
+              </span>
+              <span className="text-xs text-slate-500 font-medium">
+                {SCORE.rounds} rounds scored against official disclosures
+              </span>
+            </div>
+
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3">
+              {ROUNDS.map((r, idx) => {
+                const isSelected = activeRoundId === r.id;
+                const isBLR = r.winner === 'BLR';
+
+                return (
+                  <button
+                    key={r.id}
+                    type="button"
+                    onClick={() => setActiveRoundId(isSelected ? null : r.id)}
+                    className={`text-left rounded-xl p-3 border transition-all duration-200 cursor-pointer ${
+                      isSelected
+                        ? 'border-slate-800 bg-slate-900 text-white shadow-md'
+                        : 'border-slate-200 bg-slate-50/70 hover:bg-white hover:border-slate-300 hover:shadow-xs text-slate-800'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider mb-1">
+                      <span className={isSelected ? 'text-slate-400' : 'text-slate-500'}>
+                        Round 0{idx + 1}
+                      </span>
+                      <span
+                        className="font-extrabold px-1.5 py-0.2 rounded"
+                        style={{
+                          backgroundColor: isSelected
+                            ? isBLR
+                              ? '#2563EB'
+                              : '#EA580C'
+                            : isBLR
+                            ? '#DBEAFE'
+                            : '#FFEDD5',
+                          color: isSelected
+                            ? '#FFFFFF'
+                            : isBLR
+                            ? '#1D4ED8'
+                            : '#C2410C',
+                        }}
+                      >
+                        ✓ {r.winner}
+                      </span>
+                    </div>
+
+                    <div className={`text-xs font-bold line-clamp-1 ${isSelected ? 'text-white' : 'text-slate-900'}`}>
+                      {r.name}
+                    </div>
+
+                    <div className="mt-2 flex items-center justify-between text-[11px] font-fig">
+                      <span className={isBLR ? 'font-bold text-blue-600 dark:text-blue-400' : isSelected ? 'text-slate-400' : 'text-slate-500'}>
+                        {r.blr.label}
+                      </span>
+                      <span className={isSelected ? 'text-slate-500' : 'text-slate-300'}>vs</span>
+                      <span className={!isBLR ? 'font-bold text-orange-600 dark:text-orange-400' : isSelected ? 'text-slate-400' : 'text-slate-500'}>
+                        {r.maa.label}
+                      </span>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Active Round Explanatory Card if Selected */}
+            {activeRoundId && (() => {
+              const r = ROUNDS.find((item) => item.id === activeRoundId);
+              if (!r) return null;
+              const isBLR = r.winner === 'BLR';
+              return (
+                <div className="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-4 transition-all animate-in fade-in duration-200">
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-2">
+                    <span className="font-bold text-xs text-slate-800">
+                      Detailed Ruling: {r.name}
+                    </span>
+                    <span
+                      className="text-xs font-bold px-2 py-0.5 rounded text-white"
+                      style={{ background: isBLR ? 'var(--blr)' : 'var(--maa)' }}
+                    >
+                      Winner: {isBLR ? 'Bengaluru (Namma Metro)' : 'Chennai Metro'}
+                    </span>
+                  </div>
+                  <p className="mt-2 text-xs text-slate-600 leading-relaxed font-medium">
+                    {r.note}
+                  </p>
+                  <div className="mt-3 grid grid-cols-2 gap-4 text-xs font-fig">
+                    <div className="rounded-lg bg-white p-2.5 border border-slate-200">
+                      <span className="text-slate-500 text-[10px] font-semibold uppercase block">Bengaluru</span>
+                      <span className="text-sm font-bold text-blue-700">{r.blr.label}</span>
+                    </div>
+                    <div className="rounded-lg bg-white p-2.5 border border-slate-200 text-right">
+                      <span className="text-slate-500 text-[10px] font-semibold uppercase block">Chennai</span>
+                      <span className="text-sm font-bold text-orange-700">{r.maa.label}</span>
+                    </div>
+                  </div>
+                </div>
+              );
+            })()}
+          </div>
+
+          {/* Quick takeaway summary strip */}
+          <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-slate-100 pt-4 text-xs text-slate-600">
+            <div className="flex items-center gap-2">
+              <span className="font-semibold text-slate-800">Key Takeaway:</span>
+              <span>Bengaluru delivered 96.1 km vs 54.1 km, but Chennai holds costs to +11.2% overrun vs Bengaluru's +28.2%.</span>
+            </div>
+            <a
+              href="#central-journey"
+              className="font-bold text-blue-600 hover:text-blue-800 flex items-center gap-1"
+            >
+              Ride the Central Journey Below ↓
+            </a>
+          </div>
         </div>
       </div>
     </header>
