@@ -15,7 +15,7 @@ export default function Sources() {
   );
 
   return (
-    <section id="sources" className="px-4 py-24 sm:px-6 bg-slate-50/50">
+    <section id="sources" className="px-4 py-24 sm:px-6 bg-transparent">
       <SectionHeader
         kicker="Audit Room & Methodology"
         title="Show Your Working"
@@ -24,7 +24,7 @@ export default function Sources() {
 
       <div className="mx-auto mt-12 max-w-5xl">
         {/* Navigation Tabs */}
-        <div className="flex flex-wrap items-center gap-1.5 rounded-2xl border border-slate-200 bg-white p-1.5 shadow-xs">
+        <div className="flex flex-wrap items-center gap-1.5 rounded-2xl border border-white/80 bg-white/80 backdrop-blur-md p-1.5 shadow-sm">
           {[
             { id: 'rules', label: 'Ground Rules' },
             { id: 'sources', label: `Scraped Endpoints (${SOURCES.length})` },

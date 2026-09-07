@@ -10,7 +10,6 @@ const BATTLES = [
     routeText: 'STAGE 01: HIGH-SPEED TRACK EXPANSION',
     speed: '88 km/h',
     viaductKm: 'PK-42.0',
-    image: '/assets/metro_curving_viaduct.jpg',
     verdict: 'Bengaluru has built significantly more track (96.1 km vs 54.1 km) and serves triple the daily commuters.',
     blr: {
       headline: '96.1 km in service',
@@ -45,7 +44,6 @@ const BATTLES = [
     routeText: 'STAGE 02: CAPITAL OVERRUN WEIGH-IN',
     speed: '74 km/h',
     viaductKm: 'CR-12.8',
-    image: '/assets/metro_studio_profile.jpg',
     verdict: 'Chennai restricted Phase 1 overrun to 11.2%, while Bengaluru ballooned by ₹22,030 cr (+28.2%).',
     blr: {
       headline: '₹22,030 cr overrun',
@@ -80,7 +78,6 @@ const BATTLES = [
     routeText: 'STAGE 03: SCHEDULE INTEGRITY & SIGNALS',
     speed: '62 km/h',
     viaductKm: 'DL-20.0',
-    image: '/assets/metro_rush_in.jpg',
     verdict: 'Neither city met original targets, but Chennai stayed much closer to its promised timeline.',
     blr: {
       headline: '20.0 years total delay',
@@ -143,23 +140,17 @@ export default function CentralMetroStory() {
 
   const cur = BATTLES[activeBattleIndex];
 
-  // Dynamic 3D transform calculations driven by scroll
-  const trainTranslateX = Math.sin(scrollProgress * Math.PI * 2) * 35;
-  const trainTranslateY = (scrollProgress - 0.5) * -25;
-  const trainScale = 1 + Math.sin(scrollProgress * Math.PI) * 0.08;
-  const trainRotateY = (scrollProgress - 0.5) * 12;
-
   return (
     <section
       id="central-journey"
       ref={sectionRef}
-      className="relative bg-slate-100 border-b border-slate-200 min-h-[260vh]"
+      className="relative min-h-[240vh]"
     >
-      {/* Sticky Viewport Stage */}
-      <div className="sticky top-16 h-[calc(100vh-4rem)] flex flex-col justify-between overflow-hidden px-4 sm:px-6 lg:px-8 py-4">
+      {/* Sticky Viewport Stage where transparent content sits in front of the metro */}
+      <div className="sticky top-16 h-[calc(100vh-4rem)] flex flex-col justify-between overflow-hidden px-4 sm:px-6 lg:px-8 py-6">
         
         {/* Top Control Bar & Telemetry HUD */}
-        <div className="relative z-30 mx-auto w-full max-w-5xl flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white/90 px-4 sm:px-6 py-2.5 shadow-sm backdrop-blur-md">
+        <div className="relative z-30 mx-auto w-full max-w-5xl flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/80 bg-white/75 px-4 sm:px-6 py-2.5 shadow-sm backdrop-blur-md">
           <div className="flex items-center gap-2.5">
             <span className="h-2.5 w-2.5 rounded-full bg-emerald-500 animate-ping" />
             <span className="font-mono text-xs font-bold text-slate-800 tracking-wider">
@@ -168,7 +159,7 @@ export default function CentralMetroStory() {
           </div>
 
           {/* Interactive Chapter Selector Pills */}
-          <div className="flex items-center gap-1.5 bg-slate-100 p-1 rounded-full border border-slate-200">
+          <div className="flex items-center gap-1.5 bg-slate-100/80 p-1 rounded-full border border-slate-200">
             {BATTLES.map((b, idx) => {
               const isActive = activeBattleIndex === idx;
               return (
@@ -177,7 +168,6 @@ export default function CentralMetroStory() {
                   type="button"
                   onClick={() => {
                     setActiveBattleIndex(idx);
-                    // Smoothly scroll to that section proportion
                     if (sectionRef.current) {
                       const rect = sectionRef.current.getBoundingClientRect();
                       const totalDist = rect.height - window.innerHeight;
@@ -185,7 +175,7 @@ export default function CentralMetroStory() {
                       window.scrollTo({ top: targetTop, behavior: 'smooth' });
                     }
                   }}
-                  className={`btn-tactile rounded-full px-3 py-1 text-xs font-bold transition-all cursor-pointer ${
+                  className={`btn-tactile rounded-full px-3.5 py-1 text-xs font-bold transition-all cursor-pointer ${
                     isActive
                       ? 'bg-slate-900 text-white shadow-xs'
                       : 'text-slate-600 hover:text-slate-900 hover:bg-white/80'
@@ -200,43 +190,22 @@ export default function CentralMetroStory() {
 
           <div className="flex items-center gap-3 font-mono text-xs">
             <span className="text-slate-500 hidden md:inline">{cur.viaductKm}</span>
-            <span className="font-fig font-bold text-slate-900 bg-slate-50 px-2.5 py-0.5 rounded border border-slate-200">
+            <span className="font-fig font-bold text-slate-900 bg-white px-2.5 py-0.5 rounded border border-slate-200">
               <span className="text-blue-600">{cur.speed}</span>
             </span>
           </div>
         </div>
 
         {/* ============================================================ */}
-        {/* THE CENTER STAGE: METRO TRAIN IN BACKGROUND / MID-GROUND */}
-        {/* ============================================================ */}
-        <div className="perspective-stage absolute inset-0 flex items-center justify-center pointer-events-none overflow-hidden z-10">
-          <div
-            className="relative w-full max-w-6xl px-4 flex items-center justify-center transition-transform duration-300 ease-out"
-            style={{
-              transform: `perspective(1000px) rotateY(${trainRotateY}deg) scale(${trainScale}) translateX(${trainTranslateX}px) translateY(${trainTranslateY}px)`,
-            }}
-          >
-            {/* The Active Angle of the Metro Train */}
-            <img
-              src={cur.image}
-              alt="Aerodynamic modern rapid transit train"
-              className="w-full h-auto max-h-[520px] object-contain drop-shadow-[0_25px_35px_rgba(0,0,0,0.25)] transition-opacity duration-500 ease-in-out"
-            />
-            {/* Ambient floor shadow */}
-            <div className="absolute -bottom-8 inset-x-20 h-10 rounded-full bg-slate-900/15 blur-2xl" />
-          </div>
-        </div>
-
-        {/* ============================================================ */}
-        {/* FOREGROUND: NEW CONTENT DISPLAYED DIRECTLY IN FRONT OF TRAIN */}
+        {/* FOREGROUND: TRANSPARENT CONTENT DISPLAYED DIRECTLY IN FRONT */}
         {/* ============================================================ */}
         <div className="relative z-20 mx-auto w-full max-w-5xl my-auto pointer-events-auto">
-          <div className="rounded-3xl border-2 border-slate-200/90 bg-white/95 p-6 sm:p-8 shadow-2xl backdrop-blur-xl transition-all duration-500 animate-in fade-in zoom-in-95">
+          <div className="rounded-3xl border-2 border-white/80 bg-white/80 p-6 sm:p-8 shadow-2xl backdrop-blur-xl transition-all duration-500 animate-in fade-in zoom-in-95">
             {/* Card Header: Battle Name and Decision */}
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-4">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200/70 pb-4">
               <div>
                 <span className="text-xs font-bold uppercase tracking-widest text-slate-500">
-                  Round 0{activeBattleIndex + 1} Comparison
+                  Round 0{activeBattleIndex + 1} Head-to-Head Duel
                 </span>
                 <h3 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight mt-0.5">
                   {cur.title}
@@ -259,9 +228,9 @@ export default function CentralMetroStory() {
             <div className="mt-6 grid grid-cols-1 md:grid-cols-2 gap-6">
               
               {/* Bengaluru Panel */}
-              <div className="rounded-2xl border border-slate-200 bg-slate-50/80 p-5 relative overflow-hidden transition-all hover:bg-white hover:shadow-sm">
+              <div className="rounded-2xl border border-white/80 bg-white/75 p-5 relative overflow-hidden transition-all hover:bg-white/90 hover:shadow-sm">
                 <div className="absolute top-0 left-0 w-2 h-full bg-[var(--blr)]" />
-                <div className="flex items-center justify-between border-b border-slate-200 pb-2.5">
+                <div className="flex items-center justify-between border-b border-slate-200/70 pb-2.5">
                   <span className="font-fig font-bold text-xs text-[var(--blr)] uppercase tracking-wider">
                     Bengaluru · Namma Metro
                   </span>
@@ -277,7 +246,7 @@ export default function CentralMetroStory() {
                   <div className="font-fig text-2xl sm:text-3xl font-bold text-slate-900">
                     {cur.blr.headline}
                   </div>
-                  <div className="text-xs text-slate-500 font-medium mt-0.5">
+                  <div className="text-xs text-slate-600 font-medium mt-0.5">
                     {cur.blr.sub}
                   </div>
                 </div>
@@ -302,9 +271,9 @@ export default function CentralMetroStory() {
               </div>
 
               {/* Chennai Panel */}
-              <div className="rounded-2xl border border-slate-200 bg-slate-50/80 p-5 relative overflow-hidden transition-all hover:bg-white hover:shadow-sm">
+              <div className="rounded-2xl border border-white/80 bg-white/75 p-5 relative overflow-hidden transition-all hover:bg-white/90 hover:shadow-sm">
                 <div className="absolute top-0 right-0 w-2 h-full bg-[var(--maa)]" />
-                <div className="flex items-center justify-between border-b border-slate-200 pb-2.5">
+                <div className="flex items-center justify-between border-b border-slate-200/70 pb-2.5">
                   <span
                     className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded text-white"
                     style={{ background: cur.maa.tagColor }}
@@ -320,7 +289,7 @@ export default function CentralMetroStory() {
                   <div className="font-fig text-2xl sm:text-3xl font-bold text-slate-900">
                     {cur.maa.headline}
                   </div>
-                  <div className="text-xs text-slate-500 font-medium mt-0.5">
+                  <div className="text-xs text-slate-600 font-medium mt-0.5">
                     {cur.maa.sub}
                   </div>
                 </div>
@@ -347,13 +316,13 @@ export default function CentralMetroStory() {
             </div>
 
             {/* Bottom Verdict Line */}
-            <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 pt-3 text-xs text-slate-700 font-medium">
+            <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-slate-200/70 pt-3 text-xs text-slate-700 font-medium">
               <div className="flex items-center gap-2">
-                <span className="font-bold text-slate-900">Civic Audit Verdict:</span>
+                <span className="font-bold text-slate-900">Verdict:</span>
                 <span>{cur.verdict}</span>
               </div>
               <span className="font-fig text-slate-400">
-                Stage {activeBattleIndex + 1} of {BATTLES.length}
+                Battle {activeBattleIndex + 1} of {BATTLES.length}
               </span>
             </div>
           </div>
@@ -362,7 +331,7 @@ export default function CentralMetroStory() {
         {/* Bottom Progress Tracker */}
         <div className="relative z-30 mx-auto w-full max-w-5xl flex items-center justify-between gap-4 text-xs text-slate-500 font-medium pb-1">
           <span className="font-bold text-slate-800">Track Progress: Stage 0{activeBattleIndex + 1}</span>
-          <div className="flex-1 h-2 bg-slate-200 rounded-full overflow-hidden border border-slate-300">
+          <div className="flex-1 h-2 bg-white/80 rounded-full overflow-hidden border border-slate-300 backdrop-blur-md">
             <div
               className="h-full bg-slate-900 rounded-full transition-all duration-200"
               style={{ width: `${Math.max(12, scrollProgress * 100)}%` }}

@@ -49,10 +49,10 @@ function CityTimelineCard({ code, totals, since }) {
     <div
       ref={ref}
       onMouseMove={onMouseMove}
-      className={`spotlight-card hairline-card bg-white p-5 sm:p-6 border rounded-2xl transition-all duration-300 ${
+      className={`spotlight-card hairline-card bg-white/80 backdrop-blur-xl p-5 sm:p-6 border rounded-2xl transition-all duration-300 shadow-lg ${
         isBLR
-          ? 'border-blue-200 hover:border-blue-300 shadow-xs'
-          : 'border-orange-200 hover:border-orange-300 shadow-xs'
+          ? 'border-white/80 hover:border-blue-300 shadow-xs'
+          : 'border-white/80 hover:border-orange-300 shadow-xs'
       }`}
     >
       <div className="flex items-center justify-between">
@@ -158,7 +158,7 @@ export default function Timeline() {
   const since = series[0]?.month ?? '—';
 
   return (
-    <section id="timeline" className="px-4 py-24 sm:px-6 bg-slate-50/50">
+    <section id="timeline" className="px-4 py-24 sm:px-6 bg-transparent">
       <SectionHeader
         kicker="Physical Expansion & Momentum"
         title="Who is Actually Laying Track"
@@ -221,7 +221,7 @@ export default function Timeline() {
         </div>
 
         {/* The Primary Chart Area */}
-        <div className="hairline-card bg-white border border-slate-200 rounded-2xl mt-8 p-6 shadow-sm">
+        <div className="hairline-card bg-white/80 backdrop-blur-xl border border-white/80 rounded-2xl mt-8 p-6 shadow-xl">
           <div className="flex items-center justify-between border-b border-slate-100 pb-3">
             <h4 className="text-sm font-bold text-slate-900">
               {chartView === 'cumulative'
