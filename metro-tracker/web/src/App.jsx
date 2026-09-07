@@ -6,6 +6,7 @@ import Delays from './sections/Delays.jsx';
 import Timeline from './sections/Timeline.jsx';
 import Corridors from './sections/Corridors.jsx';
 import Sources from './sections/Sources.jsx';
+import CentralTrackSpine from './components/CentralTrackSpine.jsx';
 
 export default function App() {
   return (
@@ -14,6 +15,7 @@ export default function App() {
         Skip to content
       </a>
       <Nav />
+      <CentralTrackSpine />
       <main id="main">
         <Hero />
         <Duel />
