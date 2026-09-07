@@ -6,13 +6,13 @@ const BATTLES = [
     id: 'scale',
     number: '01',
     title: 'Network Scale & Track Reach',
-    kicker: 'Battle Winner: Bengaluru (+42.0 km lead)',
-    routeText: 'STAGE 01: HIGH-SPEED TRACK EXPANSION',
+    kicker: 'Round Winner: Bengaluru (+42.0 km lead)',
+    routeText: 'BATTLE 01 // TRACK NETWORK SCALE',
     speed: '88 km/h',
-    viaductKm: 'PK-42.0',
-    verdict: 'Bengaluru has built significantly more track (96.1 km vs 54.1 km) and serves triple the daily commuters.',
+    viaductKm: 'KM-96.1 // KM-54.1',
+    verdict: 'Bengaluru has built significantly more track and moves triple the daily commuters.',
     blr: {
-      headline: '96.1 km in service',
+      headline: '96.1 km built',
       sub: '37.6% of sanctioned network built',
       points: [
         { label: 'Operational Route', val: '96.1 km', highlight: true },
@@ -24,7 +24,7 @@ const BATTLES = [
       tagColor: 'var(--blr)',
     },
     maa: {
-      headline: '54.1 km in service',
+      headline: '54.1 km built',
       sub: '31.3% of sanctioned network built',
       points: [
         { label: 'Operational Route', val: '54.1 km', highlight: false },
@@ -40,11 +40,11 @@ const BATTLES = [
     id: 'cost',
     number: '02',
     title: 'Financial Discipline & Overruns',
-    kicker: 'Battle Winner: Chennai (+17.0% lower overrun)',
-    routeText: 'STAGE 02: CAPITAL OVERRUN WEIGH-IN',
+    kicker: 'Round Winner: Chennai (+17.0% lower overrun)',
+    routeText: 'BATTLE 02 // CAPITAL & OVERRUN AUDIT',
     speed: '74 km/h',
-    viaductKm: 'CR-12.8',
-    verdict: 'Chennai restricted Phase 1 overrun to 11.2%, while Bengaluru ballooned by ₹22,030 cr (+28.2%).',
+    viaductKm: 'CR-12.8 // OVERRUN WEIGH-IN',
+    verdict: 'Chennai restricted Phase 1 overrun to 11.2%, while Bengaluru absorbed ₹22,030 cr (+28.2%) in taxpayer excess.',
     blr: {
       headline: '₹22,030 cr overrun',
       sub: '+28.2% above sanctioned budget',
@@ -74,11 +74,11 @@ const BATTLES = [
     id: 'delays',
     number: '03',
     title: 'Deadlines & Delay Debt',
-    kicker: 'Battle Winner: Chennai (-6.2 years less delay)',
-    routeText: 'STAGE 03: SCHEDULE INTEGRITY & SIGNALS',
+    kicker: 'Round Winner: Chennai (-6.2 years less delay)',
+    routeText: 'BATTLE 03 // SCHEDULE INTEGRITY & SLIPS',
     speed: '62 km/h',
-    viaductKm: 'DL-20.0',
-    verdict: 'Neither city met original targets, but Chennai stayed much closer to its promised timeline.',
+    viaductKm: 'DL-20.0 // DL-13.8 YRS',
+    verdict: 'Neither city met original delivery promises, but Chennai stayed substantially closer to schedule.',
     blr: {
       headline: '20.0 years total delay',
       sub: '240 corridor-months of slipped targets',
@@ -86,7 +86,7 @@ const BATTLES = [
         { label: 'Delayed Corridors', val: '5 of 7 corridors', highlight: false },
         { label: 'Avg Corridor Delay', val: '48 months', highlight: false },
         { label: 'Worst Single Slip', val: '72 mo (Green Ext)', highlight: false },
-        { label: 'Phase 2 Bottleneck', val: 'Rolling stock supply', highlight: false },
+        { label: 'Rolling Stock Bottleneck', val: 'Coach delivery lag', highlight: false },
       ],
       tag: 'Longer Slips',
       tagColor: '#dc2626',
@@ -98,7 +98,7 @@ const BATTLES = [
         { label: 'Delayed Corridors', val: '6 of 6 corridors', highlight: false },
         { label: 'Avg Corridor Delay', val: '28 months', highlight: true },
         { label: 'Worst Single Slip', val: '38 mo (Phase 1)', highlight: true },
-        { label: 'Driverless Tech', val: 'Phase 2 in work', highlight: false },
+        { label: 'Driverless Tech', val: 'Phase 2 underway', highlight: false },
       ],
       tag: 'Schedule Victor',
       tagColor: 'var(--maa)',
@@ -123,6 +123,7 @@ export default function CentralMetroStory() {
         const progress = Math.min(1, Math.max(0, scrolled / totalScrollable));
         setScrollProgress(progress);
 
+        // Map progress to the 3 pages
         if (progress < 0.33) {
           setActiveBattleIndex(0);
         } else if (progress < 0.67) {
@@ -144,22 +145,22 @@ export default function CentralMetroStory() {
     <section
       id="central-journey"
       ref={sectionRef}
-      className="relative min-h-[240vh]"
+      className="relative min-h-[260vh]"
     >
-      {/* Sticky Viewport Stage where transparent content sits in front of the metro */}
-      <div className="sticky top-16 h-[calc(100vh-4rem)] flex flex-col justify-between overflow-hidden px-4 sm:px-6 lg:px-8 py-6">
+      {/* Sticky Viewport Stage: Flanks the Turning Metro with Left & Right Cards */}
+      <div className="sticky top-16 h-[calc(100vh-4rem)] flex flex-col justify-between px-4 sm:px-6 lg:px-8 py-6 pointer-events-none">
         
-        {/* Top Control Bar & Telemetry HUD */}
-        <div className="relative z-30 mx-auto w-full max-w-5xl flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/80 bg-white/75 px-4 sm:px-6 py-2.5 shadow-sm backdrop-blur-md">
+        {/* Top Control Bar & Stage Selector (Automotive / Aircraft Product Bar) */}
+        <div className="relative z-30 mx-auto w-full max-w-7xl flex flex-wrap items-center justify-between gap-3 rounded-full border border-white/80 bg-white/60 px-5 py-2 shadow-sm backdrop-blur-xl pointer-events-auto">
           <div className="flex items-center gap-2.5">
-            <span className="h-2.5 w-2.5 rounded-full bg-emerald-500 animate-ping" />
+            <span className="h-2 w-2 rounded-full bg-emerald-500 animate-ping" />
             <span className="font-mono text-xs font-bold text-slate-800 tracking-wider">
               {cur.routeText}
             </span>
           </div>
 
-          {/* Interactive Chapter Selector Pills */}
-          <div className="flex items-center gap-1.5 bg-slate-100/80 p-1 rounded-full border border-slate-200">
+          {/* Page Indicators */}
+          <div className="flex items-center gap-1.5 bg-white/70 p-1 rounded-full border border-white/80">
             {BATTLES.map((b, idx) => {
               const isActive = activeBattleIndex === idx;
               return (
@@ -188,158 +189,146 @@ export default function CentralMetroStory() {
             })}
           </div>
 
-          <div className="flex items-center gap-3 font-mono text-xs">
-            <span className="text-slate-500 hidden md:inline">{cur.viaductKm}</span>
-            <span className="font-fig font-bold text-slate-900 bg-white px-2.5 py-0.5 rounded border border-slate-200">
-              <span className="text-blue-600">{cur.speed}</span>
+          <div className="flex items-center gap-2 font-mono text-xs text-slate-600">
+            <span className="font-fig font-bold text-slate-900 bg-white/80 px-2.5 py-0.5 rounded-full border border-white/80">
+              {cur.kicker}
             </span>
           </div>
         </div>
 
         {/* ============================================================ */}
-        {/* FOREGROUND: TRANSPARENT CONTENT DISPLAYED DIRECTLY IN FRONT */}
+        {/* BILATERAL POPPING CARDS: LEFT (BLR) & RIGHT (MAA) */}
         {/* ============================================================ */}
-        <div className="relative z-20 mx-auto w-full max-w-5xl my-auto pointer-events-auto">
-          <div className="rounded-3xl border-2 border-white/80 bg-white/80 p-6 sm:p-8 shadow-2xl backdrop-blur-xl transition-all duration-500 animate-in fade-in zoom-in-95">
-            {/* Card Header: Battle Name and Decision */}
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200/70 pb-4">
-              <div>
-                <span className="text-xs font-bold uppercase tracking-widest text-slate-500">
-                  Round 0{activeBattleIndex + 1} Head-to-Head Duel
-                </span>
-                <h3 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight mt-0.5">
-                  {cur.title}
-                </h3>
-              </div>
+        <div className="w-full max-w-7xl mx-auto my-auto grid grid-cols-1 lg:grid-cols-[340px_1fr_340px] items-center gap-6">
+          
+          {/* LEFT: BENGALURU BATTLE CARD (Pops up with animation) */}
+          <div
+            key={`blr-${activeBattleIndex}`}
+            className="pointer-events-auto transition-all duration-600 ease-[cubic-bezier(0.16,1,0.3,1)] animate-in fade-in slide-in-from-left-8 zoom-in-95"
+          >
+            <div className="rounded-3xl border border-white/75 bg-white/45 p-6 shadow-xl backdrop-blur-xl relative overflow-hidden transition-all hover:bg-white/60">
+              <div className="absolute top-0 left-0 w-2 h-full bg-[var(--blr)]" />
 
-              <div className="flex items-center gap-2">
-                <span
-                  className="rounded-full px-3.5 py-1 text-xs font-extrabold text-white shadow-xs"
-                  style={{
-                    backgroundColor: activeBattleIndex === 0 ? 'var(--blr)' : 'var(--maa)',
-                  }}
-                >
-                  ✓ {cur.kicker}
-                </span>
-              </div>
-            </div>
-
-            {/* Side-by-Side Dual City Stats */}
-            <div className="mt-6 grid grid-cols-1 md:grid-cols-2 gap-6">
-              
-              {/* Bengaluru Panel */}
-              <div className="rounded-2xl border border-white/80 bg-white/75 p-5 relative overflow-hidden transition-all hover:bg-white/90 hover:shadow-sm">
-                <div className="absolute top-0 left-0 w-2 h-full bg-[var(--blr)]" />
-                <div className="flex items-center justify-between border-b border-slate-200/70 pb-2.5">
-                  <span className="font-fig font-bold text-xs text-[var(--blr)] uppercase tracking-wider">
+              <div className="flex items-center justify-between border-b border-slate-200/50 pb-3">
+                <div>
+                  <span className="text-[10px] font-bold uppercase tracking-widest text-[var(--blr)] block">
                     Bengaluru · Namma Metro
                   </span>
-                  <span
-                    className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded text-white"
-                    style={{ background: cur.blr.tagColor }}
-                  >
-                    {cur.blr.tag}
-                  </span>
-                </div>
-
-                <div className="mt-3">
-                  <div className="font-fig text-2xl sm:text-3xl font-bold text-slate-900">
+                  <h3 className="text-2xl font-extrabold text-slate-900 tracking-tight mt-0.5">
                     {cur.blr.headline}
-                  </div>
-                  <div className="text-xs text-slate-600 font-medium mt-0.5">
-                    {cur.blr.sub}
-                  </div>
+                  </h3>
                 </div>
-
-                <div className="mt-4 space-y-2">
-                  {cur.blr.points.map((pt, i) => (
-                    <div
-                      key={i}
-                      className="flex items-center justify-between text-xs py-1 border-b border-slate-100"
-                    >
-                      <span className="text-slate-600 font-medium">{pt.label}</span>
-                      <span
-                        className={`font-fig font-bold ${
-                          pt.highlight ? 'text-blue-700 font-extrabold' : 'text-slate-900'
-                        }`}
-                      >
-                        {pt.val}
-                      </span>
-                    </div>
-                  ))}
-                </div>
+                <span
+                  className="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded text-white shadow-xs"
+                  style={{ background: cur.blr.tagColor }}
+                >
+                  {cur.blr.tag}
+                </span>
               </div>
 
-              {/* Chennai Panel */}
-              <div className="rounded-2xl border border-white/80 bg-white/75 p-5 relative overflow-hidden transition-all hover:bg-white/90 hover:shadow-sm">
-                <div className="absolute top-0 right-0 w-2 h-full bg-[var(--maa)]" />
-                <div className="flex items-center justify-between border-b border-slate-200/70 pb-2.5">
-                  <span
-                    className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded text-white"
-                    style={{ background: cur.maa.tagColor }}
+              <p className="mt-2 text-xs text-slate-600 font-medium">
+                {cur.blr.sub}
+              </p>
+
+              <div className="mt-4 space-y-2">
+                {cur.blr.points.map((pt, i) => (
+                  <div
+                    key={i}
+                    className="flex items-center justify-between text-xs py-1.5 px-2.5 rounded-xl bg-white/50 border border-white/70"
                   >
-                    {cur.maa.tag}
-                  </span>
-                  <span className="font-fig font-bold text-xs text-[var(--maa)] uppercase tracking-wider">
+                    <span className="text-slate-600 font-medium">{pt.label}</span>
+                    <span
+                      className={`font-fig font-bold ${
+                        pt.highlight ? 'text-blue-700 font-extrabold' : 'text-slate-900'
+                      }`}
+                    >
+                      {pt.val}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          {/* CENTER: UNOBSTRUCTED FOR THE BIG TURNING 3D METRO */}
+          <div className="hidden lg:flex flex-col items-center justify-center pointer-events-none">
+            {/* Center Stage Title Ribbon */}
+            <div className="rounded-full bg-white/60 border border-white/80 px-4 py-1 backdrop-blur-md text-xs font-bold text-slate-800 shadow-sm mb-4">
+              {cur.title}
+            </div>
+            <div className="h-44" />
+          </div>
+
+          {/* RIGHT: CHENNAI BATTLE CARD (Pops up with animation) */}
+          <div
+            key={`maa-${activeBattleIndex}`}
+            className="pointer-events-auto transition-all duration-600 ease-[cubic-bezier(0.16,1,0.3,1)] animate-in fade-in slide-in-from-right-8 zoom-in-95"
+          >
+            <div className="rounded-3xl border border-white/75 bg-white/45 p-6 shadow-xl backdrop-blur-xl relative overflow-hidden transition-all hover:bg-white/60">
+              <div className="absolute top-0 right-0 w-2 h-full bg-[var(--maa)]" />
+
+              <div className="flex items-center justify-between border-b border-slate-200/50 pb-3">
+                <span
+                  className="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded text-white shadow-xs"
+                  style={{ background: cur.maa.tagColor }}
+                >
+                  {cur.maa.tag}
+                </span>
+                <div className="text-right">
+                  <span className="text-[10px] font-bold uppercase tracking-widest text-[var(--maa)] block">
                     Chennai · CMRL
                   </span>
-                </div>
-
-                <div className="mt-3">
-                  <div className="font-fig text-2xl sm:text-3xl font-bold text-slate-900">
+                  <h3 className="text-2xl font-extrabold text-slate-900 tracking-tight mt-0.5">
                     {cur.maa.headline}
-                  </div>
-                  <div className="text-xs text-slate-600 font-medium mt-0.5">
-                    {cur.maa.sub}
-                  </div>
+                  </h3>
                 </div>
+              </div>
 
-                <div className="mt-4 space-y-2">
-                  {cur.maa.points.map((pt, i) => (
-                    <div
-                      key={i}
-                      className="flex items-center justify-between text-xs py-1 border-b border-slate-100"
+              <p className="mt-2 text-xs text-slate-600 font-medium text-right">
+                {cur.maa.sub}
+              </p>
+
+              <div className="mt-4 space-y-2">
+                {cur.maa.points.map((pt, i) => (
+                  <div
+                    key={i}
+                    className="flex items-center justify-between text-xs py-1.5 px-2.5 rounded-xl bg-white/50 border border-white/70"
+                  >
+                    <span
+                      className={`font-fig font-bold ${
+                        pt.highlight ? 'text-orange-700 font-extrabold' : 'text-slate-900'
+                      }`}
                     >
-                      <span className="text-slate-600 font-medium">{pt.label}</span>
-                      <span
-                        className={`font-fig font-bold ${
-                          pt.highlight ? 'text-orange-700 font-extrabold' : 'text-slate-900'
-                        }`}
-                      >
-                        {pt.val}
-                      </span>
-                    </div>
-                  ))}
-                </div>
+                      {pt.val}
+                    </span>
+                    <span className="text-slate-600 font-medium">{pt.label}</span>
+                  </div>
+                ))}
               </div>
-
-            </div>
-
-            {/* Bottom Verdict Line */}
-            <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-slate-200/70 pt-3 text-xs text-slate-700 font-medium">
-              <div className="flex items-center gap-2">
-                <span className="font-bold text-slate-900">Verdict:</span>
-                <span>{cur.verdict}</span>
-              </div>
-              <span className="font-fig text-slate-400">
-                Battle {activeBattleIndex + 1} of {BATTLES.length}
-              </span>
             </div>
           </div>
+
         </div>
 
-        {/* Bottom Progress Tracker */}
-        <div className="relative z-30 mx-auto w-full max-w-5xl flex items-center justify-between gap-4 text-xs text-slate-500 font-medium pb-1">
-          <span className="font-bold text-slate-800">Track Progress: Stage 0{activeBattleIndex + 1}</span>
-          <div className="flex-1 h-2 bg-white/80 rounded-full overflow-hidden border border-slate-300 backdrop-blur-md">
-            <div
-              className="h-full bg-slate-900 rounded-full transition-all duration-200"
-              style={{ width: `${Math.max(12, scrollProgress * 100)}%` }}
-            />
+        {/* Bottom Verdict Banner (Ultra-Transparent Glass Floating in Center) */}
+        <div className="relative z-30 mx-auto w-full max-w-4xl pointer-events-auto">
+          <div className="rounded-2xl border border-white/80 bg-white/60 px-5 py-3 shadow-lg backdrop-blur-xl flex flex-wrap items-center justify-between gap-3 text-xs text-slate-800">
+            <div className="flex items-center gap-2">
+              <span className="font-extrabold text-slate-900 uppercase tracking-wider">
+                Audit Verdict:
+              </span>
+              <span className="font-medium text-slate-700">{cur.verdict}</span>
+            </div>
+            <div className="flex items-center gap-3 text-slate-500 font-fig">
+              <span>Page {activeBattleIndex + 1} of {BATTLES.length}</span>
+              <div className="w-20 h-1.5 bg-slate-300/80 rounded-full overflow-hidden">
+                <div
+                  className="h-full bg-slate-900 rounded-full transition-all duration-300"
+                  style={{ width: `${((activeBattleIndex + 1) / BATTLES.length) * 100}%` }}
+                />
+              </div>
+            </div>
           </div>
-          <span className="font-fig font-bold text-slate-700">
-            {Math.round(scrollProgress * 100)}% Traversed
-          </span>
         </div>
 
       </div>
