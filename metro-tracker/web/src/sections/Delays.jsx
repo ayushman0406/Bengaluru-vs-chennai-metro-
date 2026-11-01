@@ -47,29 +47,29 @@ function GanttMatrix({ scrubberYear }) {
   }
 
   return (
-    <div className="hairline-card bg-white border border-slate-200 p-5 sm:p-6 rounded-2xl shadow-sm overflow-hidden">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
+    <div className="hairline-card bg-panel border border-line p-5 sm:p-6 rounded-xl shadow-sm overflow-hidden">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-4">
         <div>
-          <h4 className="text-sm sm:text-base font-bold text-slate-900">
+          <h4 className="text-sm sm:text-base font-bold text-ink">
             Corridor Delay Gantt Matrix
           </h4>
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-muted">
             Horizontal span represents time elapsed past the originally promised deadline. Bars respond dynamically to the Time Machine scrubber.
           </p>
         </div>
 
         {/* Legend */}
-        <div className="flex flex-wrap items-center gap-4 text-xs text-slate-600 font-medium">
+        <div className="flex flex-wrap items-center gap-4 text-xs text-ink-body font-medium">
           <span className="inline-flex items-center gap-1.5">
-            <span className="hatch hazard-pulse inline-block h-2.5 w-4 rounded-xs border border-rose-400 bg-rose-500" />
+            <span className="hatch hazard-pulse inline-block h-2.5 w-4 rounded-xs border border-late/50 bg-late" />
             Still Overrunning
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <span className="inline-block h-2.5 w-4 rounded-xs bg-slate-400" />
+            <span className="inline-block h-2.5 w-4 rounded-xs bg-muted" />
             Completed Late
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <span className="inline-block h-3 w-0.5 bg-amber-500" />
+            <span className="inline-block h-3 w-0.5 bg-over" />
             Scrubber ({Math.floor(scrubberYear)})
           </span>
         </div>
@@ -78,7 +78,7 @@ function GanttMatrix({ scrubberYear }) {
       <div className="mt-6 overflow-x-auto">
         <div className="min-w-[680px]">
           {/* Timeline Year Ticks */}
-          <div className="relative mb-3 h-5 text-[11px] font-fig text-slate-500 border-b border-slate-100">
+          <div className="relative mb-3 h-5 text-[11px] font-fig text-muted border-b border-line">
             {years.map(({ y, left }) => (
               <span key={y} className="absolute -translate-x-1/2 font-semibold" style={{ left: `${left}%` }}>
                 {y}
@@ -90,17 +90,17 @@ function GanttMatrix({ scrubberYear }) {
           <div className="relative space-y-2.5 py-1">
             {/* Today Beacon Line */}
             <div
-              className="pointer-events-none absolute inset-y-0 w-px border-r-2 border-dashed border-rose-400 z-10"
+              className="pointer-events-none absolute inset-y-0 w-px border-r-2 border-dashed border-late/50 z-10"
               style={{ left: `${todayX}%` }}
               title="Today (Aug 2026)"
             />
 
             {/* Dynamic Time Machine Scrubber Cursor */}
             <div
-              className="pointer-events-none absolute inset-y-0 w-0.5 bg-amber-500 z-20 transition-all duration-75"
+              className="pointer-events-none absolute inset-y-0 w-0.5 bg-over z-20 transition-all duration-75"
               style={{ left: `${scrubberX}%` }}
             >
-              <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 rounded-full bg-amber-500 px-1.5 py-0.5 text-[9px] font-fig font-bold text-white shadow-xs">
+              <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 rounded-full bg-over px-1.5 py-0.5 text-[9px] font-fig font-bold text-on-accent shadow-xs">
                 {Math.floor(scrubberYear)}
               </div>
             </div>
@@ -121,23 +121,23 @@ function GanttMatrix({ scrubberYear }) {
                   key={r.id}
                   className={`group flex items-center gap-3 rounded-lg py-1 px-2 transition-all ${
                     isOverrunningAtScrubber
-                      ? 'bg-rose-50 border-l-3 border-rose-600'
-                      : 'hover:bg-slate-50'
+                      ? 'bg-late/10 border-l-3 border-late/50'
+                      : 'hover:bg-panel-elevated'
                   }`}
                 >
                   <div className="flex w-44 shrink-0 items-center justify-end gap-1.5 truncate text-right text-xs">
-                    <span className={`text-[10px] font-bold ${isBLR ? 'text-blue-700' : 'text-orange-700'}`}>
+                    <span className={`text-[10px] font-bold ${isBLR ? 'text-blr' : 'text-maa'}`}>
                       {r.metro}
                     </span>
-                    <span className="truncate text-slate-700 font-semibold" title={r.name}>
+                    <span className="truncate text-ink-body font-semibold" title={r.name}>
                       {r.name}
                     </span>
                   </div>
 
-                  <div className="relative h-6 flex-1 bg-slate-100 rounded border border-slate-200 overflow-hidden">
+                  <div className="relative h-6 flex-1 bg-panel-elevated rounded border border-line overflow-hidden">
                     {/* Full Scheduled Delay Outline */}
                     <div
-                      className="absolute top-1 h-4 rounded-xs border border-slate-300 bg-slate-200/60"
+                      className="absolute top-1 h-4 rounded-xs border border-line-strong bg-line-strong/60"
                       style={{
                         left: `${left}%`,
                         width: `${totalWidth}%`,
@@ -149,8 +149,8 @@ function GanttMatrix({ scrubberYear }) {
                       <div
                         className={`absolute top-1 h-4 rounded-xs transition-all duration-150 ${
                           isOverrunningAtScrubber
-                            ? 'hatch hazard-pulse border border-rose-500'
-                            : 'border border-slate-400'
+                            ? 'hatch hazard-pulse border border-late/50'
+                            : 'border border-line-strong'
                         }`}
                         style={{
                           left: `${left}%`,
@@ -168,7 +168,7 @@ function GanttMatrix({ scrubberYear }) {
                     )}
                   </div>
 
-                  <span className="w-16 shrink-0 text-right font-fig text-xs font-bold text-rose-600">
+                  <span className="w-16 shrink-0 text-right font-fig text-xs font-bold text-late">
                     +{r.delayMonths}m
                   </span>
                 </div>
@@ -202,12 +202,12 @@ function CorridorDossierCard({ c, scrubberYear }) {
     <article
       ref={ref}
       onMouseMove={onMouseMove}
-      className={`spotlight-card hairline-card bg-white border border-slate-200 rounded-2xl p-5 h-full flex flex-col justify-between transition-all duration-200 ${
+      className={`spotlight-card hairline-card bg-panel border border-line rounded-xl p-5 h-full flex flex-col justify-between transition-all duration-200 ${
         scrubberTag?.tone === 'late'
           ? isBLR
-            ? 'hover:border-blue-300 shadow-sm'
-            : 'hover:border-orange-300 shadow-sm'
-          : 'hover:border-slate-300'
+            ? 'hover:border-blr/50 shadow-sm'
+            : 'hover:border-maa/50 shadow-sm'
+          : 'hover:border-line-strong'
       }`}
     >
       <div>
@@ -216,19 +216,19 @@ function CorridorDossierCard({ c, scrubberYear }) {
           <div className="flex items-center gap-2.5">
             <LineDot name={c.name} size="md" />
             <div>
-              <h4 className="font-bold text-slate-900 tracking-tight">{c.name}</h4>
-              <span className="text-xs text-slate-500">
+              <h4 className="font-bold text-ink tracking-tight">{c.name}</h4>
+              <span className="text-xs text-muted">
                 {isBLR ? 'Namma Metro' : 'Chennai Metro'} · {c.phase}
               </span>
             </div>
           </div>
 
           <div className="text-right">
-            <span className="font-fig text-base sm:text-lg font-bold text-rose-600">
+            <span className="font-fig text-base sm:text-lg font-bold text-late">
               +{c.delayLabel} late
             </span>
             {isRunning && (
-              <span className="mt-0.5 block text-[10px] font-bold uppercase tracking-wider text-amber-700 bg-amber-50 px-1.5 py-0.2 rounded border border-amber-200">
+              <span className="mt-0.5 block text-[10px] font-bold uppercase tracking-wider text-over bg-over/10 px-1.5 py-0.2 rounded border border-over/25">
                 Still Rising
               </span>
             )}
@@ -236,18 +236,18 @@ function CorridorDossierCard({ c, scrubberYear }) {
         </div>
 
         {/* Timeline Date Comparison Pill */}
-        <div className="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs">
-          <div className="flex items-center justify-between text-slate-600 font-fig">
+        <div className="mt-4 rounded-xl border border-line bg-panel-elevated p-3 text-xs">
+          <div className="flex items-center justify-between text-ink-body font-fig">
             <div>
-              <span className="block text-[10px] uppercase font-bold text-slate-400">Promised Deadline</span>
-              <strong className="text-slate-800 font-bold">{monthLabel(c.original)}</strong>
+              <span className="block text-[10px] uppercase font-bold text-muted">Promised Deadline</span>
+              <strong className="text-ink font-bold">{monthLabel(c.original)}</strong>
             </div>
-            <span className="text-slate-400">➔</span>
+            <span className="text-muted">➔</span>
             <div className="text-right">
-              <span className="block text-[10px] uppercase font-bold text-slate-400">
+              <span className="block text-[10px] uppercase font-bold text-muted">
                 {c.opened ? 'Actual Opening' : 'Now Expected'}
               </span>
-              <strong className={c.opened ? 'text-slate-900 font-bold' : 'text-amber-800 font-bold'}>
+              <strong className={c.opened ? 'text-ink font-bold' : 'text-over font-bold'}>
                 {monthLabel(c.opened || c.expected)}
               </strong>
             </div>
@@ -257,19 +257,19 @@ function CorridorDossierCard({ c, scrubberYear }) {
         {/* Dynamic Scrubber State Pill */}
         {scrubberTag && (
           <div className="mt-3 flex items-center justify-between text-[11px]">
-            <span className="text-slate-500 font-medium">Status in {Math.floor(scrubberYear)}:</span>
+            <span className="text-muted font-medium">Status in {Math.floor(scrubberYear)}:</span>
             <Badge tone={scrubberTag.tone}>{scrubberTag.text}</Badge>
           </div>
         )}
 
         {/* Rationale and Civic Insight */}
-        <p className="mt-3 text-xs leading-relaxed text-slate-600">
+        <p className="mt-3 text-xs leading-relaxed text-ink-body">
           {c.note}
         </p>
       </div>
 
       {/* Footer & Source Link */}
-      <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3 text-[11px] text-slate-500">
+      <div className="mt-4 flex items-center justify-between border-t border-line pt-3 text-[11px] text-muted">
         <Badge tone={c.status === 'Open' ? 'ok' : 'neutral'}>
           Status: {c.status}
         </Badge>
@@ -277,7 +277,7 @@ function CorridorDossierCard({ c, scrubberYear }) {
           href={c.source}
           target="_blank"
           rel="noreferrer"
-          className="btn-tactile font-semibold text-blue-600 hover:text-blue-800 underline-offset-2 hover:underline inline-flex items-center gap-1"
+          className="btn-tactile font-semibold text-blr hover:text-blr underline-offset-2 hover:underline inline-flex items-center gap-1"
         >
           <span>Audit Source</span>
           <span>↗</span>
@@ -304,10 +304,10 @@ export default function Delays() {
   });
 
   return (
-    <section id="delays" className="px-4 py-24 sm:px-6 bg-white">
+    <section id="delays" className="px-4 py-16 sm:px-6 sm:py-24">
       <SectionHeader
         kicker="Schedule Integrity & Deadlines"
-        title="Whose Deadlines Mean Anything"
+        title="How far each deadline slipped"
         lede="Each bar begins at the deadline the corridor was originally promised to the public, and stretches to the date it actually opened — or, for those still under construction, the latest expected date. Drag the 15-year Time Machine to see how delay debt accumulated year by year."
       />
 
@@ -319,15 +319,15 @@ export default function Delays() {
         <GanttMatrix scrubberYear={scrubberYear} />
 
         {/* Filter Controls Toolbar */}
-        <div className="mt-12 flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 pb-4">
+        <div className="mt-12 flex flex-wrap items-center justify-between gap-4 border-b border-line pb-4">
           <div>
-            <h3 className="font-display text-2xl font-normal text-slate-900">Corridor Delay Dossiers</h3>
-            <p className="mt-0.5 text-xs text-slate-500">
+            <h3 className="font-display text-2xl font-normal text-ink">Corridor Delay Dossiers</h3>
+            <p className="mt-0.5 text-xs text-muted">
               Ranked from worst delay to least. {listed.length} late corridors on public record.
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-1.5 rounded-full border border-slate-200 bg-slate-100 p-1">
+          <div className="flex flex-wrap items-center gap-1.5 rounded-full border border-line bg-panel-elevated p-1">
             {[
               { id: 'all', label: 'All Corridors' },
               { id: 'running', label: 'Still Overrunning' },
@@ -341,8 +341,8 @@ export default function Delays() {
                 onClick={() => setFilter(t.id)}
                 className={`btn-tactile rounded-full px-3.5 py-1 text-xs font-semibold cursor-pointer ${
                   filter === t.id
-                    ? 'bg-white text-slate-900 shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900'
+                    ? 'bg-panel text-ink shadow-xs'
+                    : 'text-ink-body hover:text-ink'
                 }`}
               >
                 {t.label}

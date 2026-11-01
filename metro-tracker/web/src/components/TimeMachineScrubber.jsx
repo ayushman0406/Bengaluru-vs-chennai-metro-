@@ -117,11 +117,11 @@ export default function TimeMachineScrubber({ currentYear, onChange }) {
   const currentMonthLabel = `${monthNames[monthIndex]} ${displayYear}`;
 
   return (
-    <div className="relative overflow-hidden rounded-2xl border border-slate-200 bg-white p-5 sm:p-7 shadow-sm">
+    <div className="relative overflow-hidden rounded-xl border border-line bg-panel p-5 sm:p-7 shadow-sm">
       {/* Header Bar with Time Machine Badge and Play Controls */}
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-5">
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-line pb-5">
         <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50 border border-blue-200 text-blue-600 shadow-xs">
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blr/10 border border-blr/25 text-blr shadow-xs">
             <svg className="h-5 w-5 animate-spin" style={{ animationDuration: isPlaying ? '3s' : '0s' }} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <circle cx="12" cy="12" r="10" strokeDasharray="32" strokeDashoffset="8" />
               <path d="M12 6v6l4 2" />
@@ -129,10 +129,10 @@ export default function TimeMachineScrubber({ currentYear, onChange }) {
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <span className="kicker text-[10px] tracking-widest text-blue-700 font-bold">Interactive Simulation</span>
-              <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
+              <span className="kicker text-[10px] tracking-widest text-blr font-bold">Interactive Simulation</span>
+              <span className="h-2 w-2 rounded-full bg-ok animate-pulse" />
             </div>
-            <h4 className="text-base sm:text-lg font-bold text-slate-900 tracking-tight">
+            <h4 className="text-base sm:text-lg font-bold text-ink tracking-tight">
               15-Year Timeline Machine (2011 — 2026)
             </h4>
           </div>
@@ -145,8 +145,8 @@ export default function TimeMachineScrubber({ currentYear, onChange }) {
             onClick={() => setIsPlaying((p) => !p)}
             className={`btn-tactile flex items-center gap-2 rounded-full px-4 py-1.5 text-xs font-bold cursor-pointer transition-all ${
               isPlaying
-                ? 'bg-rose-600 text-white shadow-xs'
-                : 'bg-gradient-to-r from-blue-600 to-orange-600 text-white shadow-xs hover:opacity-95'
+                ? 'bg-late text-on-accent shadow-xs'
+                : 'bg-gradient-to-r from-blr to-maa text-on-accent shadow-xs hover:opacity-95'
             }`}
           >
             {isPlaying ? (
@@ -170,7 +170,7 @@ export default function TimeMachineScrubber({ currentYear, onChange }) {
           <button
             type="button"
             onClick={() => setPlaybackSpeed((s) => (s === 1 ? 2 : s === 2 ? 3 : 1))}
-            className="btn-tactile rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-fig font-bold text-slate-700 hover:bg-slate-100"
+            className="btn-tactile rounded-full border border-line bg-panel-elevated px-2.5 py-1 text-[11px] font-fig font-bold text-ink-body hover:bg-panel-elevated"
           >
             {playbackSpeed}x
           </button>
@@ -181,7 +181,7 @@ export default function TimeMachineScrubber({ currentYear, onChange }) {
               setIsPlaying(false);
               onChange(2026.65);
             }}
-            className="btn-tactile rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+            className="btn-tactile rounded-full border border-line bg-panel-elevated px-2.5 py-1 text-[11px] font-medium text-ink-body hover:bg-panel-elevated hover:text-ink"
           >
             Present
           </button>
@@ -191,53 +191,53 @@ export default function TimeMachineScrubber({ currentYear, onChange }) {
       {/* Ticking Date & Real-Time Impact Counters */}
       <div className="mt-5 grid grid-cols-2 sm:grid-cols-4 gap-3">
         {/* Current Date Display */}
-        <div className="rounded-xl border border-slate-200 bg-slate-50/80 p-3">
-          <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Simulation Date</span>
-          <p className="font-fig mt-1 text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">
+        <div className="rounded-xl border border-line bg-panel-elevated/80 p-3">
+          <span className="text-[10px] font-bold uppercase tracking-wider text-muted">Simulation Date</span>
+          <p className="font-fig mt-1 text-xl sm:text-2xl font-extrabold text-ink tracking-tight">
             {currentMonthLabel}
           </p>
-          <span className="text-[11px] text-slate-500">
+          <span className="text-[11px] text-muted">
             {currentYear >= 2026.6 ? 'Live Snapshot Target' : 'Historical Reconstruction'}
           </span>
         </div>
 
         {/* BLR vs MAA Delay Debt Ticker */}
-        <div className="rounded-xl border border-rose-200 bg-rose-50/70 p-3">
+        <div className="rounded-xl border border-late/25 bg-late/10 p-3">
           <div className="flex items-center justify-between">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-rose-800">Accumulated Delay Debt</span>
-            <span className="text-[10px] font-bold text-rose-700">BLR / MAA</span>
+            <span className="text-[10px] font-bold uppercase tracking-wider text-late">Accumulated Delay Debt</span>
+            <span className="text-[10px] font-bold text-late">BLR / MAA</span>
           </div>
           <div className="font-fig mt-1 flex items-baseline gap-1.5 text-xl sm:text-2xl font-bold">
-            <span className="text-blue-700">+{stats.blrDelayDebt}m</span>
-            <span className="text-slate-400 text-sm font-normal">vs</span>
-            <span className="text-orange-700">+{stats.maaDelayDebt}m</span>
+            <span className="text-blr">+{stats.blrDelayDebt}m</span>
+            <span className="text-muted text-sm font-normal">vs</span>
+            <span className="text-maa">+{stats.maaDelayDebt}m</span>
           </div>
-          <span className="text-[11px] text-rose-700 font-medium">Corridor-months breached past target</span>
+          <span className="text-[11px] text-late font-medium">Corridor-months breached past target</span>
         </div>
 
         {/* BLR Operational Track */}
-        <div className="rounded-xl border border-blue-200 bg-blue-50/60 p-3">
-          <span className="text-[10px] font-bold uppercase tracking-wider text-blue-800">BLR In Service</span>
-          <p className="font-fig mt-1 text-xl sm:text-2xl font-extrabold text-blue-950">
-            {stats.blrKm} <span className="text-xs font-normal text-blue-700">km</span>
+        <div className="rounded-xl border border-blr/25 bg-blr/10 p-3">
+          <span className="text-[10px] font-bold uppercase tracking-wider text-blr">BLR In Service</span>
+          <p className="font-fig mt-1 text-xl sm:text-2xl font-extrabold text-blr">
+            {stats.blrKm} <span className="text-xs font-normal text-blr">km</span>
           </p>
-          <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-blue-200">
+          <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-blr/20">
             <div
-              className="h-full bg-blue-600 transition-all duration-150"
+              className="h-full bg-blr transition-all duration-150"
               style={{ width: `${(stats.blrKm / CITIES.BLR.openKm) * 100}%` }}
             />
           </div>
         </div>
 
         {/* MAA Operational Track */}
-        <div className="rounded-xl border border-orange-200 bg-orange-50/60 p-3">
-          <span className="text-[10px] font-bold uppercase tracking-wider text-orange-800">MAA In Service</span>
-          <p className="font-fig mt-1 text-xl sm:text-2xl font-extrabold text-orange-950">
-            {stats.maaKm} <span className="text-xs font-normal text-orange-700">km</span>
+        <div className="rounded-xl border border-maa/25 bg-maa/10 p-3">
+          <span className="text-[10px] font-bold uppercase tracking-wider text-maa">MAA In Service</span>
+          <p className="font-fig mt-1 text-xl sm:text-2xl font-extrabold text-maa">
+            {stats.maaKm} <span className="text-xs font-normal text-maa">km</span>
           </p>
-          <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-orange-200">
+          <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-maa/20">
             <div
-              className="h-full bg-orange-600 transition-all duration-150"
+              className="h-full bg-maa transition-all duration-150"
               style={{ width: `${(stats.maaKm / CITIES.MAA.openKm) * 100}%` }}
             />
           </div>
@@ -258,29 +258,29 @@ export default function TimeMachineScrubber({ currentYear, onChange }) {
               onChange(parseFloat(e.target.value));
             }}
             aria-label="Time machine year slider"
-            className="w-full h-2.5 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-blue-600 transition-all duration-75 focus:outline-none"
+            className="w-full h-2.5 bg-line-strong rounded-lg appearance-none cursor-pointer accent-blr transition-all duration-75 focus:outline-none"
             style={{
-              background: `linear-gradient(to right, #2563EB 0%, #EA580C ${
+              background: `linear-gradient(to right, var(--blr) 0%, var(--maa) ${
                 ((currentYear - 2011) / (2026.65 - 2011)) * 100
-              }%, #E2E8F0 ${((currentYear - 2011) / (2026.65 - 2011)) * 100}%, #E2E8F0 100%)`,
+              }%, var(--line) ${((currentYear - 2011) / (2026.65 - 2011)) * 100}%, var(--line) 100%)`,
             }}
           />
         </div>
 
         {/* Year Ticks */}
-        <div className="mt-2 flex justify-between text-[11px] font-fig text-slate-500 font-medium">
+        <div className="mt-2 flex justify-between text-[11px] font-fig text-muted font-medium">
           <span>2011 (P1 Promises)</span>
           <span>2015</span>
           <span>2018</span>
           <span>2021</span>
           <span>2024</span>
-          <span className="text-slate-900 font-bold">2026 (Aug Snapshot)</span>
+          <span className="text-ink font-bold">2026 (Aug Snapshot)</span>
         </div>
       </div>
 
       {/* Milestone Jump Chips */}
       <div className="mt-5 flex flex-wrap items-center gap-1.5">
-        <span className="text-[10px] uppercase font-bold tracking-wider text-slate-400 mr-1">Milestones:</span>
+        <span className="text-[10px] uppercase font-bold tracking-wider text-muted mr-1">Milestones:</span>
         {KEY_MILESTONES.map((m) => {
           const isActive = Math.abs(currentYear - m.year) < 0.8;
           return (
@@ -294,8 +294,8 @@ export default function TimeMachineScrubber({ currentYear, onChange }) {
               title={m.note}
               className={`btn-tactile rounded-lg px-2.5 py-1 text-[11px] font-semibold transition-all ${
                 isActive
-                  ? 'bg-blue-600 text-white shadow-xs'
-                  : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                  ? 'bg-blr text-on-accent shadow-xs'
+                  : 'bg-panel-elevated text-ink-body hover:bg-line-strong'
               }`}
             >
               {m.label}

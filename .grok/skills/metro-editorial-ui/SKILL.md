@@ -8,49 +8,58 @@ description: >
 
 # Metro editorial UI
 
-Quiet dark data journalism. Type and numbers do the work. Decoration appears in the hero once.
+Quiet data journalism in light and dark. Type and numbers do the work. The train photo is the one decorative element.
 
 ## Tokens
 
-Owned here. Do not invent a second palette.
+Owned by `metro-tracker/web/src/index.css`. Do not invent a second palette. Use the Tailwind utilities (`text-ink`, `bg-panel`, `border-line`, `text-blr` …) or `var(--token)`. Never use raw `slate-*`, `blue-*` or hex colours in components.
 
-| Token | Value | Use |
-|---|---|---|
-| `--ink` | `#070A12` | Page |
-| `--panel` | `#0E1420` | Cards / wells |
-| `--line` | `rgba(148,163,184,0.16)` | Hairline borders |
-| `--blr` / `--blr-fill` | `#7C5CFC` / `#6D28D9` | Bengaluru |
-| `--maa` / `--maa-fill` | `#3B82F6` / `#2563EB` | Chennai |
-| `--late` | `#FB7185` | Delay / worse |
-| `--over` | `#FBBF24` | Cost overrun only |
-| `--ok` | `#34D399` | Leading — rare |
-| `--muted` | `#94A3B8` | Secondary text (must stay 4.5:1 on `--ink`) |
+| Token | Light | Dark | Use |
+|---|---|---|---|
+| `--page` | `#FAFAF7` | `#070A12` | Page |
+| `--panel` / `--panel-elevated` | `#FFFFFF` / `#F4F5F2` | `#0E1420` / `#131B2A` | Cards / wells |
+| `--ink` / `--ink-body` | `#0F172A` / `#334155` | `#E6EAF2` / `#C3CAD6` | Headings / body |
+| `--muted` | `#5B6474` | `#94A3B8` | Secondary text (≥ 4.5:1 on `--page`) |
+| `--line` / `--line-strong` | `#E3E5E8` / `#C9CED6` | slate 16% / 30% | Hairlines |
+| `--blr` | `#2563EB` | `#60A5FA` | Bengaluru |
+| `--maa` | `#EA580C` | `#FB923C` | Chennai |
+| `--late` | `#DC2626` | `#FB7185` | Delay / worse |
+| `--over` | `#B45309` | `#FBBF24` | Cost overrun only |
+| `--ok` | `#047857` | `#34D399` | Leading (rare) |
+| `--on-accent` | `#FFFFFF` | `#070A12` | Text on a city/status fill |
 
-Type: **Newsreader** for `h1`/`h2`, **Inter** for UI, **IBM Plex Mono** for figures (`font-fig`). Radius 12px cards, 999px pills. Section padding ~96px desktop / 64px mobile. Narrative `max-w-5xl`, tables `max-w-7xl`.
+City hue never changes between themes: blue = Bengaluru, orange = Chennai.
+
+Theme lives on `<html data-theme>`. An inline script in `index.html` sets it before first paint, and `ThemeToggle` saves the reader's choice.
+
+Type: **Newsreader** for `h1`/`h2`, **Inter** for UI, **IBM Plex Mono** for figures (`font-fig`). Cards use `.card` (12px radius, hairline, `--shadow`); pills are 999px. Section padding `py-16 sm:py-24`. Narrative `max-w-5xl`, tables `max-w-7xl`.
 
 ## Components
 
-- `SectionHeader`: kicker + display `h2` + one-line lede.
-- `Stat` / city strips: hairline + fill. No backdrop-blur except the sticky nav.
-- `DuelBar`: bars grow from a centre line. Winner opacity 1, loser ~0.4.
-- Charts: city colour = who. Hatch or end-cap = still overrunning. Custom tooltip (`ChartTooltip`), `--line` grid, no default Recharts chrome.
-- Source disagreements: a small marker that opens a note. Do not print "scrape: … needs review" as a second line in every cell.
+- `SectionHeader`: kicker, display `h2`, one-line lede. Headlines are questions or plain statements, never insults ("waste", "victor").
+- Battle and round figures come from `ROUNDS` via `src/data/battles.js`. Never hard-code a figure in JSX.
+- Winner rows: full opacity plus a "Leads" text label. Loser rows: ~0.55 opacity. Colour is never the only signal.
+- Charts: city colour = who. Hatch = still overrunning. Use `ChartTooltip`, a `--line` grid and `var(--…)` for fills and strokes.
+- Source disagreements: `SourceDiscrepancyBadge` (Escape closes it, focus returns to the button).
+- No `backdrop-blur` except the sticky nav.
 
 ## Motion
 
-`prefers-reduced-motion` is the master switch. Allowed: one-shot reveal and one-shot bar grow. Scores must be the real number in the DOM on first paint — never count up from 0 without a static fallback.
+`prefers-reduced-motion` is the master switch. Allowed: one-shot reveal, one-shot bar grow, the battle `swap-in`, and the scroll-linked train.
 
-TrackRunner / looping dashes: at most one instance (nav rail). Never on every card.
+- Scroll-linked visuals read `--scroll` (written once per frame by `useScrollVar`). Never `setState` in a scroll handler.
+- Section-level state (active nav link, active battle, train receding) uses `IntersectionObserver`.
+- No ambient loops (pulses, pings, glows).
+- Scores are the real number in the DOM and visible on first paint.
 
 ## Do not
 
-- Official BMRCL/CMRL logos
+- Official BMRCL/CMRL logos. The train is captioned "Illustrative image".
+- Fake telemetry (speed readouts, chassis specs) or any figure not in `overview.js`
 - Extra typefaces beyond the three above
-- Invent missing figures as `0`
-- Put live scores or labelled charts into generated images (`imagine` is atmosphere-only)
-- Invoke game-asset / game-UI skills
+- Render `null` as `0`: use `fig()` / `UNAVAILABLE` ("Not yet announced")
 - A third fill colour "for highlight" on charts
 
 ## Verify
 
-Desktop and ~390px mobile. Keyboard through the nav (`:focus-visible`). First paint of 5–3. Reduced motion. `--muted` contrast.
+Desktop and ~375px mobile, in both themes. Keyboard through the nav and the mobile menu (`:focus-visible`, Escape). First paint shows 5–3. Reduced motion freezes the train. `npm run build` passes.

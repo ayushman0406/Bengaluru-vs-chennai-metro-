@@ -8,7 +8,18 @@
       name="description"
       content="Neither city is winning. Namma Metro and Chennai Metro are 33.8 years late and ₹31,200 crore over budget on the phases that have published a revised cost. Every figure is sourced."
     />
-    <meta name="theme-color" content="#070A12" />
+    <meta name="theme-color" content="#FAFAF7" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#070A12" media="(prefers-color-scheme: dark)" />
+    <script>
+      // Set the theme before first paint so there is no light/dark flash.
+      (function () {
+        var t = null;
+        try { t = localStorage.getItem("metro-theme"); } catch (e) {}
+        if (!t) t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        document.documentElement.dataset.theme = t;
+      })();
+    </script>
+    <link rel="preload" as="image" href="/assets/indian_metro_automotive.webp" type="image/webp" fetchpriority="high" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   </head>
   <body>

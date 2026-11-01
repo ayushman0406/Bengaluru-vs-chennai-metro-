@@ -10,14 +10,14 @@ function LedgerCard({ kicker, badgeText, badgeTone, value, unit, lede, isHighlig
     <div
       ref={ref}
       onMouseMove={onMouseMove}
-      className={`spotlight-card hairline-card p-6 bg-white border rounded-2xl transition-all duration-300 ${
+      className={`spotlight-card hairline-card p-6 bg-panel border rounded-xl transition-all duration-300 ${
         isHighlight
-          ? 'border-amber-300 bg-amber-50/50 shadow-sm'
-          : 'border-slate-200 hover:border-slate-300 shadow-xs'
+          ? 'border-over/50 bg-over/10 shadow-sm'
+          : 'border-line hover:border-line-strong shadow-xs'
       }`}
     >
       <div className="flex items-center justify-between">
-        <span className={`kicker text-[11px] font-bold ${isHighlight ? 'text-amber-800' : 'text-slate-500'}`}>
+        <span className={`kicker text-[11px] font-bold ${isHighlight ? 'text-over' : 'text-muted'}`}>
           {kicker}
         </span>
         <Badge tone={badgeTone}>{badgeText}</Badge>
@@ -25,14 +25,14 @@ function LedgerCard({ kicker, badgeText, badgeTone, value, unit, lede, isHighlig
       <p
         className={`font-fig mt-3 text-3xl sm:text-4xl font-extrabold tracking-tight ${
           isHighlight
-            ? 'text-amber-700'
-            : 'text-slate-900'
+            ? 'text-over'
+            : 'text-ink'
         }`}
       >
         {value}{' '}
         <span
           className={`text-base font-normal ${
-            isHighlight ? 'text-amber-700' : 'text-slate-500'
+            isHighlight ? 'text-over' : 'text-muted'
           }`}
         >
           {unit}
@@ -40,7 +40,7 @@ function LedgerCard({ kicker, badgeText, badgeTone, value, unit, lede, isHighlig
       </p>
       <p
         className={`mt-2 text-xs leading-relaxed ${
-          isHighlight ? 'text-amber-900/80 font-medium' : 'text-slate-600'
+          isHighlight ? 'text-over font-medium' : 'text-ink-body'
         }`}
       >
         {lede}
@@ -64,12 +64,12 @@ function PhaseRow({ p, maxCurrent }) {
       onMouseMove={onMouseMove}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
-      className={`spotlight-card hairline-card bg-white p-4 sm:p-5 border rounded-2xl transition-all duration-200 ${
+      className={`spotlight-card hairline-card bg-panel p-4 sm:p-5 border rounded-xl transition-all duration-200 ${
         isHovered
           ? isBLR
-            ? 'border-blue-300 shadow-sm'
-            : 'border-orange-300 shadow-sm'
-          : 'border-slate-200 hover:border-slate-300'
+            ? 'border-blr/50 shadow-sm'
+            : 'border-maa/50 shadow-sm'
+          : 'border-line hover:border-line-strong'
       }`}
     >
       <div className="mb-2.5 flex flex-wrap items-baseline justify-between gap-2">
@@ -80,19 +80,19 @@ function PhaseRow({ p, maxCurrent }) {
               background: isBLR ? 'var(--blr)' : 'var(--maa)',
             }}
           />
-          <h4 className="text-sm sm:text-base font-bold text-slate-900">
-            <span className={isBLR ? 'text-blue-700' : 'text-orange-700'}>{p.metro}</span> · {p.name}
+          <h4 className="text-sm sm:text-base font-bold text-ink">
+            <span className={isBLR ? 'text-blr' : 'text-maa'}>{p.metro}</span> · {p.name}
           </h4>
-          <span className="rounded bg-slate-100 px-2 py-0.5 text-[11px] font-fig font-semibold text-slate-600">
+          <span className="rounded bg-panel-elevated px-2 py-0.5 text-[11px] font-fig font-semibold text-ink-body">
             {p.km} km
           </span>
         </div>
         <div className="text-right">
-          <span className="font-fig text-sm sm:text-base font-extrabold text-slate-900">
+          <span className="font-fig text-sm sm:text-base font-extrabold text-ink">
             ₹{p.currentCr.toLocaleString('en-IN')} cr
           </span>
           {hasOverrun && (
-            <span className="ml-2 font-fig font-bold text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded border border-amber-200">
+            <span className="ml-2 font-fig font-bold text-over bg-over/10 px-1.5 py-0.5 rounded border border-over/25">
               +{p.overrunPct}%
             </span>
           )}
@@ -100,10 +100,10 @@ function PhaseRow({ p, maxCurrent }) {
       </div>
 
       {/* Visual Budget Progress Bar */}
-      <div className="relative flex h-3.5 w-full overflow-hidden rounded-md bg-slate-100 border border-slate-200">
+      <div className="relative flex h-3.5 w-full overflow-hidden rounded-md bg-panel-elevated border border-line">
         {/* Sanctioned Bar */}
         <div
-          className="h-full bg-slate-300 transition-all duration-500"
+          className="h-full bg-line-strong transition-all duration-500"
           style={{ width: `${sancW}%` }}
           title={`Sanctioned: ₹${p.sanctionedCr.toLocaleString('en-IN')} cr (${p.sanctionedYear})`}
         />
@@ -113,7 +113,7 @@ function PhaseRow({ p, maxCurrent }) {
             className="h-full transition-all duration-500"
             style={{
               width: `${overW}%`,
-              background: `linear-gradient(90deg, ${color} 0%, #D97706 100%)`,
+              background: `linear-gradient(90deg, ${color} 0%, var(--over) 100%)`,
             }}
             title={`Cost Escalation: +₹${(p.currentCr - p.sanctionedCr).toLocaleString('en-IN')} cr`}
           />
@@ -121,12 +121,12 @@ function PhaseRow({ p, maxCurrent }) {
       </div>
 
       {/* Context and Year Footnote */}
-      <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
-        <p className="leading-relaxed text-slate-600">{p.note}</p>
+      <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-muted">
+        <p className="leading-relaxed text-ink-body">{p.note}</p>
         <div className="flex items-center gap-3 shrink-0 text-[11px] font-fig font-medium">
           <span>Sanctioned: ₹{p.sanctionedCr.toLocaleString('en-IN')} cr ({p.sanctionedYear})</span>
           <span>·</span>
-          <span className="text-slate-700 font-bold">₹{p.costPerKm} cr/km</span>
+          <span className="text-ink-body font-bold">₹{p.costPerKm} cr/km</span>
         </div>
       </div>
     </div>
@@ -153,10 +153,10 @@ export default function Cost() {
   const escalations = PHASES.filter((p) => p.overrunPct !== null);
 
   return (
-    <section id="cost" className="px-4 py-24 sm:px-6 bg-slate-50/50">
+    <section id="cost" className="px-4 py-16 sm:px-6 sm:py-24">
       <SectionHeader
         kicker="Financial Discipline & Oversight"
-        title="Who Wastes Less Public Money"
+        title="Who kept closer to budget"
         lede="Costs are sanctioned per phase, not per line — inventing an arbitrary line-by-line allocation would mean fabricating figures. Below, the solid slate bar represents the sanctioned baseline; the coloured overhang reveals the actual cost escalation."
       />
 
@@ -195,17 +195,17 @@ export default function Cost() {
 
       {/* Interactive Phase Escalation Breakdown */}
       <div className="mx-auto mt-16 max-w-5xl">
-        <div className="flex flex-wrap items-end justify-between gap-4 border-b border-slate-200 pb-4">
+        <div className="flex flex-wrap items-end justify-between gap-4 border-b border-line pb-4">
           <div>
-            <h3 className="font-display text-2xl font-normal text-slate-900">Cost Escalation by Phase</h3>
-            <p className="mt-1 text-xs text-slate-500">
+            <h3 className="font-display text-2xl font-normal text-ink">Cost Escalation by Phase</h3>
+            <p className="mt-1 text-xs text-muted">
               5 of 8 phases are currently under construction — their eventual cost is still rising.
             </p>
           </div>
 
           {/* Sort Controls */}
-          <div className="flex items-center gap-1.5 rounded-full border border-slate-200 bg-white p-1 shadow-xs">
-            <span className="px-2 text-[10px] uppercase font-bold tracking-wider text-slate-400">Sort:</span>
+          <div className="flex items-center gap-1.5 rounded-full border border-line bg-panel p-1 shadow-xs">
+            <span className="px-2 text-[10px] uppercase font-bold tracking-wider text-muted">Sort:</span>
             {[
               { id: 'overrun', label: 'Overrun %' },
               { id: 'cost', label: 'Total Budget' },
@@ -217,8 +217,8 @@ export default function Cost() {
                 onClick={() => setSortMode(s.id)}
                 className={`btn-tactile rounded-full px-3 py-1 text-xs font-semibold cursor-pointer ${
                   sortMode === s.id
-                    ? 'bg-slate-900 text-white shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900'
+                    ? 'bg-ink text-page shadow-xs'
+                    : 'text-ink-body hover:text-ink'
                 }`}
               >
                 {s.label}
@@ -237,18 +237,18 @@ export default function Cost() {
         </div>
 
         {/* Legend */}
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-500">
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 text-xs text-muted">
           <div className="flex items-center gap-4">
             <span className="inline-flex items-center gap-1.5">
-              <span className="h-3 w-4 rounded-xs bg-slate-300" />
+              <span className="h-3 w-4 rounded-xs bg-line-strong" />
               Sanctioned Baseline
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <span className="h-3 w-4 rounded-xs bg-gradient-to-r from-blue-600 to-amber-500" />
+              <span className="h-3 w-4 rounded-xs bg-gradient-to-r from-blr to-over" />
               Published Overrun
             </span>
           </div>
-          <span className="italic text-slate-400">
+          <span className="italic text-muted">
             Unrevised phases show sanctioned cost only to prevent unverified estimations.
           </span>
         </div>
@@ -257,12 +257,12 @@ export default function Cost() {
       {/* Deep-Dive Grid: Cost/KM vs Escalation Hotspots */}
       <div className="mx-auto mt-16 grid max-w-5xl gap-8 lg:grid-cols-2">
         {/* Cost per KM Analysis */}
-        <div className="hairline-card bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
+        <div className="hairline-card bg-panel border border-line rounded-xl p-6 shadow-sm">
           <div className="flex items-center gap-2">
             <span className="h-2.5 w-2.5 rounded-full bg-[var(--maa)]" />
-            <h4 className="text-base font-bold text-slate-900">Cost per Kilometre Breakdown</h4>
+            <h4 className="text-base font-bold text-ink">Cost per Kilometre Breakdown</h4>
           </div>
-          <p className="mt-1 text-xs text-slate-500 leading-relaxed">
+          <p className="mt-1 text-xs text-muted leading-relaxed">
             Approved outlay divided by sanctioned length. Underground corridors require heavy tunnel boring machines and deep box stations, driving Chennai Phase 1 to ₹525 cr/km.
           </p>
 
@@ -274,15 +274,15 @@ export default function Cost() {
                 return (
                   <div
                     key={p.id}
-                    className="flex items-center justify-between rounded-xl bg-slate-50 border border-slate-100 px-3.5 py-2 text-xs"
+                    className="flex items-center justify-between rounded-xl bg-panel-elevated border border-line px-3.5 py-2 text-xs"
                   >
-                    <span className="text-slate-700">
-                      <strong className={p.metro === 'BLR' ? 'text-blue-700' : 'text-orange-700'}>
+                    <span className="text-ink-body">
+                      <strong className={p.metro === 'BLR' ? 'text-blr' : 'text-maa'}>
                         {p.metro}
                       </strong>{' '}
                       · {p.name}
                     </span>
-                    <span className={`font-fig font-bold ${isMax ? 'text-amber-800' : 'text-slate-900'}`}>
+                    <span className={`font-fig font-bold ${isMax ? 'text-over' : 'text-ink'}`}>
                       ₹{p.costPerKm} cr/km
                     </span>
                   </div>
@@ -292,35 +292,35 @@ export default function Cost() {
         </div>
 
         {/* Major Escalation Hotspots */}
-        <div className="hairline-card bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
+        <div className="hairline-card bg-panel border border-line rounded-xl p-6 shadow-sm">
           <div className="flex items-center gap-2">
             <span className="h-2.5 w-2.5 rounded-full bg-[var(--over)]" />
-            <h4 className="text-base font-bold text-slate-900">Where the Capital Actually Leaked</h4>
+            <h4 className="text-base font-bold text-ink">Where the Capital Actually Leaked</h4>
           </div>
-          <p className="mt-1 text-xs text-slate-500 leading-relaxed">
+          <p className="mt-1 text-xs text-muted leading-relaxed">
             Corridors with published revised sanctions. 5 phases remain unrevised in public disclosures.
           </p>
 
           <div className="mt-5 space-y-3.5">
             {escalations.map((p) => (
-              <div key={p.id} className="rounded-xl border border-slate-200 bg-slate-50/70 p-4">
+              <div key={p.id} className="rounded-xl border border-line bg-panel-elevated/70 p-4">
                 <div className="flex items-center justify-between">
-                  <span className="text-sm font-bold text-slate-900">
+                  <span className="text-sm font-bold text-ink">
                     {p.metro} · {p.name}
                   </span>
-                  <span className="font-fig text-sm font-bold text-amber-700">
+                  <span className="font-fig text-sm font-bold text-over">
                     +{p.overrunPct}% Overrun
                   </span>
                 </div>
-                <div className="mt-2 text-xs font-fig text-slate-600">
+                <div className="mt-2 text-xs font-fig text-ink-body">
                   <span>₹{p.sanctionedCr.toLocaleString('en-IN')} cr in {p.sanctionedYear}</span>
-                  <span className="text-slate-400 mx-2">→</span>
-                  <span className="text-slate-900 font-bold">₹{p.currentCr.toLocaleString('en-IN')} cr by {p.currentYear}</span>
+                  <span className="text-muted mx-2">→</span>
+                  <span className="text-ink font-bold">₹{p.currentCr.toLocaleString('en-IN')} cr by {p.currentYear}</span>
                 </div>
-                <p className="mt-1.5 text-[11px] text-slate-500 leading-relaxed">
+                <p className="mt-1.5 text-[11px] text-muted leading-relaxed">
                   {p.note}
                   {p.stillRising && (
-                    <span className="ml-1 text-amber-700 font-semibold">· Expected to rise further</span>
+                    <span className="ml-1 text-over font-semibold">· Expected to rise further</span>
                   )}
                 </p>
               </div>

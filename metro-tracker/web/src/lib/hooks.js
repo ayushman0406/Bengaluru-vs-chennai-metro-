@@ -25,26 +25,37 @@ export function useInView(options = { threshold: 0.18 }) {
   return [ref, inView];
 }
 
-export function useScrollProgress() {
-  const [progress, setProgress] = useState(0);
-  const [active, setActive] = useState('duel');
+/* Which section crosses the middle band of the viewport. Re-attaches when lazy
+   sections mount, so ids that appear later are still tracked. */
+export function useActiveSection(ids) {
+  const [active, setActive] = useState(ids[0]);
+  const key = ids.join(',');
 
   useEffect(() => {
-    const ids = ['duel', 'cost', 'delays', 'timeline', 'corridors', 'sources'];
-    const onScroll = () => {
-      const max = document.documentElement.scrollHeight - window.innerHeight;
-      setProgress(max > 0 ? Math.min(1, window.scrollY / max) : 0);
-      let current = ids[0];
+    const observed = new Set();
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) if (e.isIntersecting) setActive(e.target.id);
+      },
+      { rootMargin: '-45% 0px -50% 0px' },
+    );
+    const attach = () => {
       for (const id of ids) {
         const el = document.getElementById(id);
-        if (el && el.getBoundingClientRect().top < 120) current = id;
+        if (el && !observed.has(el)) {
+          observed.add(el);
+          io.observe(el);
+        }
       }
-      setActive(current);
     };
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
+    attach();
+    const mo = new MutationObserver(attach);
+    mo.observe(document.getElementById('main') || document.body, { childList: true });
+    return () => {
+      io.disconnect();
+      mo.disconnect();
+    };
+  }, [key]);
 
-  return { progress, active };
+  return active;
 }
