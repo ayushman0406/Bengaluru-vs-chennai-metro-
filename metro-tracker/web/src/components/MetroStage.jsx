@@ -25,23 +25,26 @@ export default function MetroStage() {
     Promise.all([import('../three/MetroScene.js'), import('../three/choreography.js')]).then(
       ([{ default: MetroScene }, { choreograph }]) => {
         if (cancelled || !canvasRef.current) return;
-        const scene = new MetroScene(canvasRef.current, { reflective: window.matchMedia('(min-width: 1024px)').matches });
+        const scene = new MetroScene(canvasRef.current);
         live.scene = scene;
         if (import.meta.env.DEV) window.__metro = scene;
         const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        const stop = choreograph(scene, { reduced });
+        const still = import.meta.env.DEV ? new URLSearchParams(window.location.search).get('still') : null;
+        let stop = () => {};
+        if (still) {
+          // Development only: one framing, full window, for capturing the page's stills.
+          import('../three/stills.js').then(({ applyStill }) => {
+            const render = () => applyStill(scene, still);
+            render();
+            window.addEventListener('resize', render);
+            document.documentElement.dataset.still = 'ready';
+          });
+        } else {
+          stop = choreograph(scene, { reduced });
+        }
 
         const onResize = () => scene.resize();
         window.addEventListener('resize', onResize);
-        const themeObserver = new MutationObserver(() =>
-          scene.setTheme(document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light'),
-        );
-        themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-        // Theme change may still be mid-transition when the attribute flips; re-read once it settles.
-        const onTransitionEnd = (e) => {
-          if (e.target === document.body) scene.setTheme(document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light');
-        };
-        document.body.addEventListener('transitionend', onTransitionEnd);
 
         scene.render();
         setReady(true);
@@ -58,8 +61,6 @@ export default function MetroStage() {
         cleanup = () => {
           stop();
           window.removeEventListener('resize', onResize);
-          themeObserver.disconnect();
-          document.body.removeEventListener('transitionend', onTransitionEnd);
           live.scene = null;
           scene.dispose();
         };
@@ -74,7 +75,6 @@ export default function MetroStage() {
 
   return (
     <div className="pointer-events-none fixed inset-0 z-0" aria-hidden="true">
-      <div className="studio-bg absolute inset-0" />
       <canvas
         ref={canvasRef}
         className={`relative block h-full w-full transition-[visibility] ${ready ? 'visible' : 'invisible'}`}

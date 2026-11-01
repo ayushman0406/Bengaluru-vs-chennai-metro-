@@ -28,7 +28,7 @@ export function flap(root) {
     const state = { t: 0 };
     gsap.to(state, {
       t: 1,
-      duration: 0.7 + i * 0.07,
+      duration: 0.45 + i * 0.04,
       ease: 'none',
       onUpdate: () => {
         el.textContent = state.t < 1 ? String(Math.floor(Math.random() * 10)) : final;

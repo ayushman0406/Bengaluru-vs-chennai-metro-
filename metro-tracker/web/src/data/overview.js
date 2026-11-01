@@ -249,7 +249,7 @@ export const PHASES = [
 ];
 
 export const LINE_COLORS = {
-  'Purple Line': '#7C3AED',
+  'Purple Line': '#7C3AED', // taste-skill-ignore: the line's own colour
   'Green Line': '#16A34A',
   'Yellow Line': '#EAB308',
   'Pink Line': '#EC4899',

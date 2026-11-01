@@ -7,27 +7,19 @@ const M = 1 / 3; // metres → scene units; camera shots are written in scene un
 const RAIL_TOP = 0.28;
 const DOOR_TRAVEL = 0.68; // metres each door leaf slides open
 
-const THEME = {
-  light: {
-    exposure: 1.0, key: 2.2, hemi: 0.6, glass: 0.22, doorway: 0.3, glow: 0.45,
-    wall: 0xeef0f3, ceiling: 0xf1f3f6, floor: 0xf4f5f7, floorOpacity: 0.72, cove: 2.2, fogNear: 60, fogFar: 190,
-  },
-  dark: {
-    exposure: 1.05, key: 1.3, hemi: 0.3, glass: 1.0, doorway: 1.15, glow: 0.95,
-    wall: 0x161a23, ceiling: 0x06070a, floor: 0x0b0e14, floorOpacity: 0.62, cove: 3.2, fogNear: 50, fogFar: 170,
-  },
-};
+// One look: the train under studio light on the page's navy field.
+const LOOK = { exposure: 1.08, key: 2.0, hemi: 0.45, glass: 0.8, doorway: 0.9, glow: 0.7, fogNear: 45, fogFar: 150 };
 
 /* Owns the renderer and scene. Renders only when `state` changes (markDirty),
    never on an idle loop. GSAP writes to `state`; nothing else moves anything. */
 export default class MetroScene {
-  constructor(canvas, { reflective = true } = {}) {
+  constructor(canvas) {
     this.canvas = canvas;
     this.dirty = true;
     this.lost = false;
     // Camera orbits a target that follows the train nose (trainX + tx), in scene units.
-    // shiftY slides the whole picture down by that fraction of the screen height.
-    this.state = { trainX: 0, doors: 0, az: 24, el: 5, dist: 12.5, tx: -4.2, ty: 2.1, shiftY: 0, opacity: 1, px: 0, py: 0 };
+    // shiftX/shiftY slide the whole picture right/down by that fraction of the screen.
+    this.state = { trainX: 0, doors: 0, az: 24, el: 5, dist: 12.5, tx: -4.2, ty: 2.1, shiftX: 0, shiftY: 0, opacity: 1, px: 0, py: 0 };
 
     const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.75));
@@ -38,8 +30,9 @@ export default class MetroScene {
     this.renderer = renderer;
 
     const scene = new THREE.Scene();
-    this.envs = { light: studioEnvironment(renderer, false), dark: studioEnvironment(renderer, true) };
-    scene.fog = new THREE.Fog(0xffffff, 60, 190);
+    this.env = studioEnvironment(renderer, true);
+    scene.environment = this.env;
+    scene.fog = new THREE.Fog(0x141a33, LOOK.fogNear, LOOK.fogFar);
     this.scene = scene;
 
     this.camera = new THREE.PerspectiveCamera(30, 1, 0.25, 500);
@@ -61,7 +54,7 @@ export default class MetroScene {
     const root = new THREE.Group();
     root.scale.setScalar(M);
     scene.add(root);
-    root.add(buildStudio(this.studioMaterials, { reflective }));
+    root.add(buildStudio(this.studioMaterials));
 
     const { group, leaves, axles } = buildTrain(this.materials);
     group.position.y = RAIL_TOP;
@@ -85,7 +78,7 @@ export default class MetroScene {
     canvas.addEventListener('webglcontextlost', this.onLost);
     canvas.addEventListener('webglcontextrestored', this.onRestored);
 
-    this.setTheme(document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light');
+    this.applyLook();
     this.resize();
   }
 
@@ -93,29 +86,19 @@ export default class MetroScene {
     this.dirty = true;
   }
 
-  setTheme(name) {
-    const t = THEME[name] || THEME.light;
-    const page = getComputedStyle(document.documentElement).getPropertyValue('--page').trim() || '#fafaf7';
-    // Fog in the page colour lets the far end of the showroom dissolve into the page.
+  /* Light the train for the page's field; the fog takes the page colour so the
+     track dissolves into it. */
+  applyLook() {
+    const page = getComputedStyle(document.documentElement).getPropertyValue('--ground').trim() || '#141a33';
     this.scene.fog.color.set(page);
-    this.scene.fog.near = t.fogNear;
-    this.scene.fog.far = t.fogFar;
-    this.scene.environment = this.envs[name === 'dark' ? 'dark' : 'light'];
-    this.renderer.toneMappingExposure = t.exposure;
-    this.key.intensity = t.key;
-    this.hemi.intensity = t.hemi;
+    this.renderer.toneMappingExposure = LOOK.exposure;
+    this.key.intensity = LOOK.key;
+    this.hemi.intensity = LOOK.hemi;
     const m = this.materials;
-    m.glass.emissiveIntensity = t.glass;
-    m.doorway.emissiveIntensity = t.doorway;
-    m.glowHead.opacity = t.glow;
-    m.glowTail.opacity = t.glow * 0.8;
-    const s = this.studioMaterials;
-    s.wall.color.setHex(t.wall);
-    s.ceiling.color.setHex(t.ceiling);
-    s.floorGloss.color.setHex(t.floor);
-    s.floorGloss.opacity = t.floorOpacity;
-    s.cove.emissiveIntensity = t.cove;
-    s.portal.color.setHex(name === 'dark' ? 0x1c212b : 0xf6f7f9);
+    m.glass.emissiveIntensity = LOOK.glass;
+    m.doorway.emissiveIntensity = LOOK.doorway;
+    m.glowHead.opacity = LOOK.glow;
+    m.glowTail.opacity = LOOK.glow * 0.8;
     this.markDirty();
   }
 
@@ -168,6 +151,9 @@ export default class MetroScene {
     if (!this.dirty || this.lost) return;
     this.dirty = false;
     const s = this.state;
+    // Hidden behind a section of its own: nothing to draw.
+    this.canvas.style.opacity = String(s.opacity);
+    if (s.opacity < 0.01) return;
 
     const metres = s.trainX / M;
     this.train.position.x = metres;
@@ -184,14 +170,13 @@ export default class MetroScene {
     );
     this.camera.lookAt(this.target);
     const { w, h } = this.size;
-    if (s.shiftY) this.camera.setViewOffset(w, h, 0, -s.shiftY * h, w, h);
+    if (s.shiftX || s.shiftY) this.camera.setViewOffset(w, h, -s.shiftX * w, -s.shiftY * h, w, h);
     else if (this.camera.view?.enabled) this.camera.clearViewOffset();
 
-    // Keep the shadow frustum centred on the train as it travels.
+    // Keep the shadow frustum centred on the train as it travels. (taste-skill-ignore: a 3D shadow map, not page styling)
     this.key.position.set(s.trainX + 6, 20, 12);
     this.key.target.position.set(s.trainX - 8, 0, 0);
 
-    this.canvas.style.opacity = String(s.opacity);
     this.renderer.render(this.scene, this.camera);
   }
 
@@ -199,7 +184,6 @@ export default class MetroScene {
     this.canvas.removeEventListener('webglcontextlost', this.onLost);
     this.canvas.removeEventListener('webglcontextrestored', this.onRestored);
     this.scene.traverse((o) => {
-      if (o.isReflector) o.dispose();
       if (o.geometry) o.geometry.dispose();
       const mats = o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : [];
       for (const mat of mats) {
@@ -207,8 +191,7 @@ export default class MetroScene {
         mat.dispose();
       }
     });
-    this.envs.light.dispose();
-    this.envs.dark.dispose();
+    this.env.dispose();
     this.renderer.dispose();
   }
 }
