@@ -45,12 +45,12 @@ Type: **Newsreader** for `h1`/`h2`, **Inter** for UI, **IBM Plex Mono** for figu
 
 ## The 3D metro and the ride
 
-- `src/three/buildTrain.js`: a generic three-car set modelled in metres (21 m cars, 2.88 m wide). Stainless body, black cab mask, LED destination board, slim LED headlights, lit interiors seen through the windows, four sliding doors a side, roof AC units, bogies, underframe and gangway bellows. One blue and one orange stripe; no operator livery. Caption it "Illustrative 3D model".
-- `src/three/buildWorld.js`: double-track viaduct on T-piers, third rail, two fictional stations (Civic Square, Terminus) and a fogged city whose windows light up in dark mode.
+- `src/three/buildTrain.js`: a generic three-car set modelled in metres (21 m cars, 2.88 m wide). Each body is one lofted shell (rounded cross-section swept along the car, sculpted into a raked nose with a rounded edge and flat face). The three-pane wraparound windscreen, black edge and stripes are painted onto the shell as material regions; the face panel, swept LED lamps, buffer pods, windows, sliding doors, roof pods, bogies and gangways are separate parts. Polished chrome steel. One blue and one orange stripe; no operator livery. Caption it "Illustrative 3D model".
+- `src/three/buildStudio.js`: the showroom from main's look: reflective floor (a `Reflector` under a gloss layer, desktop only), black track channel, white walls with light coves, spotlight ceiling, rounded portals with lit edges, and the Civic Square / Terminus signs. `studioEnvironment()` builds the light-strip environment the chrome reflects, one for each theme.
 - `src/three/MetroScene.js`: renders on demand only. The world is in metres under one root scaled by 1/3; camera shots are in scene units.
 - `src/three/choreography.js` owns the ride: the train arrives at Civic Square and opens its doors, a pinned hero closes them and departs, three battle shots (side, head-on, rear quarter), an aerial run dimmed behind the data, then arrival at the Terminus with the doors opening. To add a beat, add a shot to `SHOTS` and one scrubbed tween.
 - The train is always the centre of the screen: every shot targets it, and content is arranged around the middle, never over it, except the data sheets.
-- Data chapters use `Chapter` (`src/components/Chapter.jsx`): a pinned stage with a headline and four figures from `src/data/stages.js` placed around the train, each with its own entrance (`left`, `right`, `drop`, `rise`, `flip`, `turn`, `wipe`, `emerge`, set per chapter in `App.jsx`), then the full section on a glass `.sheet` that rises over the scene. Each chapter has its own camera shot and orbit in `choreography.js`.
+- Data chapters use `Chapter` (`src/components/Chapter.jsx`): a pinned stage with a headline and four figures from `src/data/stages.js` placed around the train, each entering from its own side with its own move (`slide`, `swing`, `skew`, `blur`, `stretch`, `wipe`, set per chapter in `App.jsx`) while the headline letters fly in from the sides (`converge`, `zip`, `left`, `right`, `scatter`), then the full section on a glass `.sheet` that rises over the scene. Each chapter has its own camera shot and orbit in `choreography.js`.
 - Story chrome: `LineMap` (stops sit where chapters start), `RideHud` (station, door state, and the reader's own scroll speed, never a figure about either metro), and the `Finale` section.
 - Three.js loads after first paint. Without WebGL the page has no train, and every figure is still there.
 
@@ -58,7 +58,7 @@ Type: **Newsreader** for `h1`/`h2`, **Inter** for UI, **IBM Plex Mono** for figu
 
 Stack: **GSAP + ScrollTrigger** for choreography, **Lenis** as the only smooth-scroll engine (`src/lib/smoothScroll.js`). `prefers-reduced-motion` is the master switch: no Lenis, no scrub, a still train frame, no word reveals.
 
-- Major headings reveal word by word via `SplitWords` (full text stays in an `sr-only` span).
+- Text and information arrive from the sides: headings sweep in word by word via `SplitWords` (full text stays in an `sr-only` span), and `sideReveal()` (`src/lib/sideReveal.js`) scrubs every block in a sheet in from the side it sits on. Use explicit `fromTo` tweens, not `from`, so React's double-mount never leaves an element stuck at its start position.
 - Scroll-linked values go through ScrollTrigger or `--scroll`. Never `setState` in a scroll handler.
 - Section-level state (active nav link, active battle) uses `IntersectionObserver`.
 - No ambient loops (pulses, pings, glows).

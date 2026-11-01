@@ -25,7 +25,7 @@ export default function MetroStage() {
     Promise.all([import('../three/MetroScene.js'), import('../three/choreography.js')]).then(
       ([{ default: MetroScene }, { choreograph }]) => {
         if (cancelled || !canvasRef.current) return;
-        const scene = new MetroScene(canvasRef.current);
+        const scene = new MetroScene(canvasRef.current, { reflective: window.matchMedia('(min-width: 1024px)').matches });
         live.scene = scene;
         if (import.meta.env.DEV) window.__metro = scene;
         const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;

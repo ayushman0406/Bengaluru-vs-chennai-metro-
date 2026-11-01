@@ -2,8 +2,9 @@ import { useEffect, useRef, useState } from 'react';
 import { CITIES, NEXT_ROUND } from '../data/overview.js';
 import { BATTLES } from '../data/battles.js';
 import { fig } from '../lib/format.js';
-import { Reveal, SectionHeader } from '../components/ui.jsx';
+import { SectionHeader } from '../components/ui.jsx';
 import { scrollToElement } from '../lib/smoothScroll.js';
+import { sideReveal } from '../lib/sideReveal.js';
 
 const ACCENT = { BLR: 'var(--blr)', MAA: 'var(--maa)' };
 const SHOT = { scale: 'Side profile', cost: 'Head-on', delays: 'Rear quarter' };
@@ -108,6 +109,14 @@ function NextRoundCard({ code }) {
 export default function CentralMetroStory() {
   const [active, setActive] = useState(0);
   const sentinels = useRef([]);
+  const stackRef = useRef(null);
+  const nextRef = useRef(null);
+
+  // Stacked (phone) battles and the "what would move" cards slide in from the sides.
+  useEffect(() => {
+    const stops = [sideReveal(stackRef.current), sideReveal(nextRef.current)];
+    return () => stops.forEach((stop) => stop());
+  }, []);
 
   useEffect(() => {
     const io = new IntersectionObserver(
@@ -173,7 +182,7 @@ export default function CentralMetroStory() {
           </div>
 
           <div key={cur.id} className="mx-auto grid w-full max-w-7xl grid-cols-[minmax(0,350px)_1fr_minmax(0,350px)] items-center gap-6">
-            <div className="swap-in">
+            <div className="swap-left">
               <BattleCard battle={cur} code="BLR" />
             </div>
             <div className="flex justify-center" aria-hidden="true">
@@ -181,7 +190,7 @@ export default function CentralMetroStory() {
                 {n}
               </span>
             </div>
-            <div className="swap-in" style={{ animationDelay: '60ms' }}>
+            <div className="swap-right">
               <BattleCard battle={cur} code="MAA" align="right" />
             </div>
           </div>
@@ -207,9 +216,9 @@ export default function CentralMetroStory() {
       </div>
 
       {/* Mobile and tablet: the same battles, stacked. */}
-      <div className="space-y-14 px-4 py-12 sm:px-6 lg:hidden">
+      <div ref={stackRef} className="space-y-14 px-4 py-12 sm:px-6 lg:hidden">
         {BATTLES.map((b, idx) => (
-          <Reveal key={b.id}>
+          <div key={b.id}>
             <p className="font-fig text-xs font-bold tracking-wider text-muted">BATTLE {String(idx + 1).padStart(2, '0')}</p>
             <h3 className="mt-1 text-2xl font-extrabold tracking-tight text-ink">{b.title}</h3>
             <div className="mt-4 grid gap-4 md:grid-cols-2">
@@ -223,15 +232,15 @@ export default function CentralMetroStory() {
               </p>
               <BattleNotes battle={b} />
             </div>
-          </Reveal>
+          </div>
         ))}
       </div>
 
       <div className="px-4 pb-16 sm:px-6 sm:pb-24">
-        <Reveal className="mx-auto grid max-w-5xl gap-4 md:grid-cols-2">
+        <div ref={nextRef} className="mx-auto grid max-w-5xl gap-4 md:grid-cols-2">
           <NextRoundCard code="BLR" />
           <NextRoundCard code="MAA" />
-        </Reveal>
+        </div>
       </div>
     </section>
   );

@@ -127,28 +127,6 @@ export function stationSign(name, sub) {
   return finish(c);
 }
 
-/* Building facade: map (day) and emissive (lit windows at night). */
-export function facade() {
-  const [c, g] = canvas(256, 512);
-  const [e, ge] = canvas(256, 512);
-  const r = rng(42);
-  g.fillStyle = '#d9dce1';
-  g.fillRect(0, 0, 256, 512);
-  ge.fillStyle = '#000';
-  ge.fillRect(0, 0, 256, 512);
-  for (let y = 12; y < 512; y += 22) {
-    for (let x = 10; x < 256; x += 20) {
-      g.fillStyle = r() > 0.15 ? '#9aa5b5' : '#c4ccd6';
-      g.fillRect(x, y, 12, 13);
-      if (r() > 0.55) {
-        ge.fillStyle = r() > 0.3 ? '#ffd9a0' : '#cfe3ff';
-        ge.fillRect(x, y, 12, 13);
-      }
-    }
-  }
-  return { map: finish(c), emissive: finish(e) };
-}
-
 /* Roof grille slats. */
 export function grille() {
   const [c, g] = canvas(256, 64);

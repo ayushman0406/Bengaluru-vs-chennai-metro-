@@ -71,9 +71,11 @@ export default function Hero() {
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
     const ctx = gsap.context(() => {
-      gsap.from('[data-intro]', { y: 16, opacity: 0, duration: 0.9, ease: 'power3.out', stagger: 0.08, delay: 0.3 });
-      gsap.from('[data-intro-card="left"]', { x: -40, opacity: 0, duration: 1.2, ease: 'power3.out', delay: 1.4 });
-      gsap.from('[data-intro-card="right"]', { x: 40, opacity: 0, duration: 1.2, ease: 'power3.out', delay: 1.5 });
+      const settle = { x: 0, opacity: 1, ease: 'power3.out' };
+      gsap.fromTo('[data-intro]', { x: (i) => (i % 2 ? 1 : -1) * 120, opacity: 0 }, { ...settle, duration: 1, stagger: 0.08, delay: 0.3 });
+      gsap.fromTo('[data-round]', { x: (i) => (i < 4 ? -1 : 1) * 140, opacity: 0 }, { ...settle, duration: 0.9, stagger: { each: 0.05, from: 'edges' }, delay: 1.8 });
+      gsap.fromTo('[data-intro-card="left"]', { x: -160, opacity: 0 }, { ...settle, duration: 1.2, delay: 1.4 });
+      gsap.fromTo('[data-intro-card="right"]', { x: 160, opacity: 0 }, { ...settle, duration: 1.2, delay: 1.5 });
     }, rootRef);
     return () => ctx.revert();
   }, []);
@@ -135,6 +137,7 @@ export default function Hero() {
               <button
                 key={r.id}
                 type="button"
+                data-round
                 aria-pressed={selected}
                 aria-controls="round-detail"
                 onClick={() => setActiveRoundId(selected ? null : r.id)}

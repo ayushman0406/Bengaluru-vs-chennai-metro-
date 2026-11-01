@@ -1,11 +1,14 @@
 import { CITIES, COMBINED, SCORE, UPDATED_LABEL } from '../data/overview.js';
 import { rupees } from '../lib/format.js';
 import SplitWords from '../components/SplitWords.jsx';
-import { Reveal } from '../components/ui.jsx';
+import { useEffect, useRef } from 'react';
+import { sideReveal } from '../lib/sideReveal.js';
 import { scrollToElement } from '../lib/smoothScroll.js';
 
 /* The end of the ride: the train pulls into the terminus behind this section. */
 export default function Finale() {
+  const statsRef = useRef(null);
+  useEffect(() => sideReveal(statsRef.current), []);
   const stats = [
     { value: `${SCORE.blr}–${SCORE.maa}`, label: `Final score, ${CITIES.BLR.name} first`, tone: 'text-ink' },
     { value: `${COMBINED.yearsLate} yrs`, label: 'Combined lateness, both cities', tone: 'text-late' },
@@ -22,14 +25,14 @@ export default function Finale() {
         <h2 id="terminus-heading" className="mt-4 text-[clamp(2.5rem,7vw,5.5rem)] font-extrabold leading-[0.95] tracking-tight text-ink">
           <SplitWords text="End of the line. Neither city has arrived." />
         </h2>
-        <Reveal className="mx-auto mt-8 grid max-w-4xl gap-3 sm:grid-cols-3">
+        <div ref={statsRef} className="mx-auto mt-8 grid max-w-4xl gap-3 sm:grid-cols-3">
           {stats.map((s) => (
             <div key={s.label} className="card px-4 py-4">
               <p className={`font-fig text-2xl font-extrabold sm:text-3xl ${s.tone}`}>{s.value}</p>
               <p className="mt-1 text-xs font-medium text-ink-body">{s.label}</p>
             </div>
           ))}
-        </Reveal>
+        </div>
       </div>
 
       <div className="mt-auto flex flex-col items-center gap-3 pt-[34svh] text-center">

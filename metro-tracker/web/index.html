@@ -17,6 +17,8 @@
         try { t = localStorage.getItem("metro-theme"); } catch (e) {}
         if (!t) t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
         document.documentElement.dataset.theme = t;
+        // The ride starts at the top on every load, unless a #section link was followed.
+        if ("scrollRestoration" in history) history.scrollRestoration = "manual";
       })();
     </script>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />

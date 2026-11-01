@@ -1,8 +1,6 @@
 import * as THREE from 'three';
-import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { CAR, buildTrain, createMaterials } from './buildTrain.js';
-import { buildWorld, createWorldMaterials } from './buildWorld.js';
-import { radial } from './textures.js';
+import { buildStudio, createStudioMaterials, studioEnvironment } from './buildStudio.js';
 
 const DEG = Math.PI / 180;
 const M = 1 / 3; // metres → scene units; camera shots are written in scene units
@@ -10,57 +8,59 @@ const RAIL_TOP = 0.28;
 const DOOR_TRAVEL = 0.68; // metres each door leaf slides open
 
 const THEME = {
-  light: { env: 1.0, key: 2.6, hemi: 0.85, glass: 0.22, doorway: 0.3, city: 0, beam: 0, ground: 0xe7e8e4, concrete: 0xc5c9cf, canopyLight: 0.9, fogNear: 55, fogFar: 175 },
-  dark: { env: 0.42, key: 1.1, hemi: 0.28, glass: 0.95, doorway: 1.1, city: 1.1, beam: 0.32, ground: 0x0b0f17, concrete: 0x343b48, canopyLight: 2.2, fogNear: 45, fogFar: 150 },
+  light: {
+    exposure: 1.0, key: 2.2, hemi: 0.6, glass: 0.22, doorway: 0.3, glow: 0.45,
+    wall: 0xeef0f3, ceiling: 0xf1f3f6, floor: 0xf4f5f7, floorOpacity: 0.72, cove: 2.2, fogNear: 60, fogFar: 190,
+  },
+  dark: {
+    exposure: 1.05, key: 1.3, hemi: 0.3, glass: 1.0, doorway: 1.15, glow: 0.95,
+    wall: 0x161a23, ceiling: 0x06070a, floor: 0x0b0e14, floorOpacity: 0.62, cove: 3.2, fogNear: 50, fogFar: 170,
+  },
 };
 
 /* Owns the renderer and scene. Renders only when `state` changes (markDirty),
    never on an idle loop. GSAP writes to `state`; nothing else moves anything. */
 export default class MetroScene {
-  constructor(canvas) {
+  constructor(canvas, { reflective = true } = {}) {
     this.canvas = canvas;
     this.dirty = true;
     this.lost = false;
     // Camera orbits a target that follows the train nose (trainX + tx), in scene units.
-    this.state = { trainX: 0, doors: 0, az: 26, el: 6, dist: 22, tx: -3.4, ty: 3.4, opacity: 1, px: 0, py: 0 };
+    this.state = { trainX: 0, doors: 0, az: 24, el: 5, dist: 12.5, tx: -4.2, ty: 2.1, opacity: 1, px: 0, py: 0 };
 
-    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, logarithmicDepthBuffer: true, powerPreference: 'high-performance' });
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.75));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.05;
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     this.renderer = renderer;
 
     const scene = new THREE.Scene();
-    const pmrem = new THREE.PMREMGenerator(renderer);
-    this.envTexture = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-    pmrem.dispose();
-    scene.environment = this.envTexture;
-    scene.fog = new THREE.Fog(0xffffff, 55, 175);
+    this.envs = { light: studioEnvironment(renderer, false), dark: studioEnvironment(renderer, true) };
+    scene.fog = new THREE.Fog(0xffffff, 60, 190);
     this.scene = scene;
 
-    this.camera = new THREE.PerspectiveCamera(30, 1, 0.1, 600);
+    this.camera = new THREE.PerspectiveCamera(30, 1, 0.25, 500);
 
-    this.hemi = new THREE.HemisphereLight(0xffffff, 0x8899aa, 0.85);
-    this.key = new THREE.DirectionalLight(0xfff8ee, 2.6);
+    this.hemi = new THREE.HemisphereLight(0xffffff, 0x8899aa, 0.6);
+    this.key = new THREE.DirectionalLight(0xfffaf2, 2.2);
     this.key.castShadow = true;
     this.key.shadow.mapSize.set(2048, 2048);
-    Object.assign(this.key.shadow.camera, { left: -18, right: 18, top: 12, bottom: -12, near: 1, far: 80 });
-    this.key.shadow.bias = -0.0003;
+    Object.assign(this.key.shadow.camera, { left: -16, right: 16, top: 10, bottom: -10, near: 1, far: 80 });
+    this.key.shadow.bias = -0.0002;
     this.key.shadow.normalBias = 0.03;
-    this.rim = new THREE.DirectionalLight(0xcfe0ff, 0.8);
-    scene.add(this.hemi, this.key, this.key.target, this.rim);
+    this.key.shadow.radius = 6;
+    scene.add(this.hemi, this.key, this.key.target);
 
     this.materials = createMaterials();
-    this.worldMaterials = createWorldMaterials();
+    this.studioMaterials = createStudioMaterials();
 
     // Everything is modelled in metres under one root scaled into scene units.
     const root = new THREE.Group();
     root.scale.setScalar(M);
     scene.add(root);
-    root.add(buildWorld(this.worldMaterials));
+    root.add(buildStudio(this.studioMaterials, { reflective }));
 
     const { group, leaves, axles } = buildTrain(this.materials);
     group.position.y = RAIL_TOP;
@@ -68,13 +68,6 @@ export default class MetroScene {
     this.leaves = leaves;
     this.axles = axles;
     root.add(group);
-
-    // Soft headlight beams, visible only in the dark theme.
-    this.beamMat = new THREE.MeshBasicMaterial({ color: 0xfff1d0, map: radial(), transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, fog: true });
-    const beam = new THREE.Mesh(new THREE.PlaneGeometry(26, 7), this.beamMat);
-    beam.rotation.x = -Math.PI / 2;
-    beam.position.set(13, RAIL_TOP + 0.05, 0);
-    group.add(beam);
 
     this.target = new THREE.Vector3();
     this.onLost = (e) => {
@@ -99,24 +92,26 @@ export default class MetroScene {
   setTheme(name) {
     const t = THEME[name] || THEME.light;
     const page = getComputedStyle(document.documentElement).getPropertyValue('--page').trim() || '#fafaf7';
-    // Fog in the page colour lets the city dissolve into the page with no visible edge.
+    // Fog in the page colour lets the far end of the showroom dissolve into the page.
     this.scene.fog.color.set(page);
     this.scene.fog.near = t.fogNear;
     this.scene.fog.far = t.fogFar;
-    this.scene.environmentIntensity = t.env;
+    this.scene.environment = this.envs[name === 'dark' ? 'dark' : 'light'];
+    this.renderer.toneMappingExposure = t.exposure;
     this.key.intensity = t.key;
     this.hemi.intensity = t.hemi;
-    this.rim.intensity = name === 'dark' ? 0.5 : 0.8;
-    this.materials.glass.emissiveIntensity = t.glass;
-    this.materials.doorway.emissiveIntensity = t.doorway;
-    const w = this.worldMaterials;
-    w.building.emissiveIntensity = t.city;
-    w.building.color.set(name === 'dark' ? 0x2a3140 : 0xeceae4);
-    w.ground.color.setHex(t.ground);
-    w.concrete.color.setHex(t.concrete);
-    w.concreteDark.color.setHex(name === 'dark' ? 0x262c37 : 0xaab0b8);
-    w.canopyLight.emissiveIntensity = t.canopyLight;
-    this.beamMat.opacity = t.beam;
+    const m = this.materials;
+    m.glass.emissiveIntensity = t.glass;
+    m.doorway.emissiveIntensity = t.doorway;
+    m.glowHead.opacity = t.glow;
+    m.glowTail.opacity = t.glow * 0.8;
+    const s = this.studioMaterials;
+    s.wall.color.setHex(t.wall);
+    s.ceiling.color.setHex(t.ceiling);
+    s.floorGloss.color.setHex(t.floor);
+    s.floorGloss.opacity = t.floorOpacity;
+    s.cove.emissiveIntensity = t.cove;
+    s.portal.color.setHex(name === 'dark' ? 0x1c212b : 0xf6f7f9);
     this.markDirty();
   }
 
@@ -152,9 +147,8 @@ export default class MetroScene {
     this.camera.lookAt(this.target);
 
     // Keep the shadow frustum centred on the train as it travels.
-    this.key.position.set(s.trainX + 10, 22, 14);
+    this.key.position.set(s.trainX + 6, 20, 12);
     this.key.target.position.set(s.trainX - 8, 0, 0);
-    this.rim.position.set(s.trainX - 30, 12, -20);
 
     this.canvas.style.opacity = String(s.opacity);
     this.renderer.render(this.scene, this.camera);
@@ -164,6 +158,7 @@ export default class MetroScene {
     this.canvas.removeEventListener('webglcontextlost', this.onLost);
     this.canvas.removeEventListener('webglcontextrestored', this.onRestored);
     this.scene.traverse((o) => {
+      if (o.isReflector) o.dispose();
       if (o.geometry) o.geometry.dispose();
       const mats = o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : [];
       for (const mat of mats) {
@@ -171,7 +166,8 @@ export default class MetroScene {
         mat.dispose();
       }
     });
-    this.envTexture.dispose();
+    this.envs.light.dispose();
+    this.envs.dark.dispose();
     this.renderer.dispose();
   }
 }

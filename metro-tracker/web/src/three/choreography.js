@@ -7,7 +7,7 @@ gsap.registerPlugin(ScrollTrigger);
    nose position (0 = stopped at Civic Square, 170 = stopped at the Terminus). */
 const SHOTS = {
   desktop: {
-    hero: { az: 24, el: 5, dist: 12.5, tx: -4.2, ty: 2.1, opacity: 1 },
+    hero: { az: 16, el: 4, dist: 11.5, tx: -3.2, ty: 1.75, opacity: 1 },
     depart: { az: 50, el: 8, dist: 14, tx: -7, ty: 1.6, opacity: 1 },
     scale: { az: 86, el: 3, dist: 20, tx: -10.6, ty: 0.8, opacity: 1 },
     cost: { az: 8, el: 3, dist: 5.6, tx: -0.4, ty: 0.9, opacity: 1 },
@@ -16,7 +16,7 @@ const SHOTS = {
     sheet: { az: 60, el: 22, dist: 24, tx: -10, ty: 0, opacity: 0.5 },
   },
   mobile: {
-    hero: { az: 28, el: 7, dist: 26, tx: -5, ty: 0.9, opacity: 1 },
+    hero: { az: 24, el: 6, dist: 24, tx: -5, ty: 0.35, opacity: 1 },
     depart: { az: 60, el: 9, dist: 28, tx: -8, ty: -0.2, opacity: 0.6 },
     scale: { az: 80, el: 6, dist: 30, tx: -10.6, ty: 0.3, opacity: 0.35 },
     sheet: { az: 70, el: 30, dist: 40, tx: -10, ty: 0, opacity: 0.25 },

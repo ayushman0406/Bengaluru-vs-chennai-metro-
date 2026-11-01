@@ -322,6 +322,26 @@ body {
   animation: swap-in 420ms var(--ease-out) both;
 }
 
+/* Battle cards swing in from their own side when the battle changes. */
+@keyframes swap-left {
+  from {
+    opacity: 0;
+    transform: perspective(900px) translateX(-110px) rotateY(20deg);
+  }
+}
+@keyframes swap-right {
+  from {
+    opacity: 0;
+    transform: perspective(900px) translateX(110px) rotateY(-20deg);
+  }
+}
+.swap-left {
+  animation: swap-left 650ms var(--ease-out) both;
+}
+.swap-right {
+  animation: swap-right 650ms var(--ease-out) 60ms both;
+}
+
 /* Theme switch cross-fade (View Transitions API where available). */
 ::view-transition-old(root),
 ::view-transition-new(root) {
@@ -332,7 +352,9 @@ body {
   .reveal,
   .duel-bar,
   .btn-tactile,
-  .swap-in {
+  .swap-in,
+  .swap-left,
+  .swap-right {
     opacity: 1 !important;
     transform: none !important;
     transition: none !important;

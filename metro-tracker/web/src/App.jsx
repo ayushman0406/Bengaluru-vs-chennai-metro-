@@ -20,11 +20,11 @@ const Timeline = lazy(() => import('./sections/Timeline.jsx'));
 
 // Each chapter's four figures arrive a different way.
 const ENTER = {
-  cost: ['left', 'right', 'flip', 'emerge'],
-  delays: ['drop', 'turn', 'left', 'rise'],
-  corridors: ['wipe', 'emerge', 'turn', 'flip'],
-  timeline: ['emerge', 'drop', 'rise', 'right'],
-  sources: ['rise', 'wipe', 'drop', 'left'],
+  cost: ['slide', 'swing', 'blur', 'skew'],
+  delays: ['swing', 'skew', 'stretch', 'slide'],
+  corridors: ['wipe', 'blur', 'slide', 'swing'],
+  timeline: ['skew', 'stretch', 'swing', 'wipe'],
+  sources: ['blur', 'slide', 'wipe', 'stretch'],
 };
 
 export default function App() {
@@ -45,21 +45,21 @@ export default function App() {
       <main id="main" className="relative z-10">
         <Hero />
         <CentralMetroStory />
-        <Chapter id="cost" stage={STAGES.cost} enter={ENTER.cost} title="drop">
+        <Chapter id="cost" stage={STAGES.cost} enter={ENTER.cost} title="converge">
           <Cost />
         </Chapter>
-        <Chapter id="delays" stage={STAGES.delays} enter={ENTER.delays} title="skew">
+        <Chapter id="delays" stage={STAGES.delays} enter={ENTER.delays} title="zip">
           <Delays />
         </Chapter>
-        <Chapter id="corridors" stage={STAGES.corridors} enter={ENTER.corridors} title="scale">
+        <Chapter id="corridors" stage={STAGES.corridors} enter={ENTER.corridors} title="left">
           <Corridors />
         </Chapter>
-        <Chapter id="timeline" stage={STAGES.timeline} enter={ENTER.timeline} title="rise">
+        <Chapter id="timeline" stage={STAGES.timeline} enter={ENTER.timeline} title="right">
           <Suspense fallback={<div className="min-h-[60vh]" aria-hidden="true" />}>
             <Timeline />
           </Suspense>
         </Chapter>
-        <Chapter id="sources" stage={STAGES.sources} enter={ENTER.sources} title="blur">
+        <Chapter id="sources" stage={STAGES.sources} enter={ENTER.sources} title="scatter">
           <Sources />
         </Chapter>
         <Finale />
