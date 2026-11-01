@@ -1,269 +1,161 @@
 import { useState } from 'react';
-import { CITIES, ROUNDS, SCORE, UPDATED_LABEL } from '../data/overview.js';
+import { CITIES, COMBINED, ROUNDS, SCORE, UPDATED_LABEL } from '../data/overview.js';
+import { fig, rupees } from '../lib/format.js';
 
-export default function Hero({ metroArrived }) {
-  const [activeRoundId, setActiveRoundId] = useState(null);
+const leaderCode = SCORE.blr === SCORE.maa ? null : SCORE.blr > SCORE.maa ? 'BLR' : 'MAA';
+const SCORE_LINE = leaderCode
+  ? `${CITIES[leaderCode].name} leads ${Math.max(SCORE.blr, SCORE.maa)}–${Math.min(SCORE.blr, SCORE.maa)} across ${SCORE.rounds} scored rounds`
+  : `Level at ${SCORE.blr}–${SCORE.maa} across ${SCORE.rounds} scored rounds`;
+
+function wins(code) {
+  return ROUNDS.filter((r) => r.winner === code).length;
+}
+
+function roundValue(id, code) {
+  const r = ROUNDS.find((x) => x.id === id);
+  return fig(r?.[code.toLowerCase()]?.label);
+}
+
+function CityCard({ code, align }) {
+  const c = CITIES[code];
+  const accent = code === 'BLR' ? 'var(--blr)' : 'var(--maa)';
+  const right = align === 'right';
+  const rows = [
+    { label: 'Network in service', value: `${fig(c.openKm)} km` },
+    { label: 'Stations in service', value: fig(c.stations) },
+    { label: 'Sanctioned network open', value: roundValue('delivered', code) },
+    { label: 'Cost overrun', value: c.overrunPct == null ? fig(null) : `${c.overrunPct.toFixed(1)}% · ${rupees(c.overrunCr)}` },
+    { label: 'Combined lateness', value: c.yearsLate == null ? fig(null) : `${c.yearsLate.toFixed(1)} yrs` },
+  ];
 
   return (
-    <header
-      id="scorecard"
-      className="relative min-h-[96vh] flex flex-col justify-between pt-20 pb-8 px-4 sm:px-6 lg:px-8"
-    >
-      {/* Top Editorial Masthead & Match Scoreboard */}
-      <div
-        className={`w-full max-w-7xl mx-auto flex flex-col items-center transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] ${
-          metroArrived
-            ? 'opacity-100 translate-y-0'
-            : 'opacity-0 -translate-y-6 pointer-events-none'
-        }`}
-      >
-        {/* Dateline Pill */}
-        <div className="inline-flex items-center gap-2 rounded-full border border-white/80 bg-white/60 px-4 py-1 text-xs font-semibold text-slate-700 shadow-xs backdrop-blur-md">
-          <span className="h-2 w-2 rounded-full bg-slate-900" />
-          <span>CIVIC TRANSIT AUDIT · {UPDATED_LABEL}</span>
-        </div>
-
-        {/* Grand Score Display Floating Above the Metro */}
-        <div className="mt-3 text-center">
-          <div className="flex items-center justify-center gap-4 sm:gap-6 font-fig text-5xl sm:text-6xl md:text-7xl font-extrabold tracking-tight">
-            <span className="text-[var(--blr)] drop-shadow-xs">{SCORE.blr}</span>
-            <span className="text-slate-400/80 font-light text-3xl sm:text-4xl">vs</span>
-            <span className="text-[var(--maa)] drop-shadow-xs">{SCORE.maa}</span>
-          </div>
-          <p className="mt-1 text-xs sm:text-sm font-bold tracking-wide uppercase text-slate-800">
-            Bengaluru leads by 2 rounds · 8 rounds verified
+    <article className={`card p-5 sm:p-6 ${right ? 'lg:text-right' : ''}`}>
+      <span
+        className={`absolute top-5 bottom-5 w-[3px] rounded-full ${right ? 'right-0' : 'left-0'}`}
+        style={{ background: accent }}
+        aria-hidden="true"
+      />
+      <header className={`flex items-baseline justify-between gap-3 border-b border-line pb-3 ${right ? 'lg:flex-row-reverse' : ''}`}>
+        <div>
+          <p className="kicker" style={{ color: accent }}>
+            {c.agency} · {c.system}
           </p>
+          <h2 className="font-display mt-1 text-[1.75rem] font-semibold leading-none text-ink">{c.name}</h2>
         </div>
+        <p className="font-fig shrink-0 whitespace-nowrap text-sm text-ink-body">
+          <span className="text-lg text-ink">{wins(code)}</span> won
+        </p>
+      </header>
+      <dl className="mt-3 divide-y divide-line">
+        {rows.map((r) => (
+          <div key={r.label} className={`flex items-baseline justify-between gap-4 py-2 ${right ? 'lg:flex-row-reverse' : ''}`}>
+            <dt className="text-[13px] text-muted">{r.label}</dt>
+            <dd className="font-fig text-[15px] text-ink">{r.value}</dd>
+          </div>
+        ))}
+      </dl>
+    </article>
+  );
+}
+
+export default function Hero() {
+  const [activeRoundId, setActiveRoundId] = useState(null);
+  const active = ROUNDS.find((r) => r.id === activeRoundId);
+
+  return (
+    <header id="scorecard" className="relative flex min-h-[100svh] flex-col px-4 pb-10 pt-24 sm:px-6 lg:px-8">
+      <div className="text-halo mx-auto flex w-full max-w-7xl flex-col items-center text-center">
+        <p className="kicker">Civic transit audit · Updated {UPDATED_LABEL}</p>
+        <h1 className="font-display mt-4 max-w-4xl text-[clamp(2.25rem,5vw,4.25rem)] font-semibold leading-[1.04] text-ink">
+          Bengaluru builds more. Chennai stays closer to plan.
+        </h1>
+
+        <div className="mt-6 flex items-center gap-5 sm:gap-8" aria-label={SCORE_LINE}>
+          <span className="flex flex-col items-center">
+            <span className="font-fig text-[clamp(4rem,11vw,8rem)] leading-none text-blr">{SCORE.blr}</span>
+            <span className="kicker mt-1">Bengaluru</span>
+          </span>
+          <span className="font-display text-2xl italic text-muted sm:text-3xl">vs</span>
+          <span className="flex flex-col items-center">
+            <span className="font-fig text-[clamp(4rem,11vw,8rem)] leading-none text-maa">{SCORE.maa}</span>
+            <span className="kicker mt-1">Chennai</span>
+          </span>
+        </div>
+        <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-ink-body">
+          {SCORE_LINE}. Neither city is on time: between them they are{' '}
+          <strong className="font-fig font-medium text-late">{COMBINED.yearsLate} years late</strong> and{' '}
+          <strong className="font-fig font-medium text-over">{rupees(COMBINED.overrunCr)} over budget</strong> on phases
+          with a published revised cost.
+        </p>
       </div>
 
-      {/* ============================================================ */}
-      {/* BILATERAL SEPARATE CARDS (Flanking the Metro Left & Right) */}
-      {/* ============================================================ */}
-      <div className="w-full max-w-7xl mx-auto my-auto grid grid-cols-1 lg:grid-cols-[340px_1fr_340px] items-center gap-6 pointer-events-none">
-        
-        {/* LEFT CARD: BENGALURU (Ultra-Transparent Glass) */}
-        <div
-          className={`pointer-events-auto transition-all duration-700 delay-100 ease-[cubic-bezier(0.16,1,0.3,1)] ${
-            metroArrived
-              ? 'opacity-100 translate-x-0 scale-100'
-              : 'opacity-0 -translate-x-12 scale-95'
-          }`}
-        >
-          <div className="rounded-3xl border border-white/70 bg-white/40 p-5 sm:p-6 shadow-xl backdrop-blur-xl relative overflow-hidden transition-all hover:bg-white/55">
-            <div className="absolute top-0 left-0 w-2 h-full bg-[var(--blr)]" />
-
-            {/* City Title */}
-            <div className="flex items-center justify-between border-b border-slate-200/50 pb-3">
-              <div>
-                <span className="text-[10px] font-bold uppercase tracking-widest text-[var(--blr)] block">
-                  {CITIES.BLR.agency} · {CITIES.BLR.system}
-                </span>
-                <h2 className="text-2xl font-extrabold text-slate-900 tracking-tight mt-0.5">
-                  Bengaluru
-                </h2>
-              </div>
-              <span className="rounded-full bg-blue-600/15 border border-blue-600/30 px-2.5 py-0.5 text-[10px] font-extrabold text-blue-700">
-                5 Wins
-              </span>
-            </div>
-
-            <p className="mt-2 text-xs text-slate-600 font-medium">
-              Scale & Speed Leader · 22.3 km delivered recently
-            </p>
-
-            {/* Metric Rows */}
-            <div className="mt-4 space-y-2.5">
-              <div className="flex items-center justify-between rounded-xl bg-white/50 p-2.5 border border-white/70">
-                <span className="text-xs text-slate-600 font-medium">Operational Track</span>
-                <span className="font-fig text-base font-bold text-slate-900">
-                  {CITIES.BLR.openKm} <span className="text-xs font-normal text-slate-500">km</span>
-                </span>
-              </div>
-
-              <div className="flex items-center justify-between rounded-xl bg-white/50 p-2.5 border border-white/70">
-                <span className="text-xs text-slate-600 font-medium">Active Stations</span>
-                <span className="font-fig text-base font-bold text-slate-900">
-                  {CITIES.BLR.stations} stations
-                </span>
-              </div>
-
-              <div className="flex items-center justify-between rounded-xl bg-white/50 p-2.5 border border-white/70">
-                <span className="text-xs text-slate-600 font-medium">Sanctioned Built</span>
-                <span className="font-fig text-base font-bold text-blue-700">
-                  37.6%
-                </span>
-              </div>
-
-              <div className="flex items-center justify-between rounded-xl bg-white/50 p-2.5 border border-white/70">
-                <span className="text-xs text-slate-600 font-medium">Cost Overrun</span>
-                <span className="font-fig text-base font-bold text-amber-700">
-                  +{(CITIES.BLR.overrunPct).toFixed(1)}% <span className="text-xs font-normal text-slate-500">(₹22k cr)</span>
-                </span>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* CENTER VIEWPORT: Completely Clean & Unobstructed for the Metro */}
-        <div className="hidden lg:block h-32" />
-
-        {/* RIGHT CARD: CHENNAI (Ultra-Transparent Glass) */}
-        <div
-          className={`pointer-events-auto transition-all duration-700 delay-200 ease-[cubic-bezier(0.16,1,0.3,1)] ${
-            metroArrived
-              ? 'opacity-100 translate-x-0 scale-100'
-              : 'opacity-0 translate-x-12 scale-95'
-          }`}
-        >
-          <div className="rounded-3xl border border-white/70 bg-white/40 p-5 sm:p-6 shadow-xl backdrop-blur-xl relative overflow-hidden transition-all hover:bg-white/55">
-            <div className="absolute top-0 right-0 w-2 h-full bg-[var(--maa)]" />
-
-            {/* City Title */}
-            <div className="flex items-center justify-between border-b border-slate-200/50 pb-3">
-              <span className="rounded-full bg-orange-600/15 border border-orange-600/30 px-2.5 py-0.5 text-[10px] font-extrabold text-orange-700">
-                3 Wins
-              </span>
-              <div className="text-right">
-                <span className="text-[10px] font-bold uppercase tracking-widest text-[var(--maa)] block">
-                  {CITIES.MAA.agency} · {CITIES.MAA.system}
-                </span>
-                <h2 className="text-2xl font-extrabold text-slate-900 tracking-tight mt-0.5">
-                  Chennai
-                </h2>
-              </div>
-            </div>
-
-            <p className="mt-2 text-xs text-slate-600 font-medium text-right">
-              Fiscal Discipline Leader · Tighter Overrun Control
-            </p>
-
-            {/* Metric Rows */}
-            <div className="mt-4 space-y-2.5">
-              <div className="flex items-center justify-between rounded-xl bg-white/50 p-2.5 border border-white/70">
-                <span className="font-fig text-base font-bold text-slate-900">
-                  {CITIES.MAA.openKm} <span className="text-xs font-normal text-slate-500">km</span>
-                </span>
-                <span className="text-xs text-slate-600 font-medium">Operational Track</span>
-              </div>
-
-              <div className="flex items-center justify-between rounded-xl bg-white/50 p-2.5 border border-white/70">
-                <span className="font-fig text-base font-bold text-slate-900">
-                  {CITIES.MAA.stations} stations
-                </span>
-                <span className="text-xs text-slate-600 font-medium">Active Stations</span>
-              </div>
-
-              <div className="flex items-center justify-between rounded-xl bg-white/50 p-2.5 border border-white/70">
-                <span className="font-fig text-base font-bold text-emerald-700">
-                  +11.2% <span className="text-xs font-normal text-slate-500">(₹9.1k cr)</span>
-                </span>
-                <span className="text-xs text-slate-600 font-medium">Cost Overrun</span>
-              </div>
-
-              <div className="flex items-center justify-between rounded-xl bg-white/50 p-2.5 border border-white/70">
-                <span className="font-fig text-base font-bold text-emerald-700">
-                  13.8 yrs
-                </span>
-                <span className="text-xs text-slate-600 font-medium">Delay Debt</span>
-              </div>
-            </div>
-          </div>
-        </div>
-
+      <div className="mx-auto my-8 grid w-full max-w-7xl grid-cols-1 items-center gap-4 md:grid-cols-2 lg:my-auto lg:grid-cols-[minmax(0,340px)_1fr_minmax(0,340px)] lg:gap-6">
+        <CityCard code="BLR" />
+        <div className="hidden lg:block" aria-hidden="true" />
+        <CityCard code="MAA" align="right" />
       </div>
 
-      {/* ============================================================ */}
-      {/* BOTTOM: 8-ROUND MATCH STRIP & SCROLL PROMPT */}
-      {/* ============================================================ */}
-      <div
-        className={`w-full max-w-7xl mx-auto transition-all duration-700 delay-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
-          metroArrived
-            ? 'opacity-100 translate-y-0'
-            : 'opacity-0 translate-y-8 pointer-events-none'
-        }`}
-      >
-        <div className="rounded-2xl border border-white/80 bg-white/50 p-3 sm:p-4 shadow-lg backdrop-blur-xl">
-          <div className="flex items-center justify-between mb-2 px-1">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-700">
-              The 8 Scored Rounds (Select to Inspect)
-            </span>
-            <a
-              href="#central-journey"
-              className="text-xs font-bold text-blue-600 hover:text-blue-800 flex items-center gap-1"
-            >
-              <span>Scroll to start the page journey</span>
-              <span>↓</span>
-            </a>
-          </div>
+      <section aria-labelledby="rounds-heading" className="card mx-auto w-full max-w-7xl p-3 sm:p-4">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2 px-1">
+          <h2 id="rounds-heading" className="kicker">
+            The {SCORE.rounds} scored rounds
+          </h2>
+          <a href="#central-journey" className="text-[13px] font-medium text-blr hover:underline">
+            Read the three battles ↓
+          </a>
+        </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2">
-            {ROUNDS.map((r, idx) => {
-              const isSelected = activeRoundId === r.id;
-              const isBLR = r.winner === 'BLR';
-
-              return (
-                <button
-                  key={r.id}
-                  type="button"
-                  onClick={() => setActiveRoundId(isSelected ? null : r.id)}
-                  className={`btn-tactile text-left rounded-xl p-2 border transition-all cursor-pointer ${
-                    isSelected
-                      ? 'border-slate-800 bg-slate-900 text-white shadow-md'
-                      : 'border-white/80 bg-white/60 hover:bg-white/80 text-slate-800'
-                  }`}
-                >
-                  <div className="flex items-center justify-between text-[9px] font-bold uppercase tracking-wider mb-0.5">
-                    <span className={isSelected ? 'text-slate-400' : 'text-slate-500'}>
-                      R0{idx + 1}
-                    </span>
-                    <span
-                      className="font-extrabold px-1 rounded"
-                      style={{
-                        backgroundColor: isBLR ? '#2563EB' : '#EA580C',
-                        color: '#ffffff',
-                      }}
-                    >
-                      {r.winner}
-                    </span>
-                  </div>
-                  <div className="text-[11px] font-bold line-clamp-1">
-                    {r.name}
-                  </div>
-                </button>
-              );
-            })}
-          </div>
-
-          {/* Active Round Detail Panel */}
-          {activeRoundId && (() => {
-            const r = ROUNDS.find((item) => item.id === activeRoundId);
-            if (!r) return null;
-            const isBLR = r.winner === 'BLR';
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-8">
+          {ROUNDS.map((r, idx) => {
+            const selected = activeRoundId === r.id;
+            const accent = r.winner === 'BLR' ? 'var(--blr)' : 'var(--maa)';
             return (
-              <div className="mt-3 rounded-xl border border-white/80 bg-white/80 p-3.5 shadow-sm animate-in fade-in duration-200">
-                <div className="flex items-center justify-between border-b border-slate-200/60 pb-2">
-                  <span className="font-bold text-xs text-slate-900">
-                    Detailed Ruling: {r.name}
+              <button
+                key={r.id}
+                type="button"
+                aria-pressed={selected}
+                aria-controls="round-detail"
+                onClick={() => setActiveRoundId(selected ? null : r.id)}
+                className={`btn-tactile rounded-lg border p-2 text-left ${
+                  selected ? 'border-ink bg-ink text-page' : 'border-line bg-panel-elevated text-ink hover:border-line-strong'
+                }`}
+              >
+                <span className="flex items-center justify-between font-fig text-[10px]">
+                  <span className={selected ? 'opacity-70' : 'text-muted'}>R{String(idx + 1).padStart(2, '0')}</span>
+                  <span className="flex items-center gap-1">
+                    <span className="h-1.5 w-1.5 rounded-full" style={{ background: accent }} aria-hidden="true" />
+                    {r.winner}
                   </span>
-                  <span
-                    className="text-xs font-bold px-2 py-0.5 rounded text-white"
-                    style={{ background: isBLR ? 'var(--blr)' : 'var(--maa)' }}
-                  >
-                    Winner: {isBLR ? 'Bengaluru (Namma Metro)' : 'Chennai Metro'}
-                  </span>
-                </div>
-                <p className="mt-2 text-xs text-slate-600 font-medium">
-                  {r.note}
-                </p>
-                <div className="mt-2 flex items-center justify-between font-fig text-xs font-bold">
-                  <span className="text-blue-700">Bengaluru: {r.blr.label}</span>
-                  <span className="text-orange-700">Chennai: {r.maa.label}</span>
-                </div>
-              </div>
+                </span>
+                <span className="mt-1 block text-[12px] font-medium leading-snug line-clamp-2">{r.name}</span>
+              </button>
             );
-          })()}
+          })}
         </div>
-      </div>
+
+        <div id="round-detail" aria-live="polite">
+          {active && (
+            <div key={active.id} className="swap-in mt-3 rounded-lg border border-line bg-panel-elevated p-3.5">
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <p className="text-sm font-semibold text-ink">{active.name}</p>
+                <p className="text-[13px] text-ink-body">
+                  {CITIES[active.winner].name} leads ·{' '}
+                  <span className="text-muted">{active.direction === 'more' ? 'higher wins' : 'lower wins'}</span>
+                </p>
+              </div>
+              <p className="mt-1.5 text-[13px] leading-relaxed text-ink-body">{active.note}</p>
+              <div className="mt-2 flex justify-between font-fig text-[13px]">
+                <span className="text-blr">Bengaluru {fig(active.blr?.label)}</span>
+                <span className="text-maa">Chennai {fig(active.maa?.label)}</span>
+              </div>
+            </div>
+          )}
+        </div>
+      </section>
+
+      <p className="mx-auto mt-3 max-w-7xl text-center text-[11px] text-muted">
+        Illustrative image. Not a BMRCL or CMRL train.
+      </p>
     </header>
   );
 }
