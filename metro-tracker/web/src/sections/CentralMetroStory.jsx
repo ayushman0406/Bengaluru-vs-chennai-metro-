@@ -6,6 +6,7 @@ import { Reveal, SectionHeader } from '../components/ui.jsx';
 import { scrollToElement } from '../lib/smoothScroll.js';
 
 const ACCENT = { BLR: 'var(--blr)', MAA: 'var(--maa)' };
+const SHOT = { scale: 'Side profile', cost: 'Head-on', delays: 'Rear quarter' };
 
 function verdict(b) {
   const n = b.rows.length;
@@ -20,20 +21,30 @@ function BattleCard({ battle, code, align }) {
   const won = code === 'BLR' ? battle.blrWins : battle.maaWins;
 
   return (
-    <article className="card p-5 sm:p-6">
-      <header className={`flex items-baseline justify-between gap-3 border-b border-line pb-3 ${right ? 'lg:flex-row-reverse' : ''}`}>
-        <div className={right ? 'lg:text-right' : ''}>
-          <p className="kicker" style={{ color: ACCENT[code] }}>
-            {CITIES[code].system}
+    <article className="card overflow-hidden p-5 sm:p-6">
+      <span className={`absolute inset-y-0 w-1.5 ${right ? 'lg:right-0' : 'left-0'} ${right ? 'left-0 lg:left-auto' : ''}`} style={{ background: ACCENT[code] }} aria-hidden="true" />
+      <header className={`flex items-center justify-between gap-3 border-b border-line pb-3 ${right ? 'lg:flex-row-reverse lg:text-right' : ''}`}>
+        <div>
+          <p className="text-[10px] font-bold uppercase tracking-[0.18em]" style={{ color: ACCENT[code] }}>
+            {CITIES[code].name} · {CITIES[code].system}
           </p>
-          <h3 className="font-display mt-1 text-2xl font-semibold leading-none text-ink">{CITIES[code].name}</h3>
+          <h3 className="mt-0.5 text-2xl font-extrabold tracking-tight text-ink">
+            {won} of {battle.rows.length} rounds
+          </h3>
         </div>
-        <p className="font-fig shrink-0 whitespace-nowrap text-sm text-ink-body">
-          <span className="text-lg text-ink">{won}</span> of {battle.rows.length}
-        </p>
+        <span
+          className="shrink-0 rounded px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider"
+          style={
+            won > battle.rows.length / 2
+              ? { background: ACCENT[code], color: 'var(--on-accent)' }
+              : { background: 'var(--glass-row)', color: 'var(--muted)', border: '1px solid var(--glass-edge)' }
+          }
+        >
+          {won > battle.rows.length / 2 ? 'Leads battle' : won === battle.rows.length / 2 ? 'Level' : 'Trails'}
+        </span>
       </header>
 
-      <ul className="mt-3 space-y-3">
+      <ul className="mt-4 space-y-2">
         {battle.rows.map((r) => {
           const mine = r[key];
           const other = r[code === 'BLR' ? 'maa' : 'blr'];
@@ -41,19 +52,16 @@ function BattleCard({ battle, code, align }) {
           const max = Math.max(mine?.value ?? 0, other?.value ?? 0);
           const width = mine?.value == null || max <= 0 ? 0 : (mine.value / max) * 100;
           return (
-            <li key={r.id} style={{ opacity: leads ? 1 : 0.55 }}>
-              <div className={`flex items-baseline justify-between gap-3 ${right ? 'lg:flex-row-reverse' : ''}`}>
-                <span className="text-[13px] text-ink-body">
+            <li key={r.id} className="glass-row px-3 py-2" style={{ opacity: leads ? 1 : 0.6 }}>
+              <div className={`flex items-center justify-between gap-3 ${right ? 'lg:flex-row-reverse' : ''}`}>
+                <span className="text-xs font-medium text-ink-body">
                   {r.name}
-                  {leads && <span className="ml-1.5 text-[11px] font-semibold text-ink">· Leads</span>}
+                  {leads && <span className="ml-1.5 text-[10px] font-extrabold uppercase text-ink">· Leads</span>}
                 </span>
-                <span className="font-fig text-[15px] text-ink">{fig(mine?.label)}</span>
+                <span className="font-fig text-sm font-bold text-ink">{fig(mine?.label)}</span>
               </div>
-              <div className={`mt-1.5 flex h-1.5 overflow-hidden rounded-full bg-panel-elevated ${right ? 'lg:justify-end' : ''}`}>
-                <span
-                  className="h-full rounded-full transition-[width] duration-700 ease-[var(--ease-out)]"
-                  style={{ width: `${width}%`, background: ACCENT[code] }}
-                />
+              <div className={`mt-1.5 flex h-1 overflow-hidden rounded-full bg-line ${right ? 'lg:justify-end' : ''}`}>
+                <span data-bar className="h-full origin-left rounded-full" style={{ width: `${width}%`, background: ACCENT[code] }} />
               </div>
             </li>
           );
@@ -65,16 +73,15 @@ function BattleCard({ battle, code, align }) {
 
 function BattleNotes({ battle }) {
   return (
-    <details className="group mt-2 text-[13px] text-ink-body">
-      <summary className="cursor-pointer list-none text-muted hover:text-ink">
+    <details className="group mt-2 text-xs text-ink-body">
+      <summary className="cursor-pointer list-none font-semibold text-muted hover:text-ink">
         <span className="group-open:hidden">How these rounds are scored ↓</span>
         <span className="hidden group-open:inline">Hide scoring notes ↑</span>
       </summary>
       <ul className="mt-2 space-y-1.5">
         {battle.rows.map((r) => (
           <li key={r.id}>
-            <span className="font-medium text-ink">{r.name}</span> ({r.direction === 'more' ? 'higher wins' : 'lower wins'}).{' '}
-            {r.note}
+            <span className="font-bold text-ink">{r.name}</span> ({r.direction === 'more' ? 'higher wins' : 'lower wins'}). {r.note}
           </li>
         ))}
       </ul>
@@ -84,14 +91,12 @@ function BattleNotes({ battle }) {
 
 function NextRoundCard({ code }) {
   return (
-    <article className="card p-5 sm:p-6">
-      <h3 className="flex items-center gap-2 text-base font-semibold text-ink">
-        <span className="h-2 w-2 rounded-full" style={{ background: ACCENT[code] }} aria-hidden="true" />
-        What would move {CITIES[code].name}
-      </h3>
-      <ul className="mt-3 space-y-2.5 text-[14px] leading-relaxed text-ink-body">
+    <article className="card overflow-hidden p-6">
+      <span className="absolute inset-x-0 top-0 h-1" style={{ background: ACCENT[code] }} aria-hidden="true" />
+      <h3 className="text-lg font-extrabold tracking-tight text-ink">What would move {CITIES[code].name}</h3>
+      <ul className="mt-4 space-y-2.5 text-sm leading-relaxed text-ink-body">
         {NEXT_ROUND[code].map((t) => (
-          <li key={t} className="border-l-2 pl-3" style={{ borderColor: ACCENT[code] }}>
+          <li key={t} className="glass-row border-l-4 p-3" style={{ borderLeftColor: ACCENT[code] }}>
             {t}
           </li>
         ))}
@@ -115,11 +120,8 @@ export default function CentralMetroStory() {
     return () => io.disconnect();
   }, []);
 
-  const goTo = (idx) => {
-    scrollToElement(sentinels.current[idx]);
-  };
-
   const cur = BATTLES[active];
+  const n = String(active + 1).padStart(2, '0');
 
   return (
     <section id="central-journey" aria-labelledby="battles-heading" className="relative">
@@ -127,11 +129,11 @@ export default function CentralMetroStory() {
         <SectionHeader
           kicker="The three battles"
           title={<span id="battles-heading">Eight rounds, grouped by what they measure</span>}
-          lede="Scale rounds reward building. Cost and delay rounds reward keeping promises. Bars compare the two cities within each round."
+          lede="Scale rounds reward building. Cost and delay rounds reward keeping promises. The camera changes angle with each battle."
         />
       </div>
 
-      {/* Desktop: sticky stage, one battle per viewport of scroll. */}
+      {/* Desktop: pinned stage, one battle per viewport of scroll. */}
       <div id="battle-track" className="relative hidden lg:block" style={{ height: `${BATTLES.length * 100}svh` }}>
         {BATTLES.map((b, i) => (
           <div
@@ -144,58 +146,59 @@ export default function CentralMetroStory() {
           />
         ))}
 
-        <div className="sticky top-16 flex h-[calc(100svh-4rem)] flex-col justify-center gap-6 px-6 py-6 lg:px-8">
-          <div className="mx-auto flex w-full max-w-7xl items-center justify-between gap-4">
-            <div>
-              <p className="kicker">
-                Battle {String(active + 1).padStart(2, '0')} of {String(BATTLES.length).padStart(2, '0')}
-              </p>
-              <h3 key={cur.id} className="swap-in font-display mt-1 text-3xl font-semibold text-ink">
-                {cur.title}
-              </h3>
-            </div>
-            <div role="tablist" aria-label="Battles" className="flex items-center gap-1 rounded-full border border-line bg-panel p-1">
+        <div className="sticky top-16 flex h-[calc(100svh-4rem)] flex-col justify-between px-6 py-6 lg:px-8">
+          <div className="hud-pill relative z-30 mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-3 px-5 py-2">
+            <p className="flex items-center gap-2.5 font-fig text-xs font-bold tracking-wider text-ink">
+              <span className="h-2 w-2 rounded-full bg-ok" aria-hidden="true" />
+              BATTLE {n} // {cur.title.toUpperCase()}
+            </p>
+            <div role="tablist" aria-label="Battles" className="glass-row flex items-center gap-1 rounded-full p-1">
               {BATTLES.map((b, idx) => (
                 <button
                   key={b.id}
                   type="button"
                   role="tab"
                   aria-selected={active === idx}
-                  onClick={() => goTo(idx)}
-                  className={`btn-tactile rounded-full px-3.5 py-1 text-[13px] font-medium ${
-                    active === idx ? 'bg-ink text-page' : 'text-ink-body hover:text-ink'
+                  onClick={() => scrollToElement(sentinels.current[idx])}
+                  className={`btn-tactile rounded-full px-3.5 py-1 text-xs font-bold ${
+                    active === idx ? 'bg-ink text-page shadow-sm' : 'text-ink-body hover:text-ink'
                   }`}
                 >
-                  <span className="font-fig mr-1 opacity-60">{String(idx + 1).padStart(2, '0')}</span>
+                  <span className="mr-1 opacity-50">{String(idx + 1).padStart(2, '0')}</span>
                   {b.short}
                 </button>
               ))}
             </div>
+            <p className="font-fig text-xs font-bold text-ink-body">CAMERA · {SHOT[cur.id].toUpperCase()}</p>
           </div>
 
-          <div key={cur.id} className="mx-auto grid w-full max-w-7xl grid-cols-[minmax(0,360px)_1fr_minmax(0,360px)] items-center gap-6">
+          <div key={cur.id} className="mx-auto grid w-full max-w-7xl grid-cols-[minmax(0,350px)_1fr_minmax(0,350px)] items-center gap-6">
             <div className="swap-in">
               <BattleCard battle={cur} code="BLR" />
             </div>
-            <div aria-hidden="true" />
+            <div className="flex justify-center" aria-hidden="true">
+              <span key={cur.id} className="swap-in font-fig text-[9rem] font-extrabold leading-none tracking-tighter text-ink/[0.07]">
+                {n}
+              </span>
+            </div>
             <div className="swap-in" style={{ animationDelay: '60ms' }}>
               <BattleCard battle={cur} code="MAA" align="right" />
             </div>
           </div>
 
-          <div className="card mx-auto w-full max-w-4xl px-5 py-3">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <p className="text-[15px] text-ink">
-                <span className="kicker mr-2">Verdict</span>
-                {verdict(cur)}
+          <div className="card relative z-30 mx-auto w-full max-w-4xl px-5 py-3">
+            <div className="flex flex-wrap items-center justify-between gap-3 text-sm">
+              <p className="text-ink">
+                <span className="mr-2 font-extrabold uppercase tracking-wider">Verdict:</span>
+                <span className="font-medium text-ink-body">{verdict(cur)}</span>
               </p>
-              <div className="flex items-center gap-1.5" aria-hidden="true">
-                {BATTLES.map((b, idx) => (
-                  <span
-                    key={b.id}
-                    className={`h-1.5 rounded-full transition-all duration-300 ${idx === active ? 'w-6 bg-ink' : 'w-1.5 bg-line-strong'}`}
-                  />
-                ))}
+              <div className="flex items-center gap-3 font-fig text-xs text-muted">
+                <span>
+                  {n} / {String(BATTLES.length).padStart(2, '0')}
+                </span>
+                <span className="flex h-1.5 w-20 overflow-hidden rounded-full bg-line">
+                  <span className="h-full rounded-full bg-ink transition-[width] duration-300" style={{ width: `${((active + 1) / BATTLES.length) * 100}%` }} />
+                </span>
               </div>
             </div>
             <BattleNotes battle={cur} />
@@ -207,15 +210,15 @@ export default function CentralMetroStory() {
       <div className="space-y-14 px-4 py-12 sm:px-6 lg:hidden">
         {BATTLES.map((b, idx) => (
           <Reveal key={b.id}>
-            <p className="kicker">Battle {String(idx + 1).padStart(2, '0')}</p>
-            <h3 className="font-display mt-1 text-2xl font-semibold text-ink">{b.title}</h3>
+            <p className="font-fig text-xs font-bold tracking-wider text-muted">BATTLE {String(idx + 1).padStart(2, '0')}</p>
+            <h3 className="mt-1 text-2xl font-extrabold tracking-tight text-ink">{b.title}</h3>
             <div className="mt-4 grid gap-4 md:grid-cols-2">
               <BattleCard battle={b} code="BLR" />
               <BattleCard battle={b} code="MAA" />
             </div>
             <div className="card mt-4 px-4 py-3">
-              <p className="text-[15px] text-ink">
-                <span className="kicker mr-2">Verdict</span>
+              <p className="text-sm text-ink">
+                <span className="mr-2 font-extrabold uppercase tracking-wider">Verdict:</span>
                 {verdict(b)}
               </p>
               <BattleNotes battle={b} />

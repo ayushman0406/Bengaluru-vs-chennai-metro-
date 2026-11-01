@@ -49,6 +49,15 @@
   --over: #b45309;
   --ok: #047857;
   --on-accent: #ffffff;
+  --glass: rgb(255 255 255 / 0.5);
+  --glass-strong: rgb(255 255 255 / 0.72);
+  --glass-row: rgb(255 255 255 / 0.55);
+  --glass-edge: rgb(255 255 255 / 0.8);
+  --glass-edge-strong: rgb(255 255 255 / 0.95);
+  --glass-shadow: 0 1px 1px rgb(15 23 42 / 0.04), 0 18px 40px -16px rgb(15 23 42 / 0.22);
+  --studio-top: #fbfbfa;
+  --studio-bottom: #eceff3;
+  --studio-dot: rgb(148 163 184 / 0.32);
   --shadow: 0 1px 2px rgb(15 23 42 / 0.04), 0 8px 24px -8px rgb(15 23 42 / 0.08);
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --dur-ui: 180ms;
@@ -74,6 +83,15 @@
   --over: #fbbf24;
   --ok: #34d399;
   --on-accent: #070a12;
+  --glass: rgb(14 20 32 / 0.58);
+  --glass-strong: rgb(19 27 42 / 0.78);
+  --glass-row: rgb(255 255 255 / 0.04);
+  --glass-edge: rgb(148 163 184 / 0.18);
+  --glass-edge-strong: rgb(148 163 184 / 0.32);
+  --glass-shadow: 0 1px 1px rgb(0 0 0 / 0.3), 0 24px 48px -20px rgb(0 0 0 / 0.7);
+  --studio-top: #070a12;
+  --studio-bottom: #0b1120;
+  --studio-dot: rgb(148 163 184 / 0.08);
   --shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 12px 32px -12px rgb(0 0 0 / 0.6);
 }
 
@@ -107,6 +125,21 @@ body {
   outline: 2px solid var(--blr);
   outline-offset: 3px;
   border-radius: 6px;
+}
+
+/* Departure-board bands between chapters. */
+.board {
+  background: #0a0c10;
+  color: #ffb21e;
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  text-shadow: 0 0 18px rgb(255 178 30 / 0.45);
+}
+.board-outline {
+  color: transparent;
+  -webkit-text-stroke: 1.5px rgb(255 178 30 / 0.75);
+  text-shadow: none;
 }
 
 .skip-link {
@@ -156,23 +189,52 @@ body {
 
 /* ---------- Surfaces ---------- */
 
+/* Glass panels from the showroom look: frosted, bright-edged, floating over the 3D scene. */
 .card,
 .hairline,
 .hairline-card,
 .spotlight-card,
 .glass-panel {
   position: relative;
-  background: var(--panel);
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  box-shadow: var(--shadow);
-  transition: border-color var(--dur-ui) var(--ease-out), background-color var(--dur-ui) ease;
+  background: var(--glass);
+  border: 1px solid var(--glass-edge);
+  border-radius: 22px;
+  box-shadow: var(--glass-shadow);
+  -webkit-backdrop-filter: blur(18px) saturate(1.4);
+  backdrop-filter: blur(18px) saturate(1.4);
+  transition: border-color var(--dur-ui) var(--ease-out), background-color var(--dur-ui) ease, transform var(--dur-ui) var(--ease-out);
 }
-.card:hover,
-.hairline:hover,
-.hairline-card:hover,
-.spotlight-card:hover {
-  border-color: var(--line-strong);
+@media (hover: hover) and (pointer: fine) {
+  .card:hover,
+  .hairline:hover,
+  .hairline-card:hover,
+  .spotlight-card:hover {
+    border-color: var(--glass-edge-strong);
+    background: var(--glass-strong);
+  }
+}
+
+/* A row inside a glass card. */
+.glass-row {
+  background: var(--glass-row);
+  border: 1px solid var(--glass-edge);
+  border-radius: 12px;
+}
+
+.hud-pill {
+  background: var(--glass-strong);
+  border: 1px solid var(--glass-edge);
+  border-radius: 999px;
+  box-shadow: 0 1px 2px rgb(15 23 42 / 0.06);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+
+/* Studio backdrop behind the 3D canvas: soft gradient floor and a dot grid. */
+.studio-bg {
+  background:
+    radial-gradient(var(--studio-dot) 1.1px, transparent 1.2px) 0 0 / 30px 30px,
+    linear-gradient(to bottom, var(--studio-top), var(--studio-bottom));
 }
 
 .spotlight-card {

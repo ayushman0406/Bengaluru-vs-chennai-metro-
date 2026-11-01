@@ -8,7 +8,7 @@ description: >
 
 # Metro editorial UI
 
-Quiet data journalism in light and dark. Type and numbers do the work. The 3D metro is the one decorative element, and it carries the scroll story.
+Showroom data journalism in light and dark: frosted glass panels over a studio-lit 3D metro that carries the scroll story. Numbers stay the real figures from the data.
 
 ## Tokens
 
@@ -41,13 +41,15 @@ Type: **Newsreader** for `h1`/`h2`, **Inter** for UI, **IBM Plex Mono** for figu
 - Winner rows: full opacity plus a "Leads" text label. Loser rows: ~0.55 opacity. Colour is never the only signal.
 - Charts: city colour = who. Hatch = still overrunning. Use `ChartTooltip`, a `--line` grid and `var(--…)` for fills and strokes.
 - Source disagreements: `SourceDiscrepancyBadge` (Escape closes it, focus returns to the button).
-- No `backdrop-blur` except the sticky nav.
+- Panels are frosted glass (`.card`, `.glass-row`, `.hud-pill`), defined once in `index.css` with tokens for both themes.
 
-## The 3D metro
+## The 3D metro and the ride
 
-- `src/three/buildTrain.js` builds a generic three-car set from primitives: stainless body, one blue and one orange stripe, no operator livery. Caption it "Illustrative 3D model".
-- `src/three/MetroScene.js` renders on demand only (when GSAP marks it dirty). Fog uses `--page`, so the viaduct dissolves into the page in both themes.
-- `src/three/choreography.js` owns every camera shot: hero arrival, then side view (scale), head-on (cost), high rear (delays), then aerial and dimmed behind the data sections. To add a story beat, add a shot to `SHOTS` and one scrubbed `step()`.
+- `src/three/buildTrain.js`: a generic three-car set modelled in metres (21 m cars, 2.88 m wide). Stainless body, black cab mask, LED destination board, slim LED headlights, lit interiors seen through the windows, four sliding doors a side, roof AC units, bogies, underframe and gangway bellows. One blue and one orange stripe; no operator livery. Caption it "Illustrative 3D model".
+- `src/three/buildWorld.js`: double-track viaduct on T-piers, third rail, two fictional stations (Civic Square, Terminus) and a fogged city whose windows light up in dark mode.
+- `src/three/MetroScene.js`: renders on demand only. The world is in metres under one root scaled by 1/3; camera shots are in scene units.
+- `src/three/choreography.js` owns the ride: the train arrives at Civic Square and opens its doors, a pinned hero closes them and departs, three battle shots (side, head-on, rear quarter), an aerial run dimmed behind the data, then arrival at the Terminus with the doors opening. To add a beat, add a shot to `SHOTS` and one scrubbed tween.
+- Story chrome: `LineMap` (stops sit where sections start), `RideHud` (station, door state, and the reader's own scroll speed, never a figure about either metro), `NextStation` departure-board bands, and the `Finale` section.
 - Three.js loads after first paint. Without WebGL the page has no train, and every figure is still there.
 
 ## Motion

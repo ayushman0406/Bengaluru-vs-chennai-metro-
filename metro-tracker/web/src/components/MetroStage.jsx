@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { live } from '../three/live.js';
 
 function hasWebGL() {
   try {
@@ -25,6 +26,7 @@ export default function MetroStage() {
       ([{ default: MetroScene }, { choreograph }]) => {
         if (cancelled || !canvasRef.current) return;
         const scene = new MetroScene(canvasRef.current);
+        live.scene = scene;
         if (import.meta.env.DEV) window.__metro = scene;
         const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         const stop = choreograph(scene, { reduced });
@@ -48,6 +50,7 @@ export default function MetroStage() {
           window.removeEventListener('resize', onResize);
           themeObserver.disconnect();
           document.body.removeEventListener('transitionend', onTransitionEnd);
+          live.scene = null;
           scene.dispose();
         };
       },
@@ -61,9 +64,10 @@ export default function MetroStage() {
 
   return (
     <div className="pointer-events-none fixed inset-0 z-0" aria-hidden="true">
+      <div className="studio-bg absolute inset-0" />
       <canvas
         ref={canvasRef}
-        className={`block h-full w-full transition-[visibility] ${ready ? 'visible' : 'invisible'}`}
+        className={`relative block h-full w-full transition-[visibility] ${ready ? 'visible' : 'invisible'}`}
       />
     </div>
   );
