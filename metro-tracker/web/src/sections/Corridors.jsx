@@ -98,7 +98,7 @@ export default function Corridors() {
   }, [cityFilter, statusFilter, searchQuery]);
 
   return (
-    <section id="corridors" className="px-4 py-16 sm:px-6 sm:py-24">
+    <section id="corridors-data" className="px-4 py-16 sm:px-6 sm:py-24">
       <SectionHeader
         kicker="The Complete Public Record"
         title="Every Corridor on Both Networks"

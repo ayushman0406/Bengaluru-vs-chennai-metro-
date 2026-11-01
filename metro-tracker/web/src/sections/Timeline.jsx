@@ -158,7 +158,7 @@ export default function Timeline() {
   const since = series[0]?.month ?? '—';
 
   return (
-    <section id="timeline" className="px-4 py-16 sm:px-6 sm:py-24">
+    <section id="timeline-data" className="px-4 py-16 sm:px-6 sm:py-24">
       <SectionHeader
         kicker="Physical Expansion & Momentum"
         title="Who is actually laying track"

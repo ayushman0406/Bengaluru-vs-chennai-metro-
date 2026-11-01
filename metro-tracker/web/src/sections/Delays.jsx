@@ -304,7 +304,7 @@ export default function Delays() {
   });
 
   return (
-    <section id="delays" className="px-4 py-16 sm:px-6 sm:py-24">
+    <section id="delays-data" className="px-4 py-16 sm:px-6 sm:py-24">
       <SectionHeader
         kicker="Schedule Integrity & Deadlines"
         title="How far each deadline slipped"

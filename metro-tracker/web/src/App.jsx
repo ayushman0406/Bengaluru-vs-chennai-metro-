@@ -8,7 +8,8 @@ import Delays from './sections/Delays.jsx';
 import Corridors from './sections/Corridors.jsx';
 import Sources from './sections/Sources.jsx';
 import Finale from './sections/Finale.jsx';
-import NextStation from './components/NextStation.jsx';
+import Chapter from './components/Chapter.jsx';
+import { STAGES } from './data/stages.js';
 import LineMap from './components/LineMap.jsx';
 import RideHud from './components/RideHud.jsx';
 import { useScrollVar } from './lib/useScrollVar.js';
@@ -16,6 +17,15 @@ import { startSmoothScroll } from './lib/smoothScroll.js';
 
 // Recharts is the heaviest dependency and only the openings chart needs it.
 const Timeline = lazy(() => import('./sections/Timeline.jsx'));
+
+// Each chapter's four figures arrive a different way.
+const ENTER = {
+  cost: ['left', 'right', 'flip', 'emerge'],
+  delays: ['drop', 'turn', 'left', 'rise'],
+  corridors: ['wipe', 'emerge', 'turn', 'flip'],
+  timeline: ['emerge', 'drop', 'rise', 'right'],
+  sources: ['rise', 'wipe', 'drop', 'left'],
+};
 
 export default function App() {
   useScrollVar();
@@ -35,18 +45,23 @@ export default function App() {
       <main id="main" className="relative z-10">
         <Hero />
         <CentralMetroStory />
-        <NextStation label="Cost" detail="Who kept closer to budget" />
-        <Cost />
-        <NextStation label="Delays" detail="How far each deadline slipped" />
-        <Delays />
-        <NextStation label="Corridors" detail="Every line, one table" />
-        <Corridors />
-        <NextStation label="Openings" detail="Who is actually laying track" />
-        <Suspense fallback={<div className="min-h-[60vh]" aria-hidden="true" />}>
-          <Timeline />
-        </Suspense>
-        <NextStation label="Sources" detail="Where every number comes from" />
-        <Sources />
+        <Chapter id="cost" stage={STAGES.cost} enter={ENTER.cost} title="drop">
+          <Cost />
+        </Chapter>
+        <Chapter id="delays" stage={STAGES.delays} enter={ENTER.delays} title="skew">
+          <Delays />
+        </Chapter>
+        <Chapter id="corridors" stage={STAGES.corridors} enter={ENTER.corridors} title="scale">
+          <Corridors />
+        </Chapter>
+        <Chapter id="timeline" stage={STAGES.timeline} enter={ENTER.timeline} title="rise">
+          <Suspense fallback={<div className="min-h-[60vh]" aria-hidden="true" />}>
+            <Timeline />
+          </Suspense>
+        </Chapter>
+        <Chapter id="sources" stage={STAGES.sources} enter={ENTER.sources} title="blur">
+          <Sources />
+        </Chapter>
         <Finale />
       </main>
     </div>

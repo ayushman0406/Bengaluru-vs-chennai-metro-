@@ -16,7 +16,7 @@ export default function Sources() {
   );
 
   return (
-    <section id="sources" className="px-4 py-16 sm:px-6 sm:py-24">
+    <section id="sources-data" className="px-4 py-16 sm:px-6 sm:py-24">
       <SectionHeader
         kicker="Audit Room & Methodology"
         title="Show Your Working"

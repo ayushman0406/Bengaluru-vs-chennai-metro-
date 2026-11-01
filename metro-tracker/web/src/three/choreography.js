@@ -7,22 +7,32 @@ gsap.registerPlugin(ScrollTrigger);
    nose position (0 = stopped at Civic Square, 170 = stopped at the Terminus). */
 const SHOTS = {
   desktop: {
-    hero: { az: 22, el: 5, dist: 16.5, tx: -3.6, ty: 2.6, opacity: 1 },
-    depart: { az: 48, el: 8, dist: 18, tx: -6, ty: 2.2, opacity: 1 },
-    scale: { az: 86, el: 3, dist: 26, tx: -10.6, ty: 0.9, opacity: 1 },
-    cost: { az: 5, el: 2.5, dist: 9, tx: -0.3, ty: 0.9, opacity: 1 },
-    delays: { az: 150, el: 16, dist: 18, tx: -14, ty: 0.6, opacity: 1 },
-    aerial: { az: 100, el: 58, dist: 40, tx: -10, ty: 0, opacity: 0.2 },
-    terminus: { az: 30, el: 5, dist: 15, tx: -4, ty: 2.0, opacity: 1 },
+    hero: { az: 24, el: 5, dist: 12.5, tx: -4.2, ty: 2.1, opacity: 1 },
+    depart: { az: 50, el: 8, dist: 14, tx: -7, ty: 1.6, opacity: 1 },
+    scale: { az: 86, el: 3, dist: 20, tx: -10.6, ty: 0.8, opacity: 1 },
+    cost: { az: 8, el: 3, dist: 5.6, tx: -0.4, ty: 0.9, opacity: 1 },
+    delays: { az: 150, el: 14, dist: 14, tx: -14, ty: 0.6, opacity: 1 },
+    terminus: { az: 30, el: 5, dist: 13, tx: -4.5, ty: 1.7, opacity: 1 },
+    sheet: { az: 60, el: 22, dist: 24, tx: -10, ty: 0, opacity: 0.5 },
   },
   mobile: {
     hero: { az: 28, el: 7, dist: 26, tx: -5, ty: 0.9, opacity: 1 },
     depart: { az: 60, el: 9, dist: 28, tx: -8, ty: -0.2, opacity: 0.6 },
     scale: { az: 80, el: 6, dist: 30, tx: -10.6, ty: 0.3, opacity: 0.35 },
-    aerial: { az: 100, el: 62, dist: 46, tx: -10, ty: 0, opacity: 0.16 },
+    sheet: { az: 70, el: 30, dist: 40, tx: -10, ty: 0, opacity: 0.25 },
     terminus: { az: 30, el: 8, dist: 24, tx: -5, ty: 1.4, opacity: 1 },
   },
 };
+
+/* One big, centred framing per data chapter, plus how far the camera orbits
+   while that chapter's stage is pinned. */
+const CHAPTERS = [
+  { id: 'cost', shot: { az: 38, el: 9, dist: 11, tx: -4, ty: 1.0, opacity: 1 }, orbit: 18 },
+  { id: 'delays', shot: { az: 145, el: 7, dist: 12, tx: -17, ty: 0.9, opacity: 1 }, orbit: -15 },
+  { id: 'corridors', shot: { az: 90, el: 68, dist: 24, tx: -10.6, ty: 0, opacity: 1 }, orbit: 35 },
+  { id: 'timeline', shot: { az: 96, el: 2, dist: 13, tx: -5, ty: 1.0, opacity: 1 }, orbit: -12 },
+  { id: 'sources', shot: { az: -10, el: 4, dist: 5, tx: 0, ty: 0.95, opacity: 1 }, orbit: 20 },
+];
 
 const ARRIVAL_X = -62;
 const TERMINUS_X = 170;
@@ -92,7 +102,6 @@ export function choreograph(scene, { reduced }) {
         // Rolls through scale and cost, then eases off into the delays beat.
         gsap.fromTo(s, { trainX: 10 }, { trainX: 26, ease: 'power2.out', immediateRender: false, onUpdate: dirty, scrollTrigger: { ...scrub, trigger: '#battle-track', start: 'top top', end: 'bottom bottom' } });
 
-        tween(shots.delays, shots.aerial, { trigger: '#cost', start: 'top bottom', end: 'top 30%' });
       } else {
         const depart = gsap.timeline({ defaults: { ease: 'none' }, onUpdate: dirty, scrollTrigger: { trigger: '#scorecard', start: 'top top', end: 'bottom top', ...scrub, onEnter: () => intro.progress(1) } });
         depart
@@ -101,12 +110,26 @@ export function choreograph(scene, { reduced }) {
           .fromTo(s, { ...shots.hero }, { ...shots.depart, duration: 1, immediateRender: false }, 0);
         tween(shots.depart, shots.scale, { trigger: '#central-journey', start: 'top 60%', end: 'bottom bottom' });
         gsap.fromTo(s, { trainX: 10 }, { trainX: 26, ease: 'none', immediateRender: false, onUpdate: dirty, scrollTrigger: { ...scrub, trigger: '#central-journey', start: 'top 60%', end: 'bottom bottom' } });
-        tween(shots.scale, shots.aerial, { trigger: '#cost', start: 'top bottom', end: 'top 30%' });
       }
 
-      // 4. The long run past the data, then 5. arrival at the Terminus, doors open.
+      // 4. Data chapters: a big centred shot while each stage is pinned, a slow orbit
+      //    as the figures arrive, then the camera pulls back behind the rising sheet.
+      let prev = ctx.conditions.desktop ? shots.delays : shots.scale;
+      for (const ch of CHAPTERS) {
+        const stage = document.querySelector(`#${ch.id} [data-stage]`);
+        const sheet = document.querySelector(`#${ch.id} .sheet`);
+        if (!stage || !sheet) continue;
+        const shot = ctx.conditions.desktop ? ch.shot : { ...ch.shot, dist: ch.shot.dist + 10, ty: ch.shot.ty - 0.6 };
+        const orbited = { ...shot, az: shot.az + ch.orbit };
+        tween(prev, shot, { trigger: `#${ch.id}`, start: 'top bottom', end: 'top top' });
+        if (ctx.conditions.desktop) tween(shot, orbited, { trigger: stage, start: 'top top', end: '+=140%' });
+        tween(ctx.conditions.desktop ? orbited : shot, shots.sheet, { trigger: sheet, start: 'top bottom', end: 'top 40%' });
+        prev = shots.sheet;
+      }
+
+      // 5. The run continues through every chapter, then arrival at the Terminus, doors open.
       gsap.fromTo(s, { trainX: 26 }, { trainX: TERMINUS_X - 22, ease: 'none', immediateRender: false, onUpdate: dirty, scrollTrigger: { ...scrub, trigger: '#cost', start: 'top bottom', endTrigger: '#terminus', end: 'top bottom' } });
-      tween(shots.aerial, shots.terminus, { trigger: '#terminus', start: 'top bottom', end: 'top top' });
+      tween(prev, shots.terminus, { trigger: '#terminus', start: 'top bottom', end: 'top top' });
       gsap.fromTo(s, { trainX: TERMINUS_X - 22 }, { trainX: TERMINUS_X, ease: 'power3.out', immediateRender: false, onUpdate: dirty, scrollTrigger: { ...scrub, trigger: '#terminus', start: 'top bottom', end: 'top 15%' } });
       gsap.fromTo(s, { doors: 0 }, { doors: 1, ease: 'power2.inOut', immediateRender: false, onUpdate: dirty, scrollTrigger: { ...scrub, trigger: '#terminus', start: 'top 15%', end: 'top -10%' } });
 
@@ -136,7 +159,8 @@ export function choreograph(scene, { reduced }) {
     },
   );
 
-  // The hero pin adds height above everything else; re-measure every trigger.
+  // The hero pin is created after the chapter pins but sits above them: sort, then re-measure.
+  ScrollTrigger.sort();
   ScrollTrigger.refresh();
 
   return () => {

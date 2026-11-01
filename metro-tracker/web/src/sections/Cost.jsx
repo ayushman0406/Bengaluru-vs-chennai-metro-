@@ -153,7 +153,7 @@ export default function Cost() {
   const escalations = PHASES.filter((p) => p.overrunPct !== null);
 
   return (
-    <section id="cost" className="px-4 py-16 sm:px-6 sm:py-24">
+    <section id="cost-data" className="px-4 py-16 sm:px-6 sm:py-24">
       <SectionHeader
         kicker="Financial Discipline & Oversight"
         title="Who kept closer to budget"

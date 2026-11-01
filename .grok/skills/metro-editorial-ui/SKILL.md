@@ -49,7 +49,9 @@ Type: **Newsreader** for `h1`/`h2`, **Inter** for UI, **IBM Plex Mono** for figu
 - `src/three/buildWorld.js`: double-track viaduct on T-piers, third rail, two fictional stations (Civic Square, Terminus) and a fogged city whose windows light up in dark mode.
 - `src/three/MetroScene.js`: renders on demand only. The world is in metres under one root scaled by 1/3; camera shots are in scene units.
 - `src/three/choreography.js` owns the ride: the train arrives at Civic Square and opens its doors, a pinned hero closes them and departs, three battle shots (side, head-on, rear quarter), an aerial run dimmed behind the data, then arrival at the Terminus with the doors opening. To add a beat, add a shot to `SHOTS` and one scrubbed tween.
-- Story chrome: `LineMap` (stops sit where sections start), `RideHud` (station, door state, and the reader's own scroll speed, never a figure about either metro), `NextStation` departure-board bands, and the `Finale` section.
+- The train is always the centre of the screen: every shot targets it, and content is arranged around the middle, never over it, except the data sheets.
+- Data chapters use `Chapter` (`src/components/Chapter.jsx`): a pinned stage with a headline and four figures from `src/data/stages.js` placed around the train, each with its own entrance (`left`, `right`, `drop`, `rise`, `flip`, `turn`, `wipe`, `emerge`, set per chapter in `App.jsx`), then the full section on a glass `.sheet` that rises over the scene. Each chapter has its own camera shot and orbit in `choreography.js`.
+- Story chrome: `LineMap` (stops sit where chapters start), `RideHud` (station, door state, and the reader's own scroll speed, never a figure about either metro), and the `Finale` section.
 - Three.js loads after first paint. Without WebGL the page has no train, and every figure is still there.
 
 ## Motion
