@@ -1,5 +1,6 @@
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { PINNED } from '../lib/motion.js';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -32,14 +33,14 @@ const SHOTS = {
     room: { az: 70, el: 30, dist: 30, tx: -10, ty: 0, opacity: 0.3 },
   },
 };
-// Phones: same shots pulled back, so the train sits in the gap above the cards.
-SHOTS.mobile = Object.fromEntries(
-  Object.entries(SHOTS.desktop).map(([k, v]) => [
-    k,
-    Array.isArray(v) ? v.map((s) => ({ ...s, dist: s.dist + 12, ty: s.ty - 0.4 })) : { ...v, dist: v.dist + 12, ty: v.ty - 0.4 },
-  ]),
-);
-SHOTS.mobile.hero = { az: 24, el: 6, dist: 24, tx: -5, ty: 0.35, opacity: 1 };
+// Narrow screens: same shots pulled back, so the train sits in the gap above the cards.
+const each = (set, fn) => Object.fromEntries(Object.entries(set).map(([k, v]) => [k, Array.isArray(v) ? v.map(fn) : fn(v)]));
+SHOTS.mobile = each(SHOTS.desktop, (s) => ({ ...s, dist: s.dist + 12, ty: s.ty - 0.4 }));
+// The opening frame drops the train into the gap below the scores (shiftY is a fraction of the screen).
+SHOTS.mobile.hero = { az: 24, el: 6, dist: 24, tx: -5, ty: 0.35, opacity: 1, shiftY: 0.13 };
+// Every shot states its shift, so tweening between any two of them is well defined.
+SHOTS.desktop = each(SHOTS.desktop, (s) => ({ shiftY: 0, ...s }));
+SHOTS.mobile = each(SHOTS.mobile, (s) => ({ shiftY: 0, ...s }));
 
 const ARRIVAL_X = -62;
 const TERMINUS_X = 170;
@@ -56,9 +57,9 @@ export function choreograph(scene, { reduced }) {
   const mm = gsap.matchMedia();
 
   mm.add(
-    { desktop: '(min-width: 1024px)', mobile: '(max-width: 1023px)', reduced: '(prefers-reduced-motion: reduce)' },
+    { desktop: '(min-width: 1024px)', mobile: '(max-width: 1023px)', pinned: PINNED, reduced: '(prefers-reduced-motion: reduce)' },
     (ctx) => {
-      const desktop = ctx.conditions.desktop;
+      const { desktop, pinned } = ctx.conditions;
       const shots = desktop ? SHOTS.desktop : SHOTS.mobile;
 
       if (ctx.conditions.reduced) {
@@ -113,11 +114,12 @@ export function choreograph(scene, { reduced }) {
         const shot = isChapter ? shots.chapter[c++ % shots.chapter.length] : shots.station[k++ % shots.station.length];
         const x = FIRST_STOP_X + i * STOP_SPACING;
         // Pull away from the last stop and brake into this one.
-        tween(prev, shot, { trigger: stop, start: 'top bottom', end: desktop ? 'top top' : 'top 25%' });
-        gsap.fromTo(s, { trainX: prevX }, { trainX: x, ease: 'power2.inOut', immediateRender: false, onUpdate: dirty, scrollTrigger: { ...scrub, trigger: stop, start: 'top bottom', end: desktop ? 'top top' : 'top 25%' } });
+        const arrive = pinned ? 'top top' : 'top 25%';
+        tween(prev, shot, { trigger: stop, start: 'top bottom', end: arrive });
+        gsap.fromTo(s, { trainX: prevX }, { trainX: x, ease: 'power2.inOut', immediateRender: false, onUpdate: dirty, scrollTrigger: { ...scrub, trigger: stop, start: 'top bottom', end: arrive } });
         prev = shot;
         prevX = x;
-        if (desktop) {
+        if (pinned) {
           // While the stop is pinned: the train edges forward and the camera drifts.
           const pin = Number(stop.dataset.pin) || 200;
           const drift = { ...shot, az: shot.az + (i % 2 ? -9 : 9) };

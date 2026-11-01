@@ -17,7 +17,7 @@ export default function Finale() {
   ];
 
   return (
-    <section id="terminus" aria-labelledby="terminus-heading" className="relative flex min-h-[100svh] flex-col px-4 pb-10 pt-24 sm:px-6">
+    <section id="terminus" aria-labelledby="terminus-heading" className="relative flex min-h-[100svh] flex-col overflow-x-clip px-4 pb-10 pt-24 sm:px-6">
       <div className="mx-auto w-full max-w-5xl text-center">
         <p className="hud-pill inline-flex items-center gap-2 px-4 py-1 font-fig text-xs font-bold tracking-wider text-ink">
           <span className="h-2 w-2 rounded-full bg-ok" aria-hidden="true" />

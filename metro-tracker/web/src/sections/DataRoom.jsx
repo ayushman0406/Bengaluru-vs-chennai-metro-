@@ -82,7 +82,7 @@ export default function DataRoom() {
   useEffect(() => sideReveal(listRef.current), []);
 
   return (
-    <section id="data-room" aria-labelledby="data-room-title" className="relative px-4 py-24 sm:px-6 sm:py-32">
+    <section id="data-room" aria-labelledby="data-room-title" className="relative overflow-x-clip px-4 py-24 sm:px-6 sm:py-32">
       <div className="mx-auto max-w-5xl">
         <p className="font-fig text-xs font-bold tracking-[0.25em] text-ink-body">APPENDIX</p>
         <h2 id="data-room-title" className="mt-3 text-[clamp(2.25rem,5vw,4rem)] font-extrabold leading-[1.02] tracking-tight text-ink">

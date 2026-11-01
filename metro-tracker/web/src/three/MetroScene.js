@@ -26,7 +26,8 @@ export default class MetroScene {
     this.dirty = true;
     this.lost = false;
     // Camera orbits a target that follows the train nose (trainX + tx), in scene units.
-    this.state = { trainX: 0, doors: 0, az: 24, el: 5, dist: 12.5, tx: -4.2, ty: 2.1, opacity: 1, px: 0, py: 0 };
+    // shiftY slides the whole picture down by that fraction of the screen height.
+    this.state = { trainX: 0, doors: 0, az: 24, el: 5, dist: 12.5, tx: -4.2, ty: 2.1, shiftY: 0, opacity: 1, px: 0, py: 0 };
 
     const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.75));
@@ -122,6 +123,7 @@ export default class MetroScene {
     const w = this.canvas.clientWidth || window.innerWidth;
     const h = this.canvas.clientHeight || window.innerHeight;
     this.renderer.setSize(w, h, false);
+    this.size = { w, h };
     this.camera.aspect = w / h;
     // Narrow screens need a wider lens to keep the nose in frame.
     this.camera.fov = w / h < 0.8 ? 44 : 30;
@@ -181,6 +183,9 @@ export default class MetroScene {
       this.target.z + s.dist * Math.cos(el) * Math.sin(az),
     );
     this.camera.lookAt(this.target);
+    const { w, h } = this.size;
+    if (s.shiftY) this.camera.setViewOffset(w, h, 0, -s.shiftY * h, w, h);
+    else if (this.camera.view?.enabled) this.camera.clearViewOffset();
 
     // Keep the shadow frustum centred on the train as it travels.
     this.key.position.set(s.trainX + 6, 20, 12);
@@ -198,7 +203,7 @@ export default class MetroScene {
       if (o.geometry) o.geometry.dispose();
       const mats = o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : [];
       for (const mat of mats) {
-        for (const k of ['map', 'emissiveMap', 'roughnessMap']) mat[k]?.dispose();
+        for (const k of ['map', 'emissiveMap', 'roughnessMap', 'metalnessMap', 'clearcoatMap']) mat[k]?.dispose();
         mat.dispose();
       }
     });

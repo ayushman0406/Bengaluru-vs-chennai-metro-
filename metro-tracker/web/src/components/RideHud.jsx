@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { useActiveSection } from '../lib/hooks.js';
 import { STOPS } from './LineMap.jsx';
+import { PINNED } from '../lib/motion.js';
 
 /* Showroom-style readout: where you are, and the score so far. The tally only
    counts rounds whose winner has already been revealed on screen. */
@@ -11,10 +12,10 @@ export default function RideHud() {
 
   useEffect(() => {
     let last = '';
+    const pinned = window.matchMedia(PINNED);
     const tick = () => {
-      const wide = window.innerWidth >= 1024;
-      // Desktop stations are pinned: a winner shows ~60% of the way through the pin.
-      const line = wide ? -window.innerHeight * 1.5 : window.innerHeight * 0.3;
+      // Pinned stations show their winner a little under halfway through the pin.
+      const line = pinned.matches ? -window.innerHeight * 1.5 : window.innerHeight * 0.3;
       let tally = '0-0';
       for (const el of document.querySelectorAll('[data-station-wrap]')) {
         if (el.getBoundingClientRect().top < line) tally = el.dataset.tally;

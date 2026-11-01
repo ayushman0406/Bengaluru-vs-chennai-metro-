@@ -17,10 +17,10 @@ function Side({ code, score, align }) {
       <p data-hero-side={right ? 1 : -1} className="text-xs font-bold uppercase tracking-[0.3em]" style={{ color: ACCENT[code] }}>
         {c.name}
       </p>
-      <p className="font-fig text-[clamp(5rem,13vw,11rem)] font-extrabold leading-[0.9] tracking-tighter" style={{ color: ACCENT[code] }}>
+      <p className="font-fig text-[clamp(3.5rem,12vw,5.5rem)] font-extrabold leading-[0.9] tracking-tighter lg:text-[clamp(5rem,13vw,11rem)]" style={{ color: ACCENT[code] }}>
         {score}
       </p>
-      <p data-hero-side={right ? 1 : -1} className="text-sm font-semibold text-ink-body">
+      <p data-hero-side={right ? 1 : -1} className="hud-pill mt-1 px-3 py-1 text-xs font-semibold text-ink-body sm:text-sm">
         rounds won · {c.system}
       </p>
     </div>
@@ -52,19 +52,23 @@ export default function Hero() {
         </h1>
       </div>
 
-      {/* The scoreboard flanks the train: Bengaluru on the left, Chennai on the right. */}
-      <div data-hero-board className="mx-auto mt-8 grid w-full max-w-7xl flex-1 grid-cols-2 items-center gap-4" aria-label={`Score: Bengaluru ${SCORE.blr}, Chennai ${SCORE.maa}, after ${SCORE.rounds} rounds`}>
+      {/* The scoreboard: Bengaluru on the left, Chennai on the right. On wide
+          screens it flanks the train; on narrow ones it sits above it. */}
+      <div data-hero-board className="mx-auto mt-6 grid w-full max-w-7xl grid-cols-2 gap-4 lg:mt-8 lg:flex-1 lg:items-center" aria-label={`Score: Bengaluru ${SCORE.blr}, Chennai ${SCORE.maa}, after ${SCORE.rounds} rounds`}>
         <Side code="BLR" score={SCORE.blr} />
         <Side code="MAA" score={SCORE.maa} align="right" />
       </div>
 
-      <div className="mx-auto mt-6 max-w-2xl text-center">
+      {/* Narrow screens: the train pulls in through this gap. */}
+      <div className="min-h-[22svh] flex-1 lg:hidden" aria-hidden="true" />
+
+      <div className="mx-auto mt-4 max-w-2xl text-center lg:mt-6">
         <p data-hero-fade className="hud-pill rounded-2xl px-5 py-3 text-sm leading-relaxed text-ink-body sm:text-base">
           Eight promises measured. Neither city is on time: together they are{' '}
           <strong className="font-fig font-bold text-late">{COMBINED.yearsLate} years late</strong> and{' '}
           <strong className="font-fig font-bold text-over">{rupees(COMBINED.overrunCr)} over budget</strong>.
         </p>
-        <a data-hero-fade href="#chapter-scale" className="hud-pill mt-5 inline-flex items-center gap-2 px-5 py-2 text-sm font-bold text-ink hover:border-line-strong">
+        <a data-hero-fade href="#chapter-scale" className="hud-pill mt-4 inline-flex items-center gap-2 px-5 py-2 text-sm font-bold text-ink hover:border-line-strong">
           Scroll to ride <span aria-hidden="true">↓</span>
         </a>
         <ModelCredit className="mt-4 text-[11px] text-muted" />

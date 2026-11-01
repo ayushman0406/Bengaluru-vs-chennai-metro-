@@ -90,23 +90,6 @@ export function carInterior({ doorway = false } = {}) {
   return finish(c);
 }
 
-/* Amber dot-matrix destination display. */
-export function ledBoard(text) {
-  const [c, g] = canvas(1024, 128);
-  g.fillStyle = '#0a0a0a';
-  g.fillRect(0, 0, 1024, 128);
-  g.fillStyle = '#ffb21e';
-  g.font = '600 82px "IBM Plex Mono", ui-monospace, monospace';
-  g.textAlign = 'center';
-  g.textBaseline = 'middle';
-  g.fillText(text, 512, 68);
-  // Punch a dot grid through the text so it reads as LEDs.
-  g.fillStyle = '#0a0a0a';
-  for (let x = 0; x < 1024; x += 6) g.fillRect(x, 0, 2, 128);
-  for (let y = 0; y < 128; y += 6) g.fillRect(0, y, 1024, 2);
-  return finish(c);
-}
-
 /* Station name board. */
 export function stationSign(name, sub) {
   const [c, g] = canvas(1024, 256);
