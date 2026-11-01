@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { live } from '../three/live.js';
+import { announceModel, live } from '../three/live.js';
 
 function hasWebGL() {
   try {
@@ -45,6 +45,16 @@ export default function MetroStage() {
 
         scene.render();
         setReady(true);
+
+        // A downloaded model, if one is present, replaces the built-in train.
+        import('../three/loadModel.js')
+          .then(({ loadMetroModel }) => loadMetroModel())
+          .then((model) => {
+            if (!model || cancelled) return;
+            scene.useModel(model.object, model.config);
+            announceModel(model.config.credit || null);
+          })
+          .catch((err) => console.warn('Metro model could not be loaded; keeping the built-in train.', err));
         cleanup = () => {
           stop();
           window.removeEventListener('resize', onResize);

@@ -3,6 +3,7 @@ import gsap from 'gsap';
 import { CITIES, COMBINED, ROUNDS, SCORE, UPDATED_LABEL } from '../data/overview.js';
 import { fig, rupees } from '../lib/format.js';
 import SplitWords from '../components/SplitWords.jsx';
+import ModelCredit from '../components/ModelCredit.jsx';
 
 const leaderCode = SCORE.blr === SCORE.maa ? null : SCORE.blr > SCORE.maa ? 'BLR' : 'MAA';
 const LEAD = Math.abs(SCORE.blr - SCORE.maa);
@@ -176,7 +177,7 @@ export default function Hero() {
         </div>
       </section>
 
-      <p className="mx-auto mt-3 max-w-7xl text-center text-[11px] text-muted">Illustrative 3D model. Not a BMRCL or CMRL train.</p>
+      <ModelCredit className="mx-auto mt-3 max-w-7xl text-center text-[11px] text-muted" />
     </header>
   );
 }

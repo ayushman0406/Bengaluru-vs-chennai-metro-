@@ -67,6 +67,9 @@ export default class MetroScene {
     this.train = group;
     this.leaves = leaves;
     this.axles = axles;
+    this.trainLength = 3 * CAR.L + 2 * CAR.GAP;
+    // Camera shots that frame "the middle of the train" scale with its length.
+    this.lengthScale = 1;
     root.add(group);
 
     this.target = new THREE.Vector3();
@@ -126,6 +129,39 @@ export default class MetroScene {
     this.markDirty();
   }
 
+  /* Swap the built-in train for a downloaded model: lay it along the track,
+     size it to a real metro, put its wheels on the rails and its nose at x = 0. */
+  useModel(object, config = {}) {
+    const holder = new THREE.Group();
+    holder.add(object);
+    const size = new THREE.Box3().setFromObject(object).getSize(new THREE.Vector3());
+    const yaw = (size.z > size.x ? Math.PI / 2 : 0) + (config.flip ? Math.PI : 0) + ((config.rotateY || 0) * Math.PI) / 180;
+    object.rotation.y += yaw;
+    object.updateMatrixWorld(true);
+
+    let box = new THREE.Box3().setFromObject(holder);
+    const fitted = box.getSize(new THREE.Vector3());
+    const scale = config.length ? config.length / fitted.x : (config.height || CAR.FLOOR + CAR.H) / fitted.y;
+    holder.scale.setScalar(scale);
+    holder.updateMatrixWorld(true);
+    box = new THREE.Box3().setFromObject(holder);
+    holder.position.set(-box.max.x, -box.min.y, -(box.min.z + box.max.z) / 2);
+
+    object.traverse((o) => {
+      if (!o.isMesh) return;
+      o.castShadow = true;
+      o.receiveShadow = true;
+    });
+
+    for (const child of this.train.children) child.visible = false;
+    this.train.add(holder);
+    this.leaves = [];
+    this.axles = [];
+    this.trainLength = box.max.x - box.min.x;
+    this.lengthScale = this.trainLength / (3 * CAR.L + 2 * CAR.GAP);
+    this.markDirty();
+  }
+
   render() {
     if (!this.dirty || this.lost) return;
     this.dirty = false;
@@ -136,7 +172,7 @@ export default class MetroScene {
     for (const a of this.axles) a.rotation.z = -metres / CAR.WHEEL_R;
     for (const l of this.leaves) l.group.position.x = l.closedX + l.dir * s.doors * DOOR_TRAVEL;
 
-    this.target.set(s.trainX + s.tx, s.ty, 0);
+    this.target.set(s.trainX + s.tx * this.lengthScale, s.ty, 0);
     const az = (s.az + s.px) * DEG;
     const el = (s.el + s.py) * DEG;
     this.camera.position.set(

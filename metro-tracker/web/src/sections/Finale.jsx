@@ -1,6 +1,7 @@
 import { CITIES, COMBINED, SCORE, UPDATED_LABEL } from '../data/overview.js';
 import { rupees } from '../lib/format.js';
 import SplitWords from '../components/SplitWords.jsx';
+import ModelCredit from '../components/ModelCredit.jsx';
 import { useEffect, useRef } from 'react';
 import { sideReveal } from '../lib/sideReveal.js';
 import { scrollToElement } from '../lib/smoothScroll.js';
@@ -43,9 +44,8 @@ export default function Finale() {
         >
           Ride again ↑
         </button>
-        <p className="text-[11px] text-muted">
-          Figures as of {UPDATED_LABEL}. Every number is sourced in the Sources section. Illustrative 3D model.
-        </p>
+        <p className="text-[11px] text-muted">Figures as of {UPDATED_LABEL}. Every number is sourced in the Sources section.</p>
+        <ModelCredit className="text-[11px] text-muted" />
       </div>
     </section>
   );
