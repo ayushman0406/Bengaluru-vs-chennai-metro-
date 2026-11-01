@@ -4,13 +4,11 @@ import { scrollToElement } from '../lib/smoothScroll.js';
 
 export const STOPS = [
   { id: 'scorecard', label: 'Civic Square' },
-  { id: 'central-journey', label: 'Three Battles' },
-  { id: 'cost', label: 'Cost' },
-  { id: 'delays', label: 'Delays' },
-  { id: 'corridors', label: 'Corridors' },
-  { id: 'timeline', label: 'Openings' },
-  { id: 'sources', label: 'Sources' },
+  { id: 'chapter-scale', label: 'Scale' },
+  { id: 'chapter-cost', label: 'Cost' },
+  { id: 'chapter-delays', label: 'Delays' },
   { id: 'terminus', label: 'Terminus' },
+  { id: 'data-room', label: 'Data room' },
 ];
 
 /* A metro line diagram down the left edge. Stops sit where their sections

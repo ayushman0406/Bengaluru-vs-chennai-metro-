@@ -21,10 +21,10 @@ export default function SplitWords({ text, as: Tag = 'span', className = '', del
         {
           xPercent: 0,
           opacity: 1,
-          duration: 0.9,
+          duration: 1.4,
           delay,
-          ease: 'power4.out',
-          stagger: 0.055,
+          ease: 'expo.out',
+          stagger: 0.09,
           scrollTrigger: onScroll ? { trigger: el, start: 'top 85%', once: true } : undefined,
         },
       );

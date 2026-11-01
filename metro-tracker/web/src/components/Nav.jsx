@@ -5,12 +5,11 @@ import ThemeToggle from './ThemeToggle.jsx';
 
 export const LINKS = [
   { id: 'scorecard', label: 'Score' },
-  { id: 'central-journey', label: 'Battles' },
-  { id: 'cost', label: 'Cost' },
-  { id: 'delays', label: 'Delays' },
-  { id: 'corridors', label: 'Corridors' },
-  { id: 'timeline', label: 'Openings' },
-  { id: 'sources', label: 'Sources' },
+  { id: 'chapter-scale', label: 'Scale' },
+  { id: 'chapter-cost', label: 'Cost' },
+  { id: 'chapter-delays', label: 'Delays' },
+  { id: 'terminus', label: 'Verdict' },
+  { id: 'data-room', label: 'Data room' },
 ];
 const IDS = LINKS.map((l) => l.id);
 

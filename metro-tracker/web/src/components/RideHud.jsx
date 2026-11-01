@@ -1,29 +1,31 @@
 import { useEffect, useRef } from 'react';
 import gsap from 'gsap';
-import { live } from '../three/live.js';
-import { scrollVelocity } from '../lib/smoothScroll.js';
 import { useActiveSection } from '../lib/hooks.js';
 import { STOPS } from './LineMap.jsx';
 
-/* Showroom-style readout. "Your speed" is how fast the reader is scrolling,
-   shown for fun; it is not a figure about either metro. */
+/* Showroom-style readout: where you are, and the score so far. The tally only
+   counts rounds whose winner has already been revealed on screen. */
 export default function RideHud() {
   const active = useActiveSection(STOPS.map((s) => s.id));
-  const speedRef = useRef(null);
-  const doorsRef = useRef(null);
+  const tallyRef = useRef(null);
 
   useEffect(() => {
-    let shown = 0;
-    let lastDoors = '';
+    let last = '';
     const tick = () => {
-      const target = Math.min(99, Math.abs(scrollVelocity()) * 2.2);
-      shown += (target - shown) * 0.12;
-      if (speedRef.current) speedRef.current.textContent = String(Math.round(shown)).padStart(2, '0');
-      const d = live.scene?.state.doors ?? 0;
-      const label = d > 0.5 ? 'Doors open' : d > 0.02 ? 'Doors closing' : 'Doors closed';
-      if (label !== lastDoors && doorsRef.current) {
-        doorsRef.current.textContent = label;
-        lastDoors = label;
+      const wide = window.innerWidth >= 1024;
+      // Desktop stations are pinned: a winner shows ~60% of the way through the pin.
+      const line = wide ? -window.innerHeight * 1.5 : window.innerHeight * 0.3;
+      let tally = '0-0';
+      for (const el of document.querySelectorAll('[data-station-wrap]')) {
+        if (el.getBoundingClientRect().top < line) tally = el.dataset.tally;
+        else break;
+      }
+      if (tally !== last && tallyRef.current) {
+        const [b, m] = tally.split('-');
+        tallyRef.current.querySelector('[data-b]').textContent = b;
+        tallyRef.current.querySelector('[data-m]').textContent = m;
+        gsap.fromTo(tallyRef.current, { scale: 1.12 }, { scale: 1, duration: 0.5, ease: 'power3.out' });
+        last = tally;
       }
     };
     gsap.ticker.add(tick);
@@ -43,10 +45,8 @@ export default function RideHud() {
         {atStation ? 'AT' : 'NOW'} · {stop.label.toUpperCase()}
       </span>
       <span className="text-line-strong">|</span>
-      <span ref={doorsRef} className="uppercase text-ink-body">Doors closed</span>
-      <span className="text-line-strong">|</span>
-      <span>
-        YOUR SPEED <span ref={speedRef} className="text-blr">00</span> KM/H
+      <span ref={tallyRef} className="inline-block">
+        SCORE SO FAR <span className="text-blr">BLR <span data-b>0</span></span> – <span className="text-maa"><span data-m>0</span> MAA</span>
       </span>
     </div>
   );
