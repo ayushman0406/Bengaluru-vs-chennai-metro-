@@ -2,6 +2,7 @@ import { useState, useRef, useEffect } from 'react';
 import { LINE_COLORS } from '../data/overview.js';
 import { useInView } from '../lib/hooks.js';
 import { UNAVAILABLE } from '../lib/format.js';
+import SplitWords from './SplitWords.jsx';
 
 export function Reveal({ children, className = '', delay = 0 }) {
   const [ref, inView] = useInView();
@@ -49,7 +50,7 @@ export function SectionHeader({ kicker, title, lede, align = 'center' }) {
         </div>
       )}
       <h2 className="font-display text-3xl font-normal tracking-tight text-ink sm:text-4xl md:text-[2.85rem] md:leading-[1.14]">
-        {title}
+        <SplitWords text={title} />
       </h2>
       {lede && (
         <p className={`lede mt-4.5 text-base sm:text-[1.0625rem] text-ink-body leading-relaxed ${isLeft ? '' : 'mx-auto'}`}>

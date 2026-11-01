@@ -1,6 +1,6 @@
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
 import Nav from './components/Nav.jsx';
-import GlobalMetroCanvas from './components/GlobalMetroCanvas.jsx';
+import MetroStage from './components/MetroStage.jsx';
 import Hero from './sections/Hero.jsx';
 import CentralMetroStory from './sections/CentralMetroStory.jsx';
 import Cost from './sections/Cost.jsx';
@@ -8,12 +8,14 @@ import Delays from './sections/Delays.jsx';
 import Corridors from './sections/Corridors.jsx';
 import Sources from './sections/Sources.jsx';
 import { useScrollVar } from './lib/useScrollVar.js';
+import { startSmoothScroll } from './lib/smoothScroll.js';
 
 // Recharts is the heaviest dependency and only the openings chart needs it.
 const Timeline = lazy(() => import('./sections/Timeline.jsx'));
 
 export default function App() {
   useScrollVar();
+  useEffect(() => startSmoothScroll(), []);
 
   return (
     <div className="relative min-h-screen">
@@ -21,7 +23,7 @@ export default function App() {
         Skip to content
       </a>
 
-      <GlobalMetroCanvas />
+      <MetroStage />
       <Nav />
 
       <main id="main" className="relative z-10">

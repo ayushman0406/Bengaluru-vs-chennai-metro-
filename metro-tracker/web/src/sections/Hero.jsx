@@ -1,4 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import gsap from 'gsap';
+import SplitWords from '../components/SplitWords.jsx';
 import { CITIES, COMBINED, ROUNDS, SCORE, UPDATED_LABEL } from '../data/overview.js';
 import { fig, rupees } from '../lib/format.js';
 
@@ -61,14 +63,30 @@ function CityCard({ code, align }) {
 export default function Hero() {
   const [activeRoundId, setActiveRoundId] = useState(null);
   const active = ROUNDS.find((r) => r.id === activeRoundId);
+  const rootRef = useRef(null);
+
+  // Intro: supporting copy and cards settle in while the train arrives.
+  // The score itself is never animated; it is the real number from first paint.
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
+    const ctx = gsap.context(() => {
+      gsap.from('[data-intro]', { y: 18, opacity: 0, duration: 0.9, ease: 'power3.out', stagger: 0.08, delay: 0.35 });
+      gsap.from('[data-intro-card="left"]', { x: -28, opacity: 0, duration: 1.1, ease: 'power3.out', delay: 1.1 });
+      gsap.from('[data-intro-card="right"]', { x: 28, opacity: 0, duration: 1.1, ease: 'power3.out', delay: 1.2 });
+    }, rootRef);
+    return () => ctx.revert();
+  }, []);
 
   return (
-    <header id="scorecard" className="relative flex min-h-[100svh] flex-col px-4 pb-10 pt-24 sm:px-6 lg:px-8">
+    <header ref={rootRef} id="scorecard" className="relative flex min-h-[100svh] flex-col px-4 pb-10 pt-24 sm:px-6 lg:px-8">
       <div className="text-halo mx-auto flex w-full max-w-7xl flex-col items-center text-center">
-        <p className="kicker">Civic transit audit · Updated {UPDATED_LABEL}</p>
+        <p data-intro className="kicker">Civic transit audit · Updated {UPDATED_LABEL}</p>
         <h1 className="font-display mt-4 max-w-4xl text-[clamp(2.25rem,5vw,4.25rem)] font-semibold leading-[1.04] text-ink">
-          Bengaluru builds more. Chennai stays closer to plan.
+          <SplitWords text="Bengaluru builds more. Chennai stays closer to plan." onScroll={false} delay={0.15} />
         </h1>
+
+        {/* Clear space for the train on phones, where nothing flanks it. */}
+        <div className="h-[24svh] lg:hidden" aria-hidden="true" />
 
         <div className="mt-6 flex items-center gap-5 sm:gap-8" aria-label={SCORE_LINE}>
           <span className="flex flex-col items-center">
@@ -81,7 +99,7 @@ export default function Hero() {
             <span className="kicker mt-1">Chennai</span>
           </span>
         </div>
-        <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-ink-body">
+        <p data-intro className="mt-4 max-w-xl text-[15px] leading-relaxed text-ink-body">
           {SCORE_LINE}. Neither city is on time: between them they are{' '}
           <strong className="font-fig font-medium text-late">{COMBINED.yearsLate} years late</strong> and{' '}
           <strong className="font-fig font-medium text-over">{rupees(COMBINED.overrunCr)} over budget</strong> on phases
@@ -90,12 +108,16 @@ export default function Hero() {
       </div>
 
       <div className="mx-auto my-8 grid w-full max-w-7xl grid-cols-1 items-center gap-4 md:grid-cols-2 lg:my-auto lg:grid-cols-[minmax(0,340px)_1fr_minmax(0,340px)] lg:gap-6">
-        <CityCard code="BLR" />
+        <div data-intro-card="left">
+          <CityCard code="BLR" />
+        </div>
         <div className="hidden lg:block" aria-hidden="true" />
-        <CityCard code="MAA" align="right" />
+        <div data-intro-card="right">
+          <CityCard code="MAA" align="right" />
+        </div>
       </div>
 
-      <section aria-labelledby="rounds-heading" className="card mx-auto w-full max-w-7xl p-3 sm:p-4">
+      <section data-intro aria-labelledby="rounds-heading" className="card mx-auto w-full max-w-7xl p-3 sm:p-4">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2 px-1">
           <h2 id="rounds-heading" className="kicker">
             The {SCORE.rounds} scored rounds
@@ -154,7 +176,7 @@ export default function Hero() {
       </section>
 
       <p className="mx-auto mt-3 max-w-7xl text-center text-[11px] text-muted">
-        Illustrative image. Not a BMRCL or CMRL train.
+        Illustrative 3D model. Not a BMRCL or CMRL train.
       </p>
     </header>
   );

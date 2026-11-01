@@ -50,8 +50,6 @@
   --ok: #047857;
   --on-accent: #ffffff;
   --shadow: 0 1px 2px rgb(15 23 42 / 0.04), 0 8px 24px -8px rgb(15 23 42 / 0.08);
-  --scrim: 0.86;
-  --train-filter: none;
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --dur-ui: 180ms;
   --dur-reveal: 600ms;
@@ -77,8 +75,6 @@
   --ok: #34d399;
   --on-accent: #070a12;
   --shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 12px 32px -12px rgb(0 0 0 / 0.6);
-  --scrim: 0.9;
-  --train-filter: brightness(0.6) contrast(1.08) saturate(0.85);
 }
 
 html {
@@ -260,93 +256,6 @@ body {
   animation: swap-in 420ms var(--ease-out) both;
 }
 
-/* ---------- Train centrepiece ---------- */
-/* --scroll (0–1) is written once per frame by useScrollVar; everything else is CSS. */
-
-.train-stage {
-  --turn: sin(calc(var(--scroll) * 7.85rad));
-  --bob: sin(calc(var(--scroll) * 6.283rad));
-  --swell: sin(calc(var(--scroll) * 3.1416rad));
-  /* Head-on view fades in over 0.18–0.26 and 0.78–0.86 of the page, out over 0.54–0.62. */
-  --headon: calc(
-    clamp(0, (var(--scroll) - 0.18) / 0.08, 1) - clamp(0, (var(--scroll) - 0.54) / 0.08, 1) +
-      clamp(0, (var(--scroll) - 0.78) / 0.08, 1)
-  );
-}
-
-.train {
-  transform: rotateY(calc(var(--turn) * 14deg)) rotateZ(calc(var(--bob) * 1.2deg))
-    translateY(calc(var(--bob) * 16px)) scale(calc(1.02 + var(--swell) * 0.06));
-  transform-style: preserve-3d;
-  will-change: transform;
-}
-
-.train-arrive {
-  animation: train-arrive 1100ms var(--ease-out) both;
-}
-@keyframes train-arrive {
-  from {
-    opacity: 0;
-    translate: -28% 24px;
-    scale: 0.92;
-  }
-}
-
-.train-img {
-  filter: var(--train-filter);
-  transition: filter var(--dur-ui) ease;
-}
-.train-img-headon {
-  opacity: var(--headon);
-}
-
-/* The train recedes once the reader leaves the hero and battles (set by GlobalMetroCanvas). */
-.train-presence {
-  transition: opacity 700ms var(--ease-out);
-}
-.train-stage[data-receded] .train-presence {
-  opacity: 0.14;
-}
-
-.train-scrim {
-  opacity: var(--scrim);
-  background: linear-gradient(
-    to right,
-    var(--page) 0%,
-    color-mix(in srgb, var(--page) 70%, transparent) 24%,
-    transparent 40%,
-    transparent 60%,
-    color-mix(in srgb, var(--page) 70%, transparent) 76%,
-    var(--page) 100%
-  );
-}
-
-.platform-light {
-  background: radial-gradient(
-    ellipse 55% 45% at 50% 52%,
-    color-mix(in srgb, var(--blr) 10%, transparent) 0%,
-    transparent 70%
-  );
-}
-:root[data-theme="dark"] .platform-light {
-  background: radial-gradient(
-    ellipse 55% 45% at 50% 52%,
-    color-mix(in srgb, var(--blr) 22%, transparent) 0%,
-    transparent 70%
-  );
-}
-
-/* On phones the train lives in the top band so it never sits behind stacked cards. */
-@media (max-width: 1023px) {
-  .train-presence {
-    opacity: 0.45;
-  }
-  .train-band {
-    align-items: flex-start;
-    padding-top: 22vh;
-  }
-}
-
 /* Theme switch cross-fade (View Transitions API where available). */
 ::view-transition-old(root),
 ::view-transition-new(root) {
@@ -363,15 +272,6 @@ body {
     transition: none !important;
     animation: none !important;
   }
-  .train {
-    transform: none !important;
-  }
-  .train-arrive {
-    animation: none !important;
-  }
-  .train-img-headon {
-    opacity: 0 !important;
-  }
   .spotlight-card::before {
     display: none !important;
   }
@@ -379,12 +279,6 @@ body {
   ::view-transition-new(root) {
     animation: none !important;
   }
-}
-
-/* The photo is a full studio frame, so feather its edges into the page. */
-.train-feather {
-  -webkit-mask-image: radial-gradient(ellipse 62% 58% at 50% 52%, #000 48%, transparent 100%);
-  mask-image: radial-gradient(ellipse 62% 58% at 50% 52%, #000 48%, transparent 100%);
 }
 
 /* A soft pool of page colour behind text that sits over the train. */
@@ -399,4 +293,9 @@ body {
   z-index: -1;
   pointer-events: none;
   background: radial-gradient(closest-side, color-mix(in srgb, var(--page) 92%, transparent) 55%, transparent);
+}
+@media (max-width: 1023px) {
+  .text-halo::before {
+    display: none;
+  }
 }

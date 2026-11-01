@@ -3,6 +3,7 @@ import { CITIES, NEXT_ROUND } from '../data/overview.js';
 import { BATTLES } from '../data/battles.js';
 import { fig } from '../lib/format.js';
 import { Reveal, SectionHeader } from '../components/ui.jsx';
+import { scrollToElement } from '../lib/smoothScroll.js';
 
 const ACCENT = { BLR: 'var(--blr)', MAA: 'var(--maa)' };
 
@@ -115,7 +116,7 @@ export default function CentralMetroStory() {
   }, []);
 
   const goTo = (idx) => {
-    sentinels.current[idx]?.scrollIntoView({ block: 'start' });
+    scrollToElement(sentinels.current[idx]);
   };
 
   const cur = BATTLES[active];
@@ -131,7 +132,7 @@ export default function CentralMetroStory() {
       </div>
 
       {/* Desktop: sticky stage, one battle per viewport of scroll. */}
-      <div className="relative hidden lg:block" style={{ height: `${BATTLES.length * 100}svh` }}>
+      <div id="battle-track" className="relative hidden lg:block" style={{ height: `${BATTLES.length * 100}svh` }}>
         {BATTLES.map((b, i) => (
           <div
             key={b.id}

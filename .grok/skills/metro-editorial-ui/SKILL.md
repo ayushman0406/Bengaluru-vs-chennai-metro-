@@ -8,7 +8,7 @@ description: >
 
 # Metro editorial UI
 
-Quiet data journalism in light and dark. Type and numbers do the work. The train photo is the one decorative element.
+Quiet data journalism in light and dark. Type and numbers do the work. The 3D metro is the one decorative element, and it carries the scroll story.
 
 ## Tokens
 
@@ -43,18 +43,26 @@ Type: **Newsreader** for `h1`/`h2`, **Inter** for UI, **IBM Plex Mono** for figu
 - Source disagreements: `SourceDiscrepancyBadge` (Escape closes it, focus returns to the button).
 - No `backdrop-blur` except the sticky nav.
 
+## The 3D metro
+
+- `src/three/buildTrain.js` builds a generic three-car set from primitives: stainless body, one blue and one orange stripe, no operator livery. Caption it "Illustrative 3D model".
+- `src/three/MetroScene.js` renders on demand only (when GSAP marks it dirty). Fog uses `--page`, so the viaduct dissolves into the page in both themes.
+- `src/three/choreography.js` owns every camera shot: hero arrival, then side view (scale), head-on (cost), high rear (delays), then aerial and dimmed behind the data sections. To add a story beat, add a shot to `SHOTS` and one scrubbed `step()`.
+- Three.js loads after first paint. Without WebGL the page has no train, and every figure is still there.
+
 ## Motion
 
-`prefers-reduced-motion` is the master switch. Allowed: one-shot reveal, one-shot bar grow, the battle `swap-in`, and the scroll-linked train.
+Stack: **GSAP + ScrollTrigger** for choreography, **Lenis** as the only smooth-scroll engine (`src/lib/smoothScroll.js`). `prefers-reduced-motion` is the master switch: no Lenis, no scrub, a still train frame, no word reveals.
 
-- Scroll-linked visuals read `--scroll` (written once per frame by `useScrollVar`). Never `setState` in a scroll handler.
-- Section-level state (active nav link, active battle, train receding) uses `IntersectionObserver`.
+- Major headings reveal word by word via `SplitWords` (full text stays in an `sr-only` span).
+- Scroll-linked values go through ScrollTrigger or `--scroll`. Never `setState` in a scroll handler.
+- Section-level state (active nav link, active battle) uses `IntersectionObserver`.
 - No ambient loops (pulses, pings, glows).
 - Scores are the real number in the DOM and visible on first paint.
 
 ## Do not
 
-- Official BMRCL/CMRL logos. The train is captioned "Illustrative image".
+- Official BMRCL/CMRL logos. The train is captioned "Illustrative 3D model".
 - Fake telemetry (speed readouts, chassis specs) or any figure not in `overview.js`
 - Extra typefaces beyond the three above
 - Render `null` as `0`: use `fig()` / `UNAVAILABLE` ("Not yet announced")
