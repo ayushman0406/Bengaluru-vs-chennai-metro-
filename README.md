@@ -5,8 +5,8 @@ A local-only, single-page site that pits **Namma Metro (BMRCL, Bengaluru)** agai
 
 **Current score: Bengaluru 5 – 3 Chennai** across eight rounds. The split is the interesting part:
 Bengaluru wins every round about *scale and delivery*, Chennai wins every round about *discipline*
-(delays, cost overruns). Neither city is actually winning — between them they are **~34 years late**
-and **₹31,200 crore over budget** on just the phases where a revised cost has been published.
+(delays, cost overruns). Neither city is actually winning — between them they are **~36 years late**
+and **₹26,430 crore over budget** on just the phases where a revised cost has been published.
 
 Every figure carries a source URL and a scrape timestamp. Nothing is estimated or invented: a value
 that could not be confidently sourced is stored as `unavailable` and shown as **"Not yet announced"**,
@@ -19,14 +19,20 @@ higher or lower wins, so the comparison direction is never something the UI gues
 
 | Round | Direction | Bengaluru | Chennai | Winner |
 |---|---|---|---|---|
-| Network in service | more | 96.1 km | 54.1 km | BLR |
-| Stations in service | more | 83 | 41 | BLR |
-| Opened in last 24 months | more | 22.3 km | 0.0 km | BLR |
-| Sanctioned network delivered | more | 37.6% | 31.3% | BLR |
-| Average delay per late corridor | less | 48 mo | 28 mo | MAA |
-| Worst single delay | less | 72 mo | 38 mo | MAA |
-| Cost per kilometre | less | ₹392 cr | ₹525 cr | BLR |
-| Cost overrun | less | 28.2% | 11.2% | MAA |
+| Network in service | more | 96.1 km | 68.8 km | BLR |
+| Stations in service | more | 83 | 52 | BLR |
+| Opened in last 24 months | more | 22.3 km | 14.6 km | BLR |
+| Sanctioned network delivered | more | 43.6% | 39.7% | BLR |
+| Average delay per late corridor | less | 53 mo | 28 mo | MAA |
+| Worst single delay | less | 75 mo | 38 mo | MAA |
+| Cost per kilometre | less | ₹387 cr | ₹497 cr | BLR |
+| Cost overrun | less | 67.2% | 30.1% | MAA |
+
+Figures were re-checked by hand on **1 Nov 2026**. Since the 25 Aug 2026 snapshot: Chennai opened the
+14.6 km Poonamallee Bypass–Vadapalani stretch (11 Oct 2026); Bengaluru's Blue Line is now reported for
+March 2028 and the Pink Line's underground half for March 2027. Two calculations were also corrected:
+Phase 3A (a budget-speech proposal) no longer counts as sanctioned, and the overrun percentage is now
+taken over the phases that actually published a revised cost, not over every phase's budget.
 
 The delivery round uses a 24-month window. Twelve months was zero for both cities, which reads as
 missing data rather than as the indictment it is; a single 24-month round also avoids double-counting
@@ -38,8 +44,12 @@ like-for-like — underground corridors cost far more, and Chennai has proportio
 
 ## Quick start
 
-The live UI on branch `version-2` is the frontend at `metro-tracker/web`. Figures are the curated
-snapshot from 25 Aug 2026 (`web/src/data/overview.js`) until the original SQLite server is restored.
+The live UI is the frontend at `metro-tracker/web`. Figures are the curated snapshot in
+`web/src/data/overview.js` (captured 25 Aug 2026, re-checked 1 Nov 2026).
+
+> **The scraper is not in this repository.** The `server/` folder described below was never committed
+> (the saved page shows it lived in a local `~/Downloads/metro-tracker/server`), so the commands in the
+> next block will not work from this checkout. Until it is restored, every figure is maintained by hand.
 
 ```bash
 cd metro-tracker/web
@@ -103,8 +113,8 @@ Costs are nominal rupees and are not inflation-adjusted.
 | BLR Phase 2 | ₹26,405 cr (2014) | ₹40,425 cr (2025) | **+53%** |
 | BLR Phase 2A & 2B | ₹14,788 cr (2021) | — | not published |
 | BLR Phase 3 | ₹15,611 cr (2024) | — | not published |
-| BLR Phase 3A | ₹15,000 cr (2022, estimate) | — | not published |
-| MAA Phase 1 | ₹14,600 cr (2009) | ₹23,770 cr | **+63%** |
+| BLR Phase 3A | ₹15,000 cr (2022, budget-speech estimate) | — | not sanctioned; excluded from totals |
+| MAA Phase 1 | ₹14,600 cr (2009) | ₹19,000 cr (2016 revision) | **+30%** |
 | MAA Phase 1 Extension | ₹3,770 cr | — | published as final |
 | MAA Phase 2 | ₹63,246 cr (2024) | — | not published |
 
