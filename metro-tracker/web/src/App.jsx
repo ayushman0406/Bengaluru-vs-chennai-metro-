@@ -1,31 +1,38 @@
-import { useState } from 'react';
+import { lazy, Suspense } from 'react';
 import Nav from './components/Nav.jsx';
+import GlobalMetroCanvas from './components/GlobalMetroCanvas.jsx';
 import Hero from './sections/Hero.jsx';
 import CentralMetroStory from './sections/CentralMetroStory.jsx';
-import Timeline from './sections/Timeline.jsx';
+import Cost from './sections/Cost.jsx';
+import Delays from './sections/Delays.jsx';
+import Corridors from './sections/Corridors.jsx';
 import Sources from './sections/Sources.jsx';
-import GlobalMetroCanvas from './components/GlobalMetroCanvas.jsx';
+import { useScrollVar } from './lib/useScrollVar.js';
+
+// Recharts is the heaviest dependency and only the openings chart needs it.
+const Timeline = lazy(() => import('./sections/Timeline.jsx'));
 
 export default function App() {
-  const [metroArrived, setMetroArrived] = useState(false);
+  useScrollVar();
 
   return (
-    <div className="relative min-h-screen bg-transparent selection:bg-blue-100 selection:text-blue-900">
-      <a href="#scorecard" className="skip-link">
-        Skip to scorecard
+    <div className="relative min-h-screen">
+      <a href="#main" className="skip-link">
+        Skip to content
       </a>
 
-      {/* The Global Interactive 3D Metro Centerpiece (Always Visible, Moves on Scroll) */}
-      <GlobalMetroCanvas onArrivalComplete={() => setMetroArrived(true)} />
-
-      {/* Navigation Bar */}
+      <GlobalMetroCanvas />
       <Nav />
 
-      {/* Foreground Transparent Content Layers Mounted On Top of the Metro */}
-      <main id="main" className="relative z-10 pointer-events-auto">
-        <Hero metroArrived={metroArrived} />
+      <main id="main" className="relative z-10">
+        <Hero />
         <CentralMetroStory />
-        <Timeline />
+        <Cost />
+        <Delays />
+        <Corridors />
+        <Suspense fallback={<div className="min-h-[60vh]" aria-hidden="true" />}>
+          <Timeline />
+        </Suspense>
         <Sources />
       </main>
     </div>
