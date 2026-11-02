@@ -13,9 +13,5 @@ shot() {
   sips -s format jpeg -s formatOptions 82 -Z "$longest" "$TMP/$name.png" --out "$OUT/$name.jpg" >/dev/null
   echo "$OUT/$name.jpg"
 }
-shot nose 1200,1200 1000
-shot head-on 1200,1500 1000
 shot stripes 1500,1000 1300
-shot doors 1500,1000 1300
-shot track 1500,1000 1300
 rm -rf "$TMP"

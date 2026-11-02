@@ -1,14 +1,12 @@
 import { useState } from 'react';
 import { CITIES } from '../data/overview.js';
 import { STAGES } from '../data/race.js';
+import { PHOTOS } from '../data/photos.js';
 import useEntrance from '../lib/useEntrance.js';
 
 const TINTS = ['var(--tint-1)', 'var(--tint-2)', 'var(--tint-3)', 'var(--tint-4)'];
 const INK = { BLR: 'var(--blr)', MAA: 'var(--maa)' };
-const PICTURES = {
-  building: { src: '/images/track.jpg', alt: 'An empty track running off into the dark, with no train on it yet.' },
-  open: { src: '/images/doors.jpg', alt: 'The train at a stop with its doors open.' },
-};
+const PICTURES = { building: PHOTOS.madhavaram, open: PHOTOS.jayadeva };
 
 /* Four stages every kilometre passes, darkest to lightest. One is open at a
    time; the others stand as slivers with their name reading upward. */
@@ -48,7 +46,10 @@ export default function Pipeline() {
               </h3>
               <div id={`stage-${s.id}`} hidden={!isOpen} className="relative flex flex-1 flex-col justify-end gap-8 px-5 pb-7 pt-4 lg:min-w-[30rem]">
                 {PICTURES[s.id] && (
-                  <img src={PICTURES[s.id].src} alt={PICTURES[s.id].alt} width="1300" height="866" decoding="async" className="aspect-[3/2] w-full object-cover lg:absolute lg:bottom-7 lg:right-5 lg:top-0 lg:aspect-auto lg:h-auto lg:w-[46%]" />
+                  <figure className="flex flex-col lg:absolute lg:bottom-7 lg:right-5 lg:top-0 lg:w-[46%]">
+                    <img src={PICTURES[s.id].src} alt={PICTURES[s.id].alt} width={PICTURES[s.id].width} height={PICTURES[s.id].height} decoding="async" className="aspect-[3/2] w-full object-cover lg:aspect-auto lg:min-h-0 lg:flex-1" />
+                    <figcaption className="t-small mt-3 text-ink">{PICTURES[s.id].caption}</figcaption>
+                  </figure>
                 )}
                 <p className="t-body max-w-[36ch] text-ink lg:max-w-[30ch]">{s.text}</p>
                 <dl className="grid max-w-[30rem] grid-cols-2 gap-6 lg:max-w-[48%] lg:grid-cols-1 lg:gap-4">

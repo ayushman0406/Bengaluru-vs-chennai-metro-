@@ -1,6 +1,7 @@
 import { CHECKED } from '../data/race.js';
 import ShareButton from '../components/ShareButton.jsx';
 import ModelCredit from '../components/ModelCredit.jsx';
+import { PHOTOS, PHOTO_LICENCE } from '../data/photos.js';
 
 const LINKS = [
   { href: '#rounds', label: 'The eight rounds' },
@@ -31,9 +32,24 @@ export default function Footer() {
           ))}
         </ul>
       </div>
-      <div className="t-small relative z-10 mt-auto flex flex-col justify-between gap-2 pb-[2vw] pt-16 sm:flex-row sm:gap-8">
-        <p>Figures checked {CHECKED}.</p>
-        <ModelCredit />
+      <div className="t-small relative z-10 mt-auto flex flex-col justify-between gap-2 pb-[2vw] pt-16 lg:flex-row lg:gap-8">
+        <p className="max-w-[70ch]">
+          Figures checked {CHECKED}. Photographs from Wikimedia Commons under{' '}
+          <a href={PHOTO_LICENCE.url} className="link" target="_blank" rel="noreferrer">
+            {PHOTO_LICENCE.name}
+          </a>
+          :{' '}
+          {Object.values(PHOTOS).map((p, i, all) => (
+            <span key={p.src}>
+              <a href={p.credit.page} className="link" target="_blank" rel="noreferrer">
+                {p.credit.title}
+              </a>{' '}
+              by {p.credit.creator}
+              {i < all.length - 1 ? '; ' : '.'}
+            </span>
+          ))}
+        </p>
+        <ModelCredit className="lg:max-w-[40ch] lg:text-right" />
       </div>
       <p aria-hidden="true" className="pointer-events-none -mb-[0.24em] select-none whitespace-nowrap text-[28vw] font-black leading-[0.8] tracking-[-0.06em] sm:text-[22vw]">
         The metro race

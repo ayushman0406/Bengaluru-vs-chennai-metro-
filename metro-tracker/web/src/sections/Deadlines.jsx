@@ -1,5 +1,6 @@
 import { CITIES, OPENINGS } from '../data/overview.js';
 import { DEADLINES } from '../data/race.js';
+import { PHOTOS } from '../data/photos.js';
 import { monthLabel } from '../lib/format.js';
 import useEntrance from '../lib/useEntrance.js';
 
@@ -15,8 +16,8 @@ export default function Deadlines() {
       </h2>
       <div className="mt-24 grid grid-cols-12 gap-x-6">
         <figure data-enter className="order-2 col-span-8 col-start-5 mt-16 self-end sm:col-span-6 sm:col-start-7 lg:order-1 lg:col-span-4 lg:col-start-1 lg:mt-0">
-          <img src="/images/head-on.jpg" width="800" height="1000" decoding="async" alt="The train seen head on: a white nose cone framed by the blue sweep, with lamp housings under the windscreen." className="aspect-[4/5] w-full object-cover" />
-          <figcaption className="t-small mt-3 text-muted">Illustrative 3D model</figcaption>
+          <img src={PHOTOS.porur.src} width={PHOTOS.porur.width} height={PHOTOS.porur.height} decoding="async" alt={PHOTOS.porur.alt} className="aspect-[4/5] w-full object-cover" />
+          <figcaption className="t-small mt-3 text-muted">{PHOTOS.porur.caption}</figcaption>
         </figure>
         <p data-enter className="t-small order-1 col-span-12 hidden text-muted lg:col-span-1 lg:col-start-7 lg:block">
           Corridors
