@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { CITIES } from '../data/overview.js';
+import { CITIES } from '../data/live.js';
 import { TIMETABLE } from '../data/race.js';
 import useEntrance from '../lib/useEntrance.js';
 

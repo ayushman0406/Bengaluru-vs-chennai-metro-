@@ -1,6 +1,7 @@
 /** Curated snapshot. Captured from the published tracker on 25 Aug 2026 and
- *  re-checked by hand against the cited sources on 1 Nov 2026 (the scraper is
- *  not part of this repository, so nothing here updates itself).
+ *  re-checked by hand against the cited sources on 1 Nov 2026. Nothing here
+ *  updates itself: metro-tracker/server generates its curated baseline from this
+ *  file (`npm run seed`), and the page falls back to it when the API is not running.
  *  Missing figures stay null and render as "Not yet announced". Never coerce to 0. */
 
 export const UPDATED_AT = '2026-11-01';
@@ -604,7 +605,7 @@ export const SOURCES = [
 ];
 
 export const RULES = [
-  'The scraper is not part of this repository. Every figure on the page was last checked by hand against its cited source on 1 November 2026.',
+  'Every figure on the page was last checked by hand against its cited source on 1 November 2026.',
   'A hand-verified baseline holds original deadlines, lengths, station counts and sanctioned costs, each with a source and a note explaining its basis. Scrapers never overwrite it.',
   'Scrapers append a timestamped snapshot on every run, so history is recorded rather than overwritten.',
   'Scraped values are cross-checked against the baseline; a gap over 5% is flagged “needs review” instead of being trusted.',

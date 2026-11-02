@@ -1,4 +1,4 @@
-import { CITIES, OPENINGS } from '../data/overview.js';
+import { CITIES, OPENINGS } from '../data/live.js';
 import { DEADLINES } from '../data/race.js';
 import { monthLabel } from '../lib/format.js';
 import useEntrance from '../lib/useEntrance.js';

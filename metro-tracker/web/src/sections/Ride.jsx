@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { CITIES } from '../data/overview.js';
+import { CITIES } from '../data/live.js';
 import { RACE_ROUNDS } from '../data/race.js';
 import FlapText, { flap } from '../components/FlapText.jsx';
 import { PINNED } from '../lib/motion.js';

@@ -1,4 +1,4 @@
-import { CITIES, GAPS, RULES, SCRAPED_LABEL, SOURCES } from '../data/overview.js';
+import { CITIES, GAPS, RULES, SCRAPED_LABEL, SOURCES } from '../data/live.js';
 import { PHASE_ROWS } from '../data/race.js';
 import { UNAVAILABLE, rupees } from '../lib/format.js';
 import useEntrance from '../lib/useEntrance.js';
@@ -102,7 +102,7 @@ export default function Method() {
             ))}
           </ul>
           <p data-enter className="t-small mt-8 max-w-[56ch] text-muted">
-            The scraper last ran on {SCRAPED_LABEL}. It is not part of this repository, so these figures are maintained by hand until it is restored.
+            The scraper last ran on {SCRAPED_LABEL}. It flags any figure its sources disagree with; the figures themselves are checked and changed by hand.
           </p>
         </div>
       </div>

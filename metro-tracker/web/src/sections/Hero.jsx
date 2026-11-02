@@ -1,4 +1,4 @@
-import { CITIES, SCORE } from '../data/overview.js';
+import { CITIES, SCORE } from '../data/live.js';
 import { CHECKED } from '../data/race.js';
 
 /* One row of the scoreboard: the city's name at the left margin, its score at

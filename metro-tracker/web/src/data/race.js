@@ -1,4 +1,4 @@
-import { CITIES, CORRIDORS, LINE_COLORS, OPENINGS, PHASES, ROUNDS, SCORE, UPDATED_AT } from './overview.js';
+import { CITIES, CORRIDORS, LINE_COLORS, OPENINGS, PHASES, ROUNDS, SCORE, UPDATED_AT } from './live.js';
 import { monthLabel } from '../lib/format.js';
 
 /* Everything the race page says, derived from overview.js. The only writing

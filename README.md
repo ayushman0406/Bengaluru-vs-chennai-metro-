@@ -44,39 +44,33 @@ like-for-like — underground corridors cost far more, and Chennai has proportio
 
 ## Quick start
 
-The live UI is the frontend at `metro-tracker/web`. Figures are the curated snapshot in
-`web/src/data/overview.js` (captured 25 Aug 2026, re-checked 1 Nov 2026).
+The live UI is the frontend at `metro-tracker/web`; the scraper and API are `metro-tracker/server`.
+The curated figures live in `web/src/data/overview.js` (captured 25 Aug 2026, re-checked by hand
+1 Nov 2026). The server builds its baseline from that file, and the page reads `GET /api/overview`
+when the API is running, falling back to the same snapshot when it is not.
 
-> **The scraper is not in this repository.** The `server/` folder described below was never committed
-> (the saved page shows it lived in a local `~/Downloads/metro-tracker/server`), so the commands in the
-> next block will not work from this checkout. Until it is restored, every figure is maintained by hand.
-
-```bash
-cd metro-tracker/web
-npm install
-npm run dev          # http://localhost:5173
-```
-
-Requires **Node.js 22.5+** (the backend uses the built-in `node:sqlite` module, so there is no native
-build step). To run the original scraper API as well:
+Requires **Node.js 22.5+**. The server uses the built-in `node:sqlite` module, so there is no native
+build step; its npm scripts pass `--experimental-sqlite`, which Node 22.5–22.12 needs.
 
 ```bash
 # 1. Backend
-cd server
+cd metro-tracker/server
 npm install
-cp .env.example .env
-npm run migrate     # create the SQLite schema
-npm run seed        # load the curated baseline
-npm run scrape      # first scrape pass (~10s)
-npm start           # API on http://localhost:4000
+cp .env.example .env   # optional: every setting has a default
+npm run migrate        # create the SQLite schema (data/metro.db)
+npm run seed           # build the curated baseline from overview.js and load it
+npm run scrape         # one scrape pass (~15 s; requests are spaced 3 s apart per site)
+npm start              # API on http://localhost:4000/api
+npm test               # parsers, the 5% cross-check, robots.txt, and overview.js parity
 
 # 2. Frontend (in a second terminal)
-cd web
+cd metro-tracker/web
 npm install
-npm run dev         # UI on http://localhost:5173
+npm run dev            # UI on http://localhost:5173
 ```
 
-Vite proxies `/api` to port 4000, so open **http://localhost:5173** and everything works.
+Vite proxies `/api` to port 4000, so open **http://localhost:5173**. Without the API the page shows
+the snapshot; it switches to the API only once the API has completed a scrape.
 
 ---
 
@@ -86,15 +80,28 @@ The riskiest part of this project is that official metro sites are messy and cha
 data model separates two different things:
 
 1. **Curated baseline** (`server/src/seed/seed.json` and `server/src/seed/costs.json`) — hand-verified
-   original deadlines, planned lengths, station counts and sanctioned costs. Every entry has a
-   `source_url` and a `source_note` explaining exactly what the figure is based on.
-   **Scrapers never overwrite this.**
-2. **Scraped snapshots** — scrapers run on a schedule and *append* a timestamped snapshot. Nothing is
-   overwritten, so the history and the rolling 12-month windows are real recorded data.
+   original deadlines, planned lengths, station counts, section openings and sanctioned costs.
+   `npm run seed` generates both files from `web/src/data/overview.js`, so the page and the server
+   can never hold two sets of curated figures: **edit `overview.js`, then re-seed**; don't edit the
+   JSON. Only inputs are copied, and every score, delay, rollup and cost per km is recomputed by the
+   server (`npm test` checks the result against `overview.js`). `server/src/seed/overrides.js` holds
+   what `overview.js` doesn't carry: which Wikipedia rows describe each corridor, and source URLs
+   checked while building the server. Each entry has a `source_url` and a note explaining its basis.
+   The phase costs name their sources (PIB, Business Standard) but have no URL yet, so
+   `GET /api/sources` lists them under `missingSourceUrls`. **Scrapers never write the baseline.**
+2. **Scraped snapshots** — every scrape run *appends* one snapshot per source (what was fetched, or
+   why it was not), the figures read from it and any headlines. Nothing is overwritten, so the
+   history is real recorded data.
 
 Scraped values are then **cross-checked against the baseline**. A disagreement greater than 5% is
-downgraded to `low` confidence and annotated `needs review`, and shows up in the Sources section
-rather than being silently trusted.
+downgraded to `low` confidence and annotated `needs review`; a scraped value with no baseline figure
+to compare against is `unchecked` and also needs review. Both show up beside the corridor
+(`CORRIDORS[].scrape`) and in `GET /api/sources` rather than being silently trusted. A scrape never
+changes a figure on the page: it tells a person which figures to re-check in `overview.js`.
+
+Figures are computed **as of the day the baseline was curated** (`UPDATED_AT`), so the 24-month
+window and the "checked" date on the page agree. `GET /api/overview?asOf=today` rolls the windows
+forward to today instead.
 
 **Delay** = current expected date (or the actual opening) measured against the *first* announced
 target — never a later, quietly revised one. If either end is unknown, no delay is shown.
@@ -121,20 +128,27 @@ Costs are nominal rupees and are not inflation-adjusted.
 > Note: English Wikipedia states Chennai Phase 2 cost "₹63.25 billion", which is a units error. The
 > sanctioned figure is **₹63,246 crore** per the PIB release of 3 October 2024.
 
-### Source notes (verified while building)
+### Source notes (checked 2 Nov 2026)
+
+The scraper reads robots.txt before every request and skips anything it disallows, spaces requests
+to one site at least 3 s apart (longer if robots.txt sets a `Crawl-delay`), and sends a descriptive
+user agent.
 
 | Source | Status | Used for |
 |---|---|---|
-| `www.bmrc.co.in` | ✅ live | BMRCL notices. **`bmrcl.co.in` does not resolve** — the live domain is `www.bmrc.co.in`. Its news list is JS-rendered, so few items parse; this is reported honestly rather than shown as "no news". |
-| `chennaimetrorail.org/press-release/` | ✅ live | CMRL press releases, parsed from a clean dated table (~1100 items). |
-| Wikipedia `action=parse` API | ✅ live | Structured line tables and network totals. Treated as a **secondary** source and cross-checked. |
-| Google News RSS | ✅ live | Headlines only. **No figures are extracted from news prose.** |
+| `www.bmrc.co.in/news/` | ⚠️ live, nothing parses | BMRCL notices. **`bmrcl.co.in` does not resolve** — the live domain is `www.bmrc.co.in`, which has no robots.txt. The news list is filled in by JavaScript; the page as served reads "No Data Found", so the run records 0 items and says why. Only rows of the news table are read (the old scraper counted a footer link as a press release). |
+| `chennaimetrorail.org/press-release/` | ✅ live | CMRL press releases, parsed from dated tables (1,327 items on 2 Nov 2026). Headlines only. |
+| Wikipedia article pages | ✅ live | Line tables and network totals, a **secondary** source, cross-checked. Wikipedia's robots.txt disallows `/w/` for crawlers (which includes the `action=parse` API) and welcomes article pages, so the scraper tries the API URL, skips it, and reads `en.wikipedia.org/wiki/<page>`. |
+| Google News RSS | ⛔ blocked by robots.txt | Google News disallows `/rss/search` for all user agents, so both feeds are recorded as `blocked` and never fetched. Headlines currently come from CMRL's archive alone. **No figures are ever extracted from news prose.** |
 
-Wikipedia's line tables use colspan-heavy headers and inconsistent column order, so the scraper
-identifies a row by its *line name*, finds the distance cell, and reads the station count from the
-adjacent cell. A row must yield **both** a distance and a station count to be trusted — that single
-rule is what excludes the "proposed future extensions" tables, whose rows pair a distance with an
-estimated cost.
+Wikipedia's line tables use colspan-heavy headers, rowspans and inconsistent column order, so each
+table is expanded into a plain grid and its columns are found by header text. Each corridor has a
+row matcher in `overrides.js` (table title, line, and optionally the section's terminals), and its
+length and station count are summed over the matched section rows, counting each table cell once.
+A row must yield **both** a distance and a station count to be trusted — that rule is what keeps
+out the "proposed future extensions" tables, whose rows pair a distance with an estimated cost. A
+matcher that stops matching after Wikipedia renames a line reports the figure as unavailable rather
+than guessing. Network totals come from the infobox's operational figures.
 
 ---
 
@@ -144,7 +158,7 @@ Base URL `http://localhost:4000/api`.
 
 | Endpoint | Description |
 |---|---|
-| `GET /overview?months=36` | **Everything the single-page site needs in one request** — metros, lines, phases, the head-to-head duel scoring, delays, timeline, sources and combined totals. Used so the page renders one coherent snapshot instead of stitching six endpoints that could disagree. |
+| `GET /overview?months=36&asOf=` | **Everything the single-page site needs in one request**, in the same shape as the exports of `web/src/data/overview.js` (`CITIES`, `SCORE`, `ROUNDS`, `CORRIDORS`…), plus `TIMELINE` (over `months`) and `meta`. Used so the page renders one coherent snapshot instead of stitching endpoints that could disagree. `asOf` is `YYYY-MM-DD` or `today`; it defaults to the curation date. |
 | `GET /health` | Liveness, last-updated timestamp, last scrape run. |
 | `GET /metros` | Both metros with summary rollups (operational km/stations, total and worst delay, cost summary, 12-month window). |
 | `GET /metros/:code/lines` | All corridors for one metro (`BLR` or `MAA`) with baseline, delay and scraped metrics. |
@@ -154,7 +168,7 @@ Base URL `http://localhost:4000/api`.
 | `GET /timeline?months=12` | Monthly and cumulative km/stations opened, plus rolling-window totals. |
 | `GET /news?metro=BLR&limit=20` | Matched headlines with their delay keywords. |
 | `GET /sources` | Every source with last-scrape status, plus figures flagged for review and baseline gaps. |
-| `POST /refresh` | Trigger a scrape. Requires header `x-admin-token: <ADMIN_TOKEN>`. |
+| `POST /refresh` | Trigger a scrape. Requires header `x-admin-token: <ADMIN_TOKEN>`; at most once every 10 minutes, so the sources are never hammered. |
 
 ```bash
 curl -X POST -H "x-admin-token: change-me" localhost:4000/api/refresh
@@ -167,11 +181,13 @@ curl -X POST -H "x-admin-token: change-me" localhost:4000/api/refresh
 | Variable | Default | Purpose |
 |---|---|---|
 | `PORT` | `4000` | API port. |
-| `DB_PATH` | `./data/metro.db` | SQLite file location. |
-| `SCRAPE_CRON` | `15 3 * * *` | Cron expression for the scheduled scrape. |
+| `HOST` | `127.0.0.1` | Interface the API listens on. |
+| `DB_PATH` | `./data/metro.db` | SQLite file location, relative to `metro-tracker/server`. |
+| `SCRAPE_CRON` | `15 3 * * *` | Cron expression for the scheduled scrape (server local time). |
 | `SCRAPE_ON_BOOT` | `false` | Run a scrape immediately on server start. |
 | `ADMIN_TOKEN` | `change-me` | Token required by `POST /api/refresh`. |
 | `HTTP_TIMEOUT_MS` | `25000` | Outbound request timeout. |
+| `HTTP_MIN_INTERVAL_MS` | `3000` | Minimum gap between two requests to the same site. |
 | `HTTP_USER_AGENT` | descriptive UA | Sent with every scrape request. |
 
 ---
@@ -220,11 +236,13 @@ keyframes) rather than pulling in an animation library, and everything is disabl
 server/
   src/
     db/         schema.sql, migrate.js, index.js (node:sqlite wrapper)
-    seed/       seed.json (corridors), costs.json (phase costs), seed.js
-    scrapers/   wikipedia.js, official.js, news.js, runner.js
-    lib/        http.js, parse.js (confidence-scored parsers), query.js (incl. duel scoring)
+    seed/       generate.js (overview.js → seed.json, costs.json), overrides.js, seed.js
+    scrapers/   sources.js, wikipedia.js, official.js, news.js, runner.js
+    lib/        http.js (robots.txt, pacing, retry), robots.js, parse.js (parsers, 5% cross-check),
+                overview.js (scoring, pure), query.js (database → payloads)
     routes/     index.js
     app.js  cron.js  index.js
+  test/         parse, robots and overview tests (node:test)
 web/
   src/
     sections/   Hero (VS face-off), Duel (scorecard), Cost, Delays, Timeline, Corridors, Sources
@@ -237,7 +255,7 @@ web/
 
 `metros` · `phases` (cost) · `lines` · `line_baseline` (curated, immutable) · `scrape_runs` ·
 `snapshots` (append-only) · `line_metrics` (long format with a `confidence` column) ·
-`station_events` (powers rolling windows) · `news_items`.
+`station_events` (powers rolling windows) · `news_items` · `meta` (curation date, round definitions).
 
 Metrics are stored in long format specifically so that an unparsed figure can be recorded *as*
 unavailable, with the raw text kept for review, instead of being coerced to a number.
@@ -257,9 +275,13 @@ unavailable, with the raw text kept for review, instead of being coerced to a nu
   underground corridors are far more expensive, which is most of why Chennai's Phase 1 (25 km of
   45.1 km underground) sits so much higher than Bengaluru's largely elevated Phase 1.
 - Original deadlines for several corridors come from news reporting rather than DPR documents. They
-  are cited, but they are secondary sources — `seed.json` is the one file to edit to improve this.
-- Scrapers are polite: a descriptive user agent, timeouts, sequential requests, one retry, daily by
-  default.
+  are cited, but they are secondary sources — `web/src/data/overview.js` is the one file to edit to
+  improve this (then `npm run seed` in `metro-tracker/server`).
+- Scrapers are polite: robots.txt honoured, a descriptive user agent, timeouts, sequential requests
+  at least 3 s apart per site, one retry, daily by default.
+- The 5% tolerance is per figure, so a short opening can slip under it (Bengaluru's 3.14 km Green
+  Line extension was 3.3% of its network). The scraper flags disagreements; it does not detect every
+  opening.
 - This is an independent research project, not affiliated with BMRCL or CMRL, and uses no official
   logos or branding.
 - Local-only by design — there is no remote git repository.
