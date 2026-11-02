@@ -14,6 +14,7 @@ export const CITIES = {
     name: 'Bengaluru',
     system: 'Namma Metro',
     agency: 'BMRCL',
+    opened: '2011-10-20', // first passenger service (Wikipedia infobox)
     color: '#2563EB',
     fill: '#1D4ED8',
     overrunCr: 22030,
@@ -33,6 +34,7 @@ export const CITIES = {
     name: 'Chennai',
     system: 'Chennai Metro',
     agency: 'CMRL',
+    opened: '2015-06-29', // first passenger service (Wikipedia infobox)
     color: '#EA580C',
     fill: '#C2410C',
     overrunCr: 4400,
@@ -57,7 +59,9 @@ export const COMBINED = {
   currentCrLakh: 1.71,
 };
 
-export const SCORE = { blr: 5, maa: 3, draws: 0, rounds: 8 };
+// Network length and station count are shown but not scored: Bengaluru's system
+// opened almost four years before Chennai's, so both partly measure a head start.
+export const SCORE = { blr: 3, maa: 3, draws: 0, rounds: 6 };
 
 export const ROUNDS = [
   {
@@ -65,6 +69,7 @@ export const ROUNDS = [
     name: 'Network in service',
     direction: 'more',
     winner: 'BLR',
+    scored: false,
     blr: { value: 96.1, label: '96.1 km' },
     maa: { value: 68.8, label: '68.8 km' },
     note: 'Route kilometres carrying passengers. Chennai’s total includes the Poonamallee Bypass–Vadapalani stretch opened on 11 October 2026.',
@@ -74,6 +79,7 @@ export const ROUNDS = [
     name: 'Stations in service',
     direction: 'more',
     winner: 'BLR',
+    scored: false,
     blr: { value: 83, label: '83' },
     maa: { value: 52, label: '52' },
     note: 'Network totals, which count interchange stations once.',

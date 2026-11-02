@@ -1,5 +1,5 @@
 import { CITIES, SCORE } from '../data/overview.js';
-import { CHECKED } from '../data/race.js';
+import { CHECKED, MEASURES_CAP } from '../data/race.js';
 
 /* One row of the scoreboard: the city's name at the left margin, its score at
    the right, both rising from behind their own baseline on load. */
@@ -29,10 +29,10 @@ export default function Hero() {
       </h1>
       <div className="fade-on-load mt-[4svh] flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between lg:gap-12">
         <p className="t-lead max-w-[46ch]">
-          Eight measures of who builds more, keeps to time and spends less. Figures checked {CHECKED}; the train is an illustrative 3D model.
+          {MEASURES_CAP} measures of who builds faster, keeps to time and spends less. Figures checked {CHECKED}; the train is an illustrative 3D model.
         </p>
         <a href="#rounds" className="button shrink-0">
-          See the eight rounds
+          See the rounds
         </a>
       </div>
     </section>

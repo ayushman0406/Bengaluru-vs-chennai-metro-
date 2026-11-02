@@ -4,7 +4,7 @@ import ModelCredit from '../components/ModelCredit.jsx';
 import { PHOTOS, PHOTO_LICENCE } from '../data/photos.js';
 
 const LINKS = [
-  { href: '#rounds', label: 'The eight rounds' },
+  { href: '#rounds', label: 'The rounds' },
   { href: '#timetables', label: 'If every date holds' },
   { href: '#deadlines', label: 'Every deadline' },
   { href: '#top', label: 'Back to the scoreboard' },

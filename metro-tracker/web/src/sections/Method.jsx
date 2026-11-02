@@ -1,5 +1,5 @@
 import { CITIES, GAPS, RULES, SCRAPED_LABEL, SOURCES } from '../data/overview.js';
-import { PHASE_ROWS } from '../data/race.js';
+import { MEASURES_CAP, NOT_SCORED, PHASE_ROWS } from '../data/race.js';
 import { UNAVAILABLE, rupees } from '../lib/format.js';
 import useEntrance from '../lib/useEntrance.js';
 
@@ -24,7 +24,7 @@ export default function Method() {
               </li>
             ))}
             <li data-enter className="t-body max-w-[52ch] text-ink">
-              Eight rounds, one point each. Each round states in the data whether the higher or the lower figure wins, so the page never guesses.
+              {MEASURES_CAP} scored rounds, one point each. Each round states in the data whether the higher or the lower figure wins, so the page never guesses. Network length and station count are {NOT_SCORED.charAt(0).toLowerCase() + NOT_SCORED.slice(1)}
             </li>
           </ul>
 

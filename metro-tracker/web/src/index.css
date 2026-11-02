@@ -190,6 +190,52 @@ body {
   }
 }
 
+/* The VS behind the train on the first screen: V in Bengaluru's colour, S in
+   Chennai's, both sunk into the navy so the scoreboard stays the loudest thing. */
+.versus-mark {
+  position: absolute;
+  left: 50%;
+  top: var(--vs-y, 46%);
+  margin: 0;
+  display: flex;
+  transform: translate(-50%, -50%);
+  font-size: var(--vs-size, 30vw);
+  font-weight: 900;
+  line-height: 0.8;
+  letter-spacing: -0.06em;
+  white-space: nowrap;
+}
+.versus-mark > span,
+.versus-mark > span > span {
+  display: inline-block;
+}
+.versus-v {
+  color: color-mix(in srgb, var(--blr) 40%, var(--ground));
+}
+.versus-s {
+  color: color-mix(in srgb, var(--maa) 40%, var(--ground));
+}
+@media (prefers-reduced-motion: no-preference) {
+  .js .versus-v > span {
+    animation: vs-from-left 1200ms var(--ease-out) 250ms both;
+  }
+  .js .versus-s > span {
+    animation: vs-from-right 1200ms var(--ease-out) 330ms both;
+  }
+}
+@keyframes vs-from-left {
+  from {
+    opacity: 0;
+    transform: translateX(-70vw) skewX(14deg);
+  }
+}
+@keyframes vs-from-right {
+  from {
+    opacity: 0;
+    transform: translateX(70vw) skewX(-14deg);
+  }
+}
+
 /* The live 3D train sits behind the page; sections with their own field cover it. */
 .stage-gap {
   pointer-events: none;

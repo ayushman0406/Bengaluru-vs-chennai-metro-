@@ -8,7 +8,7 @@ export default function ShareButton({ className = 'button', label = 'Share the s
 
   const share = async () => {
     const url = window.location.href.split('#')[0];
-    const text = `${CITIES.BLR.name} ${SCORE.blr}, ${CITIES.MAA.name} ${SCORE.maa}: the metro race, scored on eight measures.`;
+    const text = `${CITIES.BLR.name} ${SCORE.blr}, ${CITIES.MAA.name} ${SCORE.maa}: the metro race, scored on ${SCORE.rounds} measures.`;
     try {
       if (navigator.share) {
         await navigator.share({ title: document.title, text, url });
