@@ -6,7 +6,8 @@ const realFetch = globalThis.fetch;
 afterEach(() => (globalThis.fetch = realFetch));
 
 let served = 0;
-/** A fresh page load whose API answers with the page's own figures, changed as told; null is no API at all. */
+/** A fresh page load whose API answers with the page's own figures, changed as told; null is no API at all.
+    The changes are made to whatever overview.js holds, so accepting a new figure never breaks a test. */
 async function load(change = () => {}) {
   const answer = { current: null };
   const set = (edit) => {
@@ -27,8 +28,9 @@ async function load(change = () => {}) {
 
 describe('which figures the page shows', () => {
   it('is the API’s when it has read its sources', async () => {
-    const { live } = await load((api) => (api.CITIES.BLR.openKm = 103.6));
-    assert.deepEqual([live.DATA_SOURCE, live.CITIES.BLR.openKm], ['api', 103.6]);
+    const longer = snapshot.CITIES.BLR.openKm + 10;
+    const { live } = await load((api) => (api.CITIES.BLR.openKm = longer));
+    assert.deepEqual([live.DATA_SOURCE, live.CITIES.BLR.openKm], ['api', longer]);
   });
 
   it('is its own when there is no API, or it has read nothing yet', async () => {
@@ -61,7 +63,7 @@ describe('which figures the page shows', () => {
   it('may have a figure missing on either side', async () => {
     const { live } = await load((api) => {
       api.CITIES.MAA.openKm = null;
-      api.CORRIDORS.find((c) => c.plannedStations === null).plannedStations = 28;
+      api.CORRIDORS.find((c) => c.opened === null).opened = '2027-01';
     });
     assert.deepEqual([live.DATA_SOURCE, live.CITIES.MAA.openKm], ['api', null]);
   });
@@ -72,10 +74,10 @@ describe('noticing new figures while the page is open', () => {
     const { live, serve } = await load();
     assert.equal(await live.newFigures(), null);
     serve((api) => {
-      api.UPDATED_AT = '2026-12-22';
-      api.CITIES.BLR.openKm = 103.6;
+      api.UPDATED_AT = '2099-01-01';
+      api.CITIES.BLR.openKm += 10;
     });
-    assert.equal(await live.newFigures(), '2026-12-22');
+    assert.equal(await live.newFigures(), '2099-01-01');
   });
 
   it('is not moved by another reading of the sources that changed nothing', async () => {
@@ -93,7 +95,7 @@ describe('noticing new figures while the page is open', () => {
     assert.equal(live.API_FOUND, true);
     serve(() => {});
     assert.equal(await live.newFigures(), null);
-    serve((api) => (api.CORRIDORS.find((c) => c.id === 'blr-pink').expected = '2027-09'));
+    serve((api) => (api.CORRIDORS.find((c) => c.id === 'blr-pink').expected = '2099-12'));
     assert.equal(await live.newFigures(), snapshot.UPDATED_AT);
   });
 

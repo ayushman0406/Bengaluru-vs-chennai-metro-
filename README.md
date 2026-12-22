@@ -23,20 +23,24 @@ years rather than how well either city is building now (`scored: false` in `over
 
 | Round | Direction | Bengaluru | Chennai | Winner |
 |---|---|---|---|---|
-| Network in service | more | 96.1 km | 68.8 km | not scored |
-| Stations in service | more | 83 | 52 | not scored |
-| Opened in last 24 months | more | 22.3 km | 14.6 km | BLR |
-| Sanctioned network delivered | more | 43.6% | 39.7% | BLR |
+| Network in service | more | 103.6 km | 68.8 km | not scored |
+| Stations in service | more | 88 | 52 | not scored |
+| Opened in last 24 months | more | 26.7 km | 14.6 km | BLR |
+| Sanctioned network delivered | more | 47.0% | 39.7% | BLR |
 | Average delay per late corridor | less | 53 mo | 28 mo | MAA |
 | Worst single delay | less | 75 mo | 38 mo | MAA |
 | Cost per kilometre | less | ₹387 cr | ₹497 cr | BLR |
 | Cost overrun | less | 67.2% | 30.1% | MAA |
 
 Figures were re-checked by hand on **1 Nov 2026**. Since the 25 Aug 2026 snapshot: Chennai opened the
-14.6 km Poonamallee Bypass–Vadapalani stretch (11 Oct 2026); Bengaluru's Blue Line is now reported for
+14.6 km Poonamallee Bypass–Vadapalani stretch (11 Oct 2026); Bengaluru's Blue Line was reported for
 March 2028 and the Pink Line's underground half for March 2027. Two calculations were also corrected:
 Phase 3A (a budget-speech proposal) no longer counts as sanctioned, and the overrun percentage is now
 taken over the phases that actually published a revised cost, not over every phase's budget.
+
+The sources were read again on **22 Dec 2026**, and one opening was added: the elevated half of Bengaluru's
+Pink Line, Kalena Agrahara–Suddagunte Palya (7.5 km, six stations, 14 Nov 2026). The 24-month window moved
+to that date too, so the Green Line's November 2024 extension (3.1 km) no longer counts in it.
 
 The delivery round uses a 24-month window. Twelve months was zero for both cities, which reads as
 missing data rather than as the indictment it is; a single 24-month round also avoids double-counting
@@ -324,7 +328,7 @@ unavailable, with the raw text kept for review, instead of being coerced to a nu
 - Scope is **phase/corridor level**. Station-by-station granularity is a stretch goal.
 - Some per-line figures genuinely are not published — for example Chennai's Phase 1 station split
   between the Blue and Green lines. Those are left unrecorded and listed under "Baseline gaps".
-- Where a headline network total disagrees with the sum of its lines (Bengaluru: 83 vs 85), the app
+- Where a headline network total disagrees with the sum of its lines (Bengaluru: 88 vs 91), the app
   shows the network total and explains the difference rather than hiding it — interchange stations
   are counted once in the network figure.
 - **Cost figures are nominal and not inflation-adjusted**, so part of every escalation reflects
