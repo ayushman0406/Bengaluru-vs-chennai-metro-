@@ -12,8 +12,8 @@
   --color-maa: var(--maa);
 }
 
-/* The page wears the train's livery: one navy field (the sweep round its nose)
-   and its pearl paint as the ink. Each city keeps its line colour. */
+/* One navy field, the night both trains run through, with their pearl paint as
+   the ink. Each city keeps the colour its train wears. */
 :root {
   color-scheme: dark;
   --ground: #141a33;
@@ -79,6 +79,7 @@ body {
 .t-body {
   font-size: var(--step-body);
   line-height: 1.5;
+  text-wrap: pretty;
 }
 .t-lead {
   font-size: var(--step-lead);
@@ -153,19 +154,33 @@ body {
 
 /* ---------- Masked lines: each line rises from behind its own baseline ---------- */
 
+/* Clipped top and bottom only: tight tracking leaves the last glyph wider than its box. */
 .mask {
   display: block;
-  overflow: clip;
-  padding-block: 0.06em;
-  margin-block: -0.06em;
+  overflow: visible clip;
+  padding-block: 0.1em 0.16em;
+  margin-block: -0.1em -0.16em;
 }
-.mask > span {
+.mask > span,
+.mask [data-sink] {
+  display: inline-block;
+}
+
+/* One character of a figure, hidden below its baseline until it rises. */
+.rise-char {
+  display: inline-block;
+  overflow: visible clip;
+  padding-block: 0.1em;
+  margin-block: -0.1em;
+  vertical-align: bottom;
+}
+.rise-char > span {
   display: inline-block;
 }
 
 @media (prefers-reduced-motion: no-preference) {
   .js .rise-on-load > span {
-    transform: translateY(108%);
+    transform: translateY(124%);
     animation: rise 900ms var(--ease-out) forwards;
   }
   .js .rise-on-load.second > span {
@@ -190,19 +205,16 @@ body {
   }
 }
 
-/* The VS behind the train on the first screen: V in Bengaluru's colour, S in
-   Chennai's, both sunk into the navy so the scoreboard stays the loudest thing. */
+/* The VS on the first screen: V in Bengaluru's colour beside Bengaluru's train, S
+   in Chennai's beside Chennai's, both sunk into the navy so the scoreboard and
+   the trains stay the loudest things. Versus.jsx measures where they go. */
 .versus-mark {
   position: absolute;
   left: 50%;
   top: var(--vs-y, 46%);
-  margin: 0;
-  display: flex;
-  transform: translate(-50%, -50%);
   font-size: var(--vs-size, 30vw);
   font-weight: 900;
   line-height: 0.8;
-  letter-spacing: -0.06em;
   white-space: nowrap;
 }
 .versus-mark > span,
@@ -211,15 +223,17 @@ body {
 }
 .versus-v {
   color: color-mix(in srgb, var(--blr) 40%, var(--ground));
+  transform: translate(calc(-50% - var(--vs-out, 30vw)), -50%);
 }
 .versus-s {
   color: color-mix(in srgb, var(--maa) 40%, var(--ground));
+  transform: translate(calc(-50% + var(--vs-out, 30vw)), -50%);
 }
 @media (prefers-reduced-motion: no-preference) {
-  .js .versus-v > span {
+  .js .versus-v > span > span {
     animation: vs-from-left 1200ms var(--ease-out) 250ms both;
   }
-  .js .versus-s > span {
+  .js .versus-s > span > span {
     animation: vs-from-right 1200ms var(--ease-out) 330ms both;
   }
 }
@@ -236,7 +250,7 @@ body {
   }
 }
 
-/* The live 3D train sits behind the page; sections with their own field cover it. */
+/* The live 3D trains sit behind the page; sections with their own field cover them. */
 .stage-gap {
   pointer-events: none;
 }

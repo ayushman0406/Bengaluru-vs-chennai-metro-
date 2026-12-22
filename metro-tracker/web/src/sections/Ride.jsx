@@ -3,7 +3,7 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { CITIES } from '../data/live.js';
 import { RACE_ROUNDS } from '../data/race.js';
-import FlapText, { flap } from '../components/FlapText.jsx';
+import RiseText from '../components/RiseText.jsx';
 import { PINNED } from '../lib/motion.js';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -11,6 +11,9 @@ gsap.registerPlugin(ScrollTrigger);
 // Scroll length of each pinned round, as a percentage of the screen: long
 // enough for both numbers to arrive, be read, and leave.
 const PIN = 140;
+// The round's own clock, 0 to LENGTH across the pin. The numbers leave at OUT.
+const LENGTH = 1.75;
+const OUT = 1.4;
 const vw = () => window.innerWidth;
 const sideOf = (el) => Number(el.dataset.side) || 1;
 const INK = { BLR: 'var(--blr)', MAA: 'var(--maa)' };
@@ -23,9 +26,9 @@ function City({ code, value, leads, scored }) {
   return (
     <div data-car data-side={right ? 1 : -1} data-leads={!scored ? 'none' : leads ? 'true' : 'false'} className={right ? 'text-right' : ''}>
       <p data-value className="t-head figures" style={{ color }}>
-        <FlapText text={value} />
+        <RiseText text={value} />
       </p>
-      <p className="t-small mt-2 font-semibold" style={{ color: INK[code] }}>
+      <p data-name className="t-small mt-2 font-semibold" style={{ color: INK[code] }}>
         {CITIES[code].name}
         <span data-verdict>{leads ? ' leads' : ''}</span>
       </p>
@@ -34,8 +37,9 @@ function City({ code, value, leads, scored }) {
 }
 
 /* One round: the question at the top, the two cities' numbers at the foot,
-   and the train full width between them. Bengaluru arrives from the left,
-   Chennai from the right; the leader keeps its colour, the other goes grey. */
+   and the two trains between them, level at first. As the numbers rise the
+   leader pulls ahead by the round's margin (data-lead; three/choreography.js);
+   it keeps its colour, and the other number goes grey. */
 function Round({ round }) {
   const ref = useRef(null);
 
@@ -46,36 +50,38 @@ function Round({ round }) {
       if (ctx.conditions.reduced) return;
       const cars = gsap.utils.toArray('[data-car]', root);
       if (!ctx.conditions.pinned) {
-        gsap.fromTo(cars, { x: (i, el) => sideOf(el) * vw() * 0.3, opacity: 0 }, { x: 0, opacity: 1, duration: 1.1, ease: 'expo.out', stagger: 0.12, scrollTrigger: { trigger: cars[0], start: 'top 85%', once: true, onEnter: () => cars.forEach(flap) } });
+        gsap.fromTo(cars, { x: (i, el) => sideOf(el) * vw() * 0.3, opacity: 0 }, { x: 0, opacity: 1, duration: 1.1, ease: 'expo.out', stagger: 0.12, scrollTrigger: { trigger: cars[0], start: 'top 85%', once: true } });
         return;
       }
       // The question and its sentence appear only once they have risen clear of the
-      // train, so the type never crosses the picture.
-      gsap.fromTo(root.querySelectorAll('[data-copy]'), { opacity: 0 }, { opacity: 1, ease: 'none', scrollTrigger: { trigger: root, start: 'top 20%', end: 'top 2%', scrub: true } });
+      // trains, so the type never crosses the picture.
+      gsap.fromTo(root.querySelectorAll('[data-copy]'), { opacity: 0 }, { opacity: 1, ease: 'none', scrollTrigger: { trigger: root, start: 'top 13%', end: 'top top', scrub: true } });
       const tl = gsap.timeline({
         defaults: { ease: 'power3.out' },
         scrollTrigger: { trigger: root, start: 'top top', end: `+=${PIN}%`, pin: true, scrub: 1.2, invalidateOnRefresh: true },
       });
-      // The question has scrolled in with its section; now each city arrives from its
-      // own side: sliding in across a wide screen, wiped in from its edge on a narrow one.
-      const hidden = (car) => (sideOf(car) < 0 ? 'inset(0% 100% 0% 0%)' : 'inset(0% 0% 0% 100%)');
-      const enter = (car) => (ctx.conditions.wide ? { x: () => sideOf(car) * vw() * 0.55, opacity: 0 } : { clipPath: hidden(car) });
-      const rest = ctx.conditions.wide ? { x: 0, opacity: 1 } : { clipPath: 'inset(0% 0% 0% 0%)' };
-      cars.forEach((car, i) => {
-        const at = 0.05 + i * 0.12;
-        tl.fromTo(car, enter(car), { ...rest, duration: 0.5, ease: 'expo.out' }, at);
-        tl.call(() => flap(car), null, at + 0.2);
+      // The question has scrolled in with its section. Now both numbers rise together, a
+      // character at a time from the outside edges in, while the trains pull apart.
+      cars.forEach((car) => {
+        const chars = gsap.utils.toArray('[data-char]', car);
+        const stagger = { amount: 0.16, from: sideOf(car) < 0 ? 'start' : 'end' };
+        tl.fromTo(chars, { yPercent: 118 }, { yPercent: 0, duration: 0.42, stagger, ease: 'expo.out' }, 0.05);
+        tl.fromTo(car.querySelector('[data-name]'), { opacity: 0 }, { opacity: 1, duration: 0.2, ease: 'none' }, 0.12);
+        tl.to(chars, { yPercent: -118, duration: 0.24, stagger: { ...stagger, amount: 0.08 }, ease: 'power2.in' }, OUT);
+        tl.to(car.querySelector('[data-name]'), { opacity: 0, duration: 0.12, ease: 'none' }, OUT);
       });
-      // The leader keeps its colour; the other value settles to grey.
-      tl.fromTo(root.querySelectorAll('[data-leads="false"] [data-value]'), { color: token('--ink') }, { color: token('--muted'), duration: 0.15 }, 0.6);
-      tl.fromTo(root.querySelectorAll('[data-leads="true"] [data-verdict]'), { opacity: 0 }, { opacity: 1, duration: 0.15 }, 0.6);
-      tl.fromTo('[data-tally]', { y: 16, opacity: 0 }, { y: 0, opacity: 1, duration: 0.25 }, 0.7);
-      tl.to({}, { duration: 0.45 });
-      // The numbers leave the way they came; the question scrolls away with its section.
-      const out = 1.4;
-      cars.forEach((car) => tl.to(car, { ...enter(car), duration: 0.35, ease: 'power3.in' }, out));
-      // Narrow screens: the numbers' band clears before the section scrolls away over the train.
-      if (!ctx.conditions.wide) tl.to('[data-band]', { backgroundColor: 'rgba(20, 26, 51, 0)', duration: 0.2 }, out + 0.2);
+      // Once the gap has opened, the leader keeps its colour and the other value settles to grey.
+      const each = (selector, ...args) => {
+        const found = root.querySelectorAll(selector);
+        if (found.length) tl.fromTo(found, ...args);
+      };
+      each('[data-leads="false"] [data-value]', { color: token('--ink') }, { color: token('--muted'), duration: 0.15 }, 0.62);
+      each('[data-leads="true"] [data-verdict]', { opacity: 0 }, { opacity: 1, duration: 0.15 }, 0.62);
+      each('[data-tally]', { y: 16, opacity: 0 }, { y: 0, opacity: 1, duration: 0.25 }, 0.7);
+      // Narrow screens: the numbers' band clears before the section scrolls away over the trains.
+      if (!ctx.conditions.wide) tl.to(root.querySelectorAll('[data-band]'), { backgroundColor: 'rgba(20, 26, 51, 0)', duration: 0.12 }, OUT + 0.23);
+      // The timeline always runs the full length of the pin, which the trains are timed against.
+      tl.to({}, { duration: 0.01 }, LENGTH - 0.01);
     }, ref);
     return () => mm.revert();
   }, []);
@@ -86,6 +92,8 @@ function Round({ round }) {
       data-ride-stop
       data-station
       data-pin={PIN}
+      data-round={round.id}
+      data-lead={round.lead}
       aria-labelledby={`${round.id}-q`}
       className="page-x relative flex min-h-[560px] flex-col justify-between overflow-hidden pt-[calc(var(--bar)+4svh)] lg:pb-[5svh] [@media(min-height:520px)]:h-[100svh]"
     >

@@ -1,7 +1,8 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { CITIES } from '../data/live.js';
 import { TIMETABLE } from '../data/race.js';
 import useEntrance from '../lib/useEntrance.js';
+import { showLead } from '../three/live.js';
 
 const INK = { BLR: 'var(--blr)', MAA: 'var(--maa)' };
 
@@ -34,6 +35,9 @@ export default function Timetables() {
   const m = TIMETABLE[active];
   const longest = Math.max(CITIES.BLR.sanctionedKm, CITIES.MAA.sanctionedKm);
 
+  // The two trains beside the panel stand as far apart as the two networks would be.
+  useEffect(() => showLead(m.lead), [m.lead]);
+
   const onKey = (e) => {
     const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
     let next = null;
@@ -47,8 +51,8 @@ export default function Timetables() {
   };
 
   return (
-    <section ref={ref} id="timetables" aria-labelledby="timetables-title" className="relative grid min-h-[100svh] lg:grid-cols-2">
-      {/* The train stands in this half; on a phone it sits above the panel. */}
+    <section ref={ref} id="timetables" data-lead={m.lead} aria-labelledby="timetables-title" className="relative grid min-h-[100svh] lg:grid-cols-2">
+      {/* The trains stand in this half; on a phone they sit above the panel. */}
       <div className="stage-gap aspect-square lg:aspect-auto" aria-hidden="true" />
       <div className="page-x flex flex-col justify-between gap-12 bg-ground py-[12svh] lg:bg-transparent lg:py-[14svh]">
         <div role="tablist" aria-label="Date" onKeyDown={onKey} data-enter className="flex flex-wrap gap-x-6 gap-y-2">

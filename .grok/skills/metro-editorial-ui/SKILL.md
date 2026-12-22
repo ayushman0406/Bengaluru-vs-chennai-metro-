@@ -8,18 +8,18 @@ description: >
 
 # Metro race UI
 
-Civic data journalism framed as a race: two cities scored round by round on building, keeping to time and spending, with a near-fullscreen 3D train between them. Every number is the real figure from the data.
+Civic data journalism framed as a race: two cities scored round by round on building, keeping to time and spending, while their two 3D trains run side by side behind the words. Every number is the real figure from the data, and so is the gap between the trains.
 
 ## Tokens
 
-Owned by `metro-tracker/web/src/index.css`. One look, no theme toggle: the page wears the train's livery. Use the Tailwind utilities (`bg-ground`, `bg-surface`, `text-ink`, `text-muted`, `text-blr`, `text-maa`) or `var(--token)`. No raw hex colours in components.
+Owned by `metro-tracker/web/src/index.css`. One look, no theme toggle. Use the Tailwind utilities (`bg-ground`, `bg-surface`, `text-ink`, `text-muted`, `text-blr`, `text-maa`) or `var(--token)`. No raw hex colours in components.
 
 | Token | Value | Use |
 |---|---|---|
-| `--ground` | `#141A33` | The page: the navy of the sweep round the train's nose |
+| `--ground` | `#141A33` | The page, and the colour the 3D line dissolves into |
 | `--surface` | `#1B2241` | One tone step, for a section that needs its own field |
 | `--tint-1…4` | `#1B2241` → `#3F4F8C` | The pipeline stages, darkest to lightest |
-| `--ink` | `#EEF2F6` | All running text and headings: the train's pearl paint |
+| `--ink` | `#EEF2F6` | All running text and headings: the trains' pearl paint |
 | `--muted` | `#AAB3C8` | Secondary notes, the trailing city's number |
 | `--blr` / `--maa` | `#6EA8FF` / `#FF9A52` | Bengaluru / Chennai, on the navy ground |
 | `--pearl` / `--navy` / `--blr-deep` / `--maa-deep` | | The close (footer) inverts ground and ink |
@@ -30,35 +30,45 @@ Type: **Epilogue** (variable), one family. Five steps only: `.t-small`, `.t-body
 
 ## The page
 
-`src/App.jsx`, in order: `Hero` (the scoreboard: Bengaluru and its score on the top row, Chennai on the bottom row, the train between them, and a giant two-tone VS behind both, `components/Versus.jsx`, in the fixed layer under the canvas) → `Intro` → `Ride` (eight rounds) → `Flips` (rounds that can still flip) → `Timetables` (the live control: km in service on each city's own published dates) → `Deadlines` → `Pipeline` (proposed / sanctioned / under construction / open) → `Method` → `Footer` (share the scoreboard).
+`src/App.jsx`, in order: `Hero` (the scoreboard: Bengaluru and its score on the top row, Chennai on the bottom row, the two trains between them, and a giant V beside Bengaluru's train and S beside Chennai's, `components/Versus.jsx`, in the fixed layer under the canvas) → `Intro` → `Ride` (eight rounds) → `Flips` (rounds that can still flip) → `Timetables` (the live control: km in service on each city's own published dates) → `Deadlines` → `Pipeline` (proposed / sanctioned / under construction / open) → `Method` → `Footer` (share the scoreboard).
 
 - Every number and sentence with a number is derived in `src/data/race.js` from `overview.js`. Never hard-code a figure in JSX.
 - A round with `scored: false` (network length, station count: Bengaluru opened first) is shown for information: both numbers in the ink, nobody leads, the tally does not move.
 - Headlines fit two lines at every width (about 32 characters). No eyebrow labels above headings, no small uppercase letter-spaced labels, no 01/02/03 numbering, no monospace, no glass or blur, no gradients, no shadows on things at rest, no decorative rules (real tables may keep row lines).
-- Pictures are stills of the illustrative model, rendered from the 3D scene (`src/three/stills.js`, `scripts/stills.sh`), captioned "Illustrative 3D model".
+- Pictures are credited photographs, or stills rendered from the 3D scene (`src/three/stills.js`; re-run `scripts/stills.sh` after changing the model) and captioned "Illustrative 3D models".
 
-## The 3D metro and the ride
+## The two trains
 
-- `src/three/buildTrain.js`: a generic three-car electric multiple unit modelled in metres (21 m cars, 2.88 m wide). Windows, sliding doors, the crew door, wipers, roof pods, bogies and gangways are separate parts, merged per material.
-- `src/three/trainShell.js`: each car body is one lofted shell. On cab cars the roof rolls into a long raked windscreen, a skirt drops over the coupler, and a superellipse face closes the nose. Every vertex carries livery coordinates (U: metres along the car, then inwards across the face; V: floor centre to roof centre, mirrored so the livery is symmetrical).
-- `src/three/livery.js`: the livery is painted in those coordinates as a canvas texture (colour, plus clear coat/roughness/metalness and a lamp glow map). Pearl-white body, a deep blue sweep, a dark wraparound windscreen above a white nose cone, raked lamp housings, and two thin stripes (blue for Bengaluru, orange for Chennai). No operator livery, logo or lettering.
-- `src/three/buildStudio.js`: a bare stage, the track on the page's own colour with a shadow catcher; no room. `studioEnvironment()` builds the light the paint and glass reflect.
-- `src/three/MetroScene.js`: transparent, renders on demand only, skips rendering while the train is hidden behind a section. Camera shots are in scene units; `shiftX`/`shiftY` move the whole picture by a fraction of the screen so the train sits in the gap a layout leaves for it.
-- `src/three/choreography.js` owns the camera. The train arrives between the two cities, swings to the side for the intro, then brakes into each round with its own close shot (side-on or head-on on desktop so the track never runs behind a number; end-on on phones so it fills a tall screen). It fades out behind sections that have their own field and comes back for the timetables. After a jump (a link, a reload mid-page) it replays every move in page order.
-- Rounds (`src/sections/Ride.jsx`): the question and its sentence fade in once they are clear of the train; the two numbers arrive from their own sides (sliding on wide screens, wiped in on narrow ones, where they sit on a band of their own); the leader keeps its colour and the other goes grey; the score after the round appears top right.
-- Three.js loads after first paint. Without WebGL the page has no train, and every figure is still there.
+**The gap is the data.** Bengaluru runs in blue on the left track, Chennai in orange on the right. The distance between their noses is how far the trailing figure falls short of the leading one, as a share of a train's length (`src/lib/lead.js`). Everything that moves the trains reads that one rule: a round's margin (`lead` in `race.js`), the score on the first screen, the chosen date in the timetables. Unscored rounds run level. `GAP_RULE` explains it to the reader in Method, so change the rule and the sentence together.
+
+The model, in `src/three/`, is built in metres and drawn with no texture files:
+
+- `trainShell.js` lofts the car bodies. `livery.js` paints a side view and a front view, and the paint shader in `materials.js` projects them onto the car per pixel, so edges stay sharp however the mesh is cut. The glass shader ray-traces a car interior behind each pane.
+- `buildTrain.js` assembles a generic three-car unit: one kit, worn by both trains in their own city's colour, with working doors and wheels. The only lettering is the city's name on the destination board.
+- `buildLine.js` is the line they run on. Each round happens somewhere that is about its question: a station for stations, an unfinished span for the plan delivered, tunnel portals for cost per kilometre, signals for delay.
+- Interpolated values reach a pixel slightly off, so compare them with a tolerance, never `==`. Layers closer than about 5 mm fight in the depth buffer.
+
+The staging:
+
+- `choreography.js` holds a shot per stop, one set for wide screens and one for tall. A shot names what to look at and from which side; `frame.js` solves the camera distance so the picture fills the space the page leaves. To make room for longer copy, change the layout and the shot follows.
+- `tracks.js` makes the scene a function of scroll position alone, so scrolling back, jumping by a link and reloading mid-page all land on the same picture. Put new movement on a track. The exceptions are the arrival on load and the change of date in the timetables.
+- The line dissolves into the page's colour ahead of the trains (`clear` in each shot) before it can reach a number. Type never crosses a train.
+- Where the page is not pinned (reduced motion, or a screen under 520px tall) each section shows its own still, which scrolls with its words.
+- The scene renders only when something changed, and shaders compile before the first frame. Three.js loads after first paint. Without WebGL the page has no trains, and every figure is still there.
+
+Rounds (`src/sections/Ride.jsx`): the question scrolls in with its section, the two numbers rise together a character at a time (`RiseText.jsx`; a figure is hidden or true, never a rolling false digit), then the gap opens, the leader keeps its colour and the other goes grey, and the score after the round appears top right.
 
 ## Motion
 
-GSAP + ScrollTrigger, and Lenis as the only smooth-scroll engine. Pinned scenes (`PINNED` in `src/lib/motion.js`) whenever the screen is tall enough. The signature is the scoreboard rising from behind its own baselines on load (CSS, `.rise-on-load`). Sections enter once with `useEntrance` (parts rise 24px, 80ms apart). `prefers-reduced-motion` is the master switch: no Lenis, no scrub, a still train, no hidden starting states. Use `fromTo`, not `from`, so React's double-mount never leaves an element stuck.
+GSAP + ScrollTrigger, and Lenis as the only smooth-scroll engine. Pinned scenes (`PINNED` in `src/lib/motion.js`) whenever the screen is tall enough. The signature is type rising from behind its own baseline: the scoreboard on load (CSS, `.rise-on-load`), sinking back as the page leaves it, and each round's numbers. Sections enter once with `useEntrance` (parts rise 24px, 80ms apart). `prefers-reduced-motion` is the master switch: no Lenis, no scrub, still trains, no hidden starting states. Use `fromTo`, so React's double-mount never leaves an element stuck.
 
-## Do not
+## Guardrails
 
-- Official BMRCL/CMRL logos. The train is captioned "Illustrative 3D model".
-- Fake telemetry or any figure not in `overview.js`.
-- A second typeface.
-- Render `null` as `0`: use `fig()` / `UNAVAILABLE` ("Not yet announced").
+- The trains carry no BMRCL or CMRL logo or livery, and are captioned "Illustrative 3D models".
+- Every figure comes from `overview.js`.
+- One typeface.
+- A missing figure reads "Not yet announced": use `fig()` / `UNAVAILABLE`.
 
 ## Verify
 
-1440px desktop, a 768px tablet and a 390px phone. Keyboard through the nav, the timetable tabs (arrow keys) and the pipeline. First paint shows the score. Reduced motion freezes the train. `npm run build` passes; run the design inspector on `vite preview`.
+1440px desktop, a 768px tablet, a 390px phone, and a phone on its side (844×390). Scroll through every round: no word crosses a train, and text over the scene keeps 4.5:1 (3:1 for the giant names). Keyboard through the nav, the timetable tabs (arrow keys) and the pipeline. First paint shows the score. Reduced motion shows still trains. `npm test` and `npm run build` pass; run the design inspector on `vite preview`.

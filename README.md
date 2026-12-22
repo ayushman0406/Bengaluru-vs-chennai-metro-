@@ -71,6 +71,7 @@ npm test               # parsers, the 5% cross-check, robots.txt, and overview.j
 cd metro-tracker/web
 npm install
 npm run dev            # UI on http://localhost:5173
+npm test               # the gap rule, camera framing and scroll tracks
 ```
 
 Vite proxies `/api` to port 4000, so open **http://localhost:5173**. Without the API the page shows
@@ -198,39 +199,31 @@ curl -X POST -H "x-admin-token: change-me" localhost:4000/api/refresh
 
 ## The page
 
-One continuous scrolling narrative with a sticky scroll-spy nav that keeps the live score visible,
-plus a scroll-progress bar:
+The page is a race. Bengaluru's train is blue and runs on the left track; Chennai's is orange and
+runs on the right. **The gap between their noses is the gap between the two figures on screen**: if
+Chennai's figure is a third smaller, Bengaluru's train is a third of a train ahead. Rounds that are
+shown but not scored run level.
 
-1. **Hero** — leads with the damage, charged against each city separately rather than as a combined
-   total: Bengaluru is ₹22,030 cr over and 20.0 years late, Chennai ₹9,170 cr over and 13.8 years
-   late, with a "worse" tag on whichever city loses each charge. The combined figure is demoted to a
-   single line underneath. The two city cards sit side by side from `md` up, which deliberately frees
-   the lower half of the screen for a large line-art metro drawn in perspective — so the cards can be
-   dark enough to read comfortably while the train stays fully visible in clear space beneath them.
-2. **Scorecard** — the nine rounds, each as a tug-of-war bar growing outward from a shared centre
-   line, with the winning side at full opacity. Ends with a data-driven "how each city wins the next
-   round" panel derived from whichever corridor is closest to flipping a result.
-3. **Cost discipline** — sanctioned vs escalated cost per phase (grey bar = sanctioned, coloured
-   overhang = escalation), cost per km ranked, and where the escalation actually sits.
-4. **Keeping promises** — Gantt where each bar *starts* at the original deadline and *ends* at the
-   actual or expected date, so the bar length is the delay. Amber = opened late, red = still
-   overrunning. Below it, every corridor with its delay and the reason.
-5. **Getting things open** — km and stations opened per month plus cumulative totals, switchable
-   across 12 months / 3 years / 10 years.
-6. **Corridors** — every corridor across all tracked fields, with per-cell source attribution and
-   scraped cross-checks shown only when they disagree.
-7. **Sources** — the rules the site follows, every source with last-scrape status, all figures
-   flagged for review, and all baseline gaps.
+1. **Scoreboard**: the two names, the score, and the trains between them, level at 3–3.
+2. **Rounds**: eight questions, one per screen. Both numbers rise at once, the leader pulls ahead, and
+   the running score follows. Each round is set somewhere along the line that fits its question: a
+   station for the station count, an unfinished span for the share delivered, tunnel mouths for the
+   cost per kilometre, signals for the delays.
+3. **Rounds that can still flip**: how close each result is, and what would change it.
+4. **If every date holds**: pick a date and the trains move to the kilometres each city would then have
+   open, using only the dates each has published.
+5. **First promised, and when it lands**: every corridor against its first deadline.
+6. **From promise to platform**: how many kilometres are proposed, sanctioned, under construction and
+   open.
+7. **How the score is kept**: the rules, what every phase cost, the sources, and what is still missing.
 
-The backdrop is a single large perspective metro (`MetroPerspective`), drawn as line art converging
-on a vanishing point with converging rails and sleepers. Smaller trains were moved off the backdrop —
-where they were barely visible — and onto the metrics themselves: `TrackRunner` traces a rail around
-each city card and score card, and across each round of the scorecard, with a short animated dash
-running the route.
+The trains and the line are built in code (`web/src/three`) and drawn with three.js. They are generic
+models that carry no operator's logo or livery. The scene depends on the scroll position alone, so
+scrolling back or following a link always lands on the same picture. With reduced motion switched on,
+or on a phone held sideways, each section shows its own still picture instead. Without WebGL the
+trains are left out and every figure is still there.
 
-Animations are hand-rolled (`IntersectionObserver` reveals, `requestAnimationFrame` counters, CSS
-keyframes) rather than pulling in an animation library, and everything is disabled under
-`prefers-reduced-motion`.
+Design rules for anyone changing the page are in `.grok/skills/metro-editorial-ui/SKILL.md`.
 
 ---
 
@@ -249,10 +242,15 @@ server/
   test/         parse, robots and overview tests (node:test)
 web/
   src/
-    sections/   Hero (VS face-off), Duel (scorecard), Cost, Delays, Timeline, Corridors, Sources
-    components/ ui.jsx (Reveal, Counter, GrowBar, Card...), Nav.jsx,
-                MetroPerspective.jsx (hero backdrop), TrackRunner.jsx (rails on the metrics)
-    lib/        api.js, format.js, hooks.js (useInView, useCountUp, useScrollSpy)
+    data/       overview.js (the curated figures), live.js (the API's instead, when it is running),
+                race.js (every number and sentence on the page, derived from them)
+    sections/   Hero, Intro, Ride (the rounds), Flips, Timetables, Deadlines, Pipeline, Method, Footer
+    components/ Nav, Versus, MetroStage (loads the 3D scene), RiseText, ShareButton, ModelCredit
+    three/      trainShell, livery, materials, buildTrain, buildLine (the models),
+                choreography, frame, tracks (what the scroll does with them), MetroScene
+    lib/        lead.js (the gap rule), format.js, motion.js, smoothScroll.js, useEntrance.js
+  scripts/      stills.sh (renders the still picture in the last section)
+  test/         the gap rule, camera framing and scroll tracks (node:test)
 ```
 
 ### Schema

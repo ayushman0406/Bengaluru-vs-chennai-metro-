@@ -1,5 +1,5 @@
 #!/bin/sh
-# Captures the page's still pictures from the 3D train (see src/three/stills.js).
+# Captures the page's still picture from the 3D trains (see src/three/stills.js).
 # Needs the dev server on :5173 and Google Chrome. Writes public/images/<name>.jpg.
 set -e
 CHROME="${CHROME:-/Applications/Google Chrome.app/Contents/MacOS/Google Chrome}"
@@ -13,5 +13,5 @@ shot() {
   sips -s format jpeg -s formatOptions 82 -Z "$longest" "$TMP/$name.png" --out "$OUT/$name.jpg" >/dev/null
   echo "$OUT/$name.jpg"
 }
-shot stripes 1500,1000 1300
+shot noses 1500,1000 1300
 rm -rf "$TMP"

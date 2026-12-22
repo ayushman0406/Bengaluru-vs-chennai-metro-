@@ -1,9 +1,28 @@
+import { useEffect, useRef } from 'react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { INTRO_TITLE, LATEST } from '../data/race.js';
-import useEntrance from '../lib/useEntrance.js';
 
-/* A heading that captions the train: it runs full width below, off the foot of the screen. */
+gsap.registerPlugin(ScrollTrigger);
+
+/* A heading that captions the trains running below it. Its words appear only as
+   they rise clear of the trains, which are still sweeping down the screen. */
 export default function Intro() {
-  const ref = useEntrance();
+  const ref = useRef(null);
+
+  useEffect(() => {
+    const root = ref.current;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        gsap.utils.toArray('[data-enter]', root),
+        { y: 32, opacity: 0 },
+        { y: 0, opacity: 1, ease: 'power2.out', stagger: 0.12, scrollTrigger: { trigger: root, start: 'top 18%', end: 'top top', scrub: 0.3 } },
+      );
+    }, root);
+    return () => ctx.revert();
+  }, []);
+
   return (
     <section ref={ref} id="intro" aria-labelledby="intro-title" className="page-x relative h-[100svh] min-h-[560px] pt-[calc(var(--bar)+9svh)]">
       <div className="grid grid-cols-12 gap-x-6 gap-y-7">

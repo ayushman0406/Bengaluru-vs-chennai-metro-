@@ -1,5 +1,6 @@
 import { CITIES, CORRIDORS, LINE_COLORS, OPENINGS, PHASES, ROUNDS, SCORE, UPDATED_AT } from './live.js';
 import { monthLabel } from '../lib/format.js';
+import { leadOf } from '../lib/lead.js';
 
 /* Everything the race page says, derived from overview.js. The only writing
    here is the wording around the numbers; every number is computed. */
@@ -27,6 +28,8 @@ const word = (n) => WORDS[n] ?? String(n);
 const cap = (s) => s[0].toUpperCase() + s.slice(1);
 
 export const CHECKED = longDate(UPDATED_AT);
+// How far ahead Bengaluru's train is on the first screen: the score, as every other gap between the trains.
+export const SCORE_LEAD = leadOf(SCORE.blr, SCORE.maa);
 export const SCORELINE = `${SCORE.blr}–${SCORE.maa}`;
 export const LEADER = SCORE.blr === SCORE.maa ? null : SCORE.blr > SCORE.maa ? 'BLR' : 'MAA';
 // "Six measures", "six scored rounds".
@@ -116,12 +119,21 @@ export const RACE_ROUNDS = (() => {
       question: QUESTIONS[id],
       sentence: sentence(id),
       winner: scored ? r.winner : null,
+      // The gap between the two trains, in train lengths. A round that is only shown is run level.
+      lead: scored ? leadOf(r.blr.value, r.maa.value, { less: r.direction === 'less' }) : 0,
       rule: scored ? `${r.direction === 'more' ? 'Higher' : 'Lower'} wins.` : NOT_SCORED,
       BLR: r.blr.label,
       MAA: r.maa.label,
       tally: { ...tally },
     };
   });
+})();
+
+/* How to read the gap between the trains, with the widest one as the example. */
+export const GAP_RULE = (() => {
+  const widest = RACE_ROUNDS.reduce((a, b) => (Math.abs(b.lead) > Math.abs(a.lead) ? b : a));
+  const share = Math.round(Math.abs(widest.lead) * 100);
+  return `The gap between the two trains is the gap between the two figures, in train lengths. In “${widest.question}” one figure is ${share}% smaller than the other, so ${name(widest.winner)}’s train is ${share}% of a train ahead. Rounds that are not scored are run level.`;
 })();
 
 /* ---------- Rounds that can still flip ---------- */
@@ -180,6 +192,7 @@ export const TIMETABLE = MILESTONES.map((m) => {
   return {
     ...m,
     text,
+    lead: leadOf(BLR, MAA),
     cities: {
       BLR: { km: BLR, of: CITIES.BLR.sanctionedKm, share: r1((BLR / CITIES.BLR.sanctionedKm) * 100) },
       MAA: { km: MAA, of: CITIES.MAA.sanctionedKm, share: r1((MAA / CITIES.MAA.sanctionedKm) * 100) },
