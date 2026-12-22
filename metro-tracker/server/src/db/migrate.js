@@ -7,8 +7,13 @@ export function migrate(db) {
   const before = schemaVersion(db);
   db.exec(readFileSync(new URL('./schema.sql', import.meta.url), 'utf8'));
   // CREATE TABLE IF NOT EXISTS leaves older tables as they were, so columns added later go in here.
-  const columns = (table) => db.all(`PRAGMA table_info(${table})`).map((c) => c.name);
-  if (!columns('metros').includes('opened')) db.exec('ALTER TABLE metros ADD COLUMN opened TEXT');
+  const add = (table, column, type) => {
+    const present = db.all(`PRAGMA table_info(${table})`).some((c) => c.name === column);
+    if (!present) db.exec(`ALTER TABLE ${table} ADD COLUMN ${column} ${type}`);
+  };
+  add('metros', 'opened', 'TEXT');
+  add('line_metrics', 'value_text', 'TEXT');
+  add('scrape_runs', 'pid', 'INTEGER');
   db.exec(`PRAGMA user_version = ${SCHEMA_VERSION}`);
   return { before, after: SCHEMA_VERSION };
 }

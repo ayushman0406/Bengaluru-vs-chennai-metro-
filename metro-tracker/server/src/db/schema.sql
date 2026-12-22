@@ -3,7 +3,7 @@
 -- Two kinds of data never mix:
 --   1. The curated baseline (metros, phases, lines, line_baseline, station_events, meta), loaded by
 --      `npm run seed` from src/seed/seed.json and costs.json. Scrapers never write to these tables.
---   2. Scrape history (scrape_runs, snapshots, line_metrics, news_items). Every run appends; no
+--   2. Scrape history (scrape_runs, snapshots, line_metrics, sections, news_items). Every run appends; no
 --      scraped value is ever written over a baseline figure.
 --
 -- A figure that is not known is NULL, never 0.
@@ -88,8 +88,9 @@ CREATE TABLE IF NOT EXISTS scrape_runs (
   id          INTEGER PRIMARY KEY AUTOINCREMENT,
   started_at  TEXT NOT NULL,
   finished_at TEXT,
-  trigger     TEXT NOT NULL,                -- 'cli' | 'cron' | 'boot' | 'api'
-  status      TEXT NOT NULL DEFAULT 'running',  -- running | ok | partial | failed
+  trigger     TEXT NOT NULL,                -- cron | catch-up | retry | api | cli
+  pid         INTEGER,                      -- the process running it, to tell a pass in progress from one that died
+  status      TEXT NOT NULL DEFAULT 'running',  -- running | ok | partial | failed | abandoned
   summary     TEXT                          -- JSON
 );
 
@@ -116,13 +117,28 @@ CREATE TABLE IF NOT EXISTS line_metrics (
   snapshot_id INTEGER NOT NULL REFERENCES snapshots(id),
   metro       TEXT NOT NULL,
   line_id     TEXT,                         -- NULL for network totals
-  metric      TEXT NOT NULL,                -- wiki_length_km | wiki_stations | wiki_network_km | wiki_network_stations
-  value       REAL,                         -- NULL when unavailable
+  metric      TEXT NOT NULL,                -- wiki_length_km | wiki_stations | wiki_completes | wiki_network_km | wiki_network_stations
+  value       REAL,                         -- NULL when unavailable, or when the metric is a date
+  value_text  TEXT,                         -- a date: 'YYYY-MM-DD' | 'YYYY-MM' | 'YYYY', as precise as the source
   raw         TEXT,
-  baseline    REAL,                         -- the curated figure it was checked against
+  baseline    REAL,                         -- the curated figure it was checked against on that day
   diff_pct    REAL,
   confidence  TEXT NOT NULL,                -- high | low | unchecked | unavailable
   note        TEXT
+);
+
+-- Every section of line a source lists, with the date it opened or is due. New openings are found here.
+CREATE TABLE IF NOT EXISTS sections (
+  id          INTEGER PRIMARY KEY AUTOINCREMENT,
+  snapshot_id INTEGER NOT NULL REFERENCES snapshots(id),
+  metro       TEXT NOT NULL,
+  line_id     TEXT,                         -- NULL: a stretch the page does not track
+  line        TEXT NOT NULL,                -- as the source names it
+  name        TEXT NOT NULL,                -- 'terminal – terminal'
+  km          REAL,
+  stations    INTEGER,
+  opens       TEXT,                         -- 'YYYY-MM-DD' | 'YYYY-MM' | 'YYYY'; NULL when the source gives no date
+  raw         TEXT
 );
 
 CREATE TABLE IF NOT EXISTS news_items (
@@ -141,4 +157,5 @@ CREATE TABLE IF NOT EXISTS news_items (
 
 CREATE INDEX IF NOT EXISTS snapshots_by_source ON snapshots (source_id, id);
 CREATE INDEX IF NOT EXISTS metrics_by_snapshot ON line_metrics (snapshot_id);
+CREATE INDEX IF NOT EXISTS sections_by_snapshot ON sections (snapshot_id);
 CREATE INDEX IF NOT EXISTS news_by_date ON news_items (metro, published);

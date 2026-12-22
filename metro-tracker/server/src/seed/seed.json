@@ -1,7 +1,7 @@
 {
   "generatedFrom": {
     "file": "metro-tracker/web/src/data/overview.js",
-    "sha256": "f89b83c468b7467f66768e6d273993002b7cb88a2b13a720313e0639072942d8",
+    "sha256": "76329d5ec6b69801cdf59e097f92b291da979a8d6b276e6dfd061c365b351bc8",
     "snapshotUpdatedAt": "2026-11-01"
   },
   "curatedAt": "2026-11-01",
@@ -17,7 +17,7 @@
       "networkKm": 96.1,
       "networkStations": 83,
       "sourceUrl": "https://en.wikipedia.org/wiki/Namma_Metro",
-      "sourceNote": "Network total as curated in overview.js (re-checked by hand on 1 Nov 2026). Interchange stations are counted once. The Wikipedia infobox read 96.10 km operational and 83 stations on 2 Nov 2026.",
+      "sourceNote": "Route length and stations in service, interchange stations counted once. Compared with the infobox of the Wikipedia article on every scrape.",
       "sort": 0
     },
     {
@@ -31,7 +31,7 @@
       "networkKm": 68.8,
       "networkStations": 52,
       "sourceUrl": "https://en.wikipedia.org/wiki/Chennai_Metro",
-      "sourceNote": "Network total as curated in overview.js (re-checked by hand on 1 Nov 2026), including the Poonamallee Bypass–Vadapalani stretch opened on 11 Oct 2026. The Wikipedia infobox read 68.74 km and 52 operational stations on 2 Nov 2026.",
+      "sourceNote": "Route length and stations in service, interchange stations counted once. Compared with the infobox of the Wikipedia article on every scrape.",
       "sort": 1
     }
   ],
@@ -551,8 +551,9 @@
     "Every figure on the page was last checked by hand against its cited source on 1 November 2026.",
     "A hand-verified baseline holds original deadlines, lengths, station counts and sanctioned costs, each with a source and a note explaining its basis. Scrapers never overwrite it.",
     "Scrapers append a timestamped snapshot on every run, so history is recorded rather than overwritten.",
-    "Scraped values are cross-checked against the baseline; a gap over 5% is flagged “needs review” instead of being trusted.",
+    "Scraped values are cross-checked against the baseline. A gap over 5%, a new opening or a moved due date is put to a person, who accepts it or keeps the figure here.",
     "Anything unparseable is stored as unavailable and shown as “Not yet announced”. Nothing is estimated, and nothing defaults to zero.",
     "Delay is measured against the first announced deadline, never a later revised one. Cost overrun is only claimed where a revised figure has actually been published."
-  ]
+  ],
+  "kept": []
 }

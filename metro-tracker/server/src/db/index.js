@@ -3,7 +3,7 @@ import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { config } from '../config.js';
 
-export const SCHEMA_VERSION = 2;
+export const SCHEMA_VERSION = 3;
 
 /* node:sqlite cannot bind undefined or booleans, so every parameter goes through here.
    Parameters are positional (`?`) because named-parameter binding changed across Node 22 releases. */
@@ -44,15 +44,6 @@ export function openDb(file = config.dbPath) {
 }
 
 export const schemaVersion = (db) => db.get('PRAGMA user_version').user_version;
-
-/** Throws a message that says which npm script to run when the database is not ready. */
-export function assertReady(db) {
-  if (schemaVersion(db) < SCHEMA_VERSION) {
-    throw new Error(`Database at ${db.file} has no schema. Run \`npm run migrate\` first.`);
-  }
-  const seeded = db.get('SELECT COUNT(*) AS n FROM metros').n;
-  if (!seeded) throw new Error(`Database at ${db.file} has no curated baseline. Run \`npm run seed\` first.`);
-}
 
 export function getMeta(db, key, fallback = null) {
   const row = db.get('SELECT value FROM meta WHERE key = ?', key);

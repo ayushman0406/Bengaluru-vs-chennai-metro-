@@ -1,19 +1,19 @@
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { pathToFileURL } from 'node:url';
 import { OVERVIEW_PATH, ROOT, SEED_DIR } from '../config.js';
 import { isMain } from '../lib/cli.js';
-import { NETWORK_SOURCES, OPENING_SOURCES, PHASE_SOURCES, WIKIPEDIA_ROWS } from './overrides.js';
+import { NETWORK_SOURCES, OPENING_NOTES, PHASE_SOURCES, WIKIPEDIA_ROWS } from './overrides.js';
 
 /* Builds the curated baseline (seed.json, costs.json) from the hand-checked snapshot the web app
    ships with, web/src/data/overview.js, so the page and the server can never hold two different
    sets of curated figures. Only inputs are copied: anything overview.js derives (scores, delays,
-   rollups, cost per km) is recomputed by the server, and its 25 Aug 2026 scrape notes are left
-   out because they are scrape history, not baseline. */
+   rollups, cost per km) is recomputed by the server. */
 
 export const SEED_FILE = path.join(SEED_DIR, 'seed.json');
 export const COSTS_FILE = path.join(SEED_DIR, 'costs.json');
+/** Differences a person looked into and decided against: [{ id, page, source, on, why }]. */
+export const KEPT_FILE = path.join(SEED_DIR, 'kept.json');
 
 const CORRIDOR_GAPS = {
   original_completion_date: (c) => c.original,
@@ -31,15 +31,49 @@ function phaseIdsFor(corridor, phases) {
   return ids.every(Boolean) ? ids : [];
 }
 
-export async function generateSeed(overviewPath = OVERVIEW_PATH) {
-  const text = readFileSync(overviewPath, 'utf8');
-  const sha256 = createHash('sha256').update(text).digest('hex');
-  const snap = await import(`${pathToFileURL(overviewPath).href}?v=${sha256.slice(0, 12)}`);
+/** The exports of overview.js, from its text. The file imports nothing, so it can be loaded without being on disk. */
+export const importText = (text) => import(`data:text/javascript;base64,${Buffer.from(text).toString('base64')}`);
+
+const EXPORTS = ['UPDATED_AT', 'CITIES', 'CORRIDORS', 'OPENINGS', 'PHASES', 'ROUNDS', 'RULES', 'GAPS', 'LINE_COLORS'];
+const isFigure = (v) => typeof v === 'number' && v > 0;
+const isMonth = (v) => /^\d{4}-(?:0[1-9]|1[0-2])$/.test(v);
+const isDay = (v) => /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(Date.parse(v));
+
+/** Stops a slip of the hand in overview.js from reaching the page. A figure nobody knows is null, never 0. */
+function checkFigures(snap) {
+  const check = (what, entry, keys, ok, wanted) => {
+    for (const key of keys) {
+      const value = entry[key] ?? null;
+      if (value !== null && !ok(value)) throw new Error(`overview.js: ${what} ${key} should be ${wanted}, or null while it is not known, not ${JSON.stringify(value)}`);
+    }
+  };
+  const [figure, month, day] = ['a number above 0', 'a month like 2027-03', 'a day like 2026-10-11'];
+  check('the date', snap, ['UPDATED_AT'], isDay, day);
+  for (const c of Object.values(snap.CITIES)) check(c.code, c, ['openKm', 'stations'], isFigure, figure);
+  for (const p of snap.PHASES) check(p.id, p, ['km', 'sanctionedCr', 'currentCr'], isFigure, figure);
+  for (const o of snap.OPENINGS) {
+    check(o.name, o, ['km', 'stations'], isFigure, figure);
+    check(o.name, o, ['date'], isDay, day);
+  }
+  for (const c of snap.CORRIDORS) {
+    check(c.id, c, ['plannedKm', 'plannedStations'], isFigure, figure);
+    check(c.id, c, ['original', 'expected', 'opened'], isMonth, month);
+  }
+}
+
+/** The baseline that the text of overview.js describes: { seed, costs, warnings }. Throws, saying where, if it has a mistake in it. */
+export async function seedFrom(text, kept = []) {
+  const snap = await importText(text).catch((err) => {
+    throw new Error(`overview.js does not load: ${err.message}`);
+  });
+  const missing = EXPORTS.filter((name) => !(name in snap));
+  if (missing.length) throw new Error(`overview.js is missing ${missing.join(', ')}`);
+  checkFigures(snap);
   const warnings = [];
 
   const generatedFrom = {
-    file: path.relative(path.resolve(ROOT, '../..'), overviewPath),
-    sha256,
+    file: path.relative(path.resolve(ROOT, '../..'), OVERVIEW_PATH),
+    sha256: createHash('sha256').update(text).digest('hex'),
     snapshotUpdatedAt: snap.UPDATED_AT,
   };
 
@@ -120,7 +154,6 @@ export async function generateSeed(overviewPath = OVERVIEW_PATH) {
   const openings = snap.OPENINGS.map((o) => {
     const corridor = corridors.find((c) => c.metro === o.metro && c.name === o.line);
     if (!corridor) warnings.push(`opening "${o.name}" names no known corridor (${o.metro} ${o.line})`);
-    const source = OPENING_SOURCES[`${o.metro}|${o.line}|${o.date}`];
     return {
       metro: o.metro,
       corridorId: corridor?.id ?? null,
@@ -129,8 +162,8 @@ export async function generateSeed(overviewPath = OVERVIEW_PATH) {
       date: o.date,
       stations: o.stations ?? null,
       km: o.km ?? null,
-      sourceUrl: source?.url ?? null,
-      sourceNote: source?.note ?? null,
+      sourceUrl: o.source ?? null,
+      sourceNote: OPENING_NOTES[`${o.metro}|${o.line}|${o.date}`] ?? null,
     };
   });
 
@@ -143,10 +176,18 @@ export async function generateSeed(overviewPath = OVERVIEW_PATH) {
     lineColors: snap.LINE_COLORS,
     rounds: snap.ROUNDS.map(({ id, name, direction, scored, note }) => ({ id, name, direction, scored: scored !== false, note })),
     rules: snap.RULES,
+    kept,
   };
   const costs = { generatedFrom, phases };
   return { seed, costs, warnings };
 }
+
+const readJson = (file) => JSON.parse(readFileSync(file, 'utf8'));
+export const readKept = () => (existsSync(KEPT_FILE) ? readJson(KEPT_FILE) : []);
+
+/** The curated figures on disk: from overview.js, or from the seed files when the web app is not beside the server. */
+export const readCurated = async () =>
+  existsSync(OVERVIEW_PATH) ? seedFrom(readFileSync(OVERVIEW_PATH, 'utf8'), readKept()) : { seed: readJson(SEED_FILE), costs: readJson(COSTS_FILE), warnings: [] };
 
 const json = (value) => `${JSON.stringify(value, null, 2)}\n`;
 
@@ -167,7 +208,7 @@ export function writeSeed({ seed, costs }) {
 }
 
 if (isMain(import.meta.url)) {
-  const result = await generateSeed();
+  const result = await readCurated();
   const changed = writeSeed(result);
   console.log(`Baseline generated from ${result.seed.generatedFrom.file} (curated ${result.seed.curatedAt}).`);
   console.log(changed.length ? `Updated: ${changed.join(', ')}` : 'seed.json and costs.json were already current.');

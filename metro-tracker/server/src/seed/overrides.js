@@ -8,34 +8,16 @@ const WIKI_MAA = 'https://en.wikipedia.org/wiki/Chennai_Metro';
 
 /** Network totals (route km and stations in service). */
 export const NETWORK_SOURCES = {
-  BLR: {
-    url: WIKI_BLR,
-    note: 'Network total as curated in overview.js (re-checked by hand on 1 Nov 2026). Interchange stations are counted once. The Wikipedia infobox read 96.10 km operational and 83 stations on 2 Nov 2026.',
-  },
-  MAA: {
-    url: WIKI_MAA,
-    note: 'Network total as curated in overview.js (re-checked by hand on 1 Nov 2026), including the Poonamallee Bypass–Vadapalani stretch opened on 11 Oct 2026. The Wikipedia infobox read 68.74 km and 52 operational stations on 2 Nov 2026.',
-  },
+  BLR: { url: WIKI_BLR, note: 'Route length and stations in service, interchange stations counted once. Compared with the infobox of the Wikipedia article on every scrape.' },
+  MAA: { url: WIKI_MAA, note: 'Route length and stations in service, interchange stations counted once. Compared with the infobox of the Wikipedia article on every scrape.' },
 };
 
-/** Section openings, keyed by `${metro}|${line}|${date}` as they appear in OPENINGS. */
-export const OPENING_SOURCES = {
-  'MAA|Yellow Line|2026-10-11': {
-    url: WIKI_MAA,
-    note: 'Phase 2 table on 2 Nov 2026: Poonamallee Bypass–Vadapalani, 14.64 km, 11 stations, opened 11 October 2026.',
-  },
-  'BLR|Yellow Line|2025-08-11': {
-    url: WIKI_BLR,
-    note: 'Phase 2 sections table on 2 Nov 2026: Rashtreeya Vidyalaya Road–Delta Electronics Bommasandra, 19.15 km, 16 stations, opened 11 August 2025.',
-  },
-  'BLR|Green Line|2024-11-07': {
-    url: WIKI_BLR,
-    note: 'Phase 2 sections table on 2 Nov 2026: Nagasandra–Madavara, 3.14 km, 3 stations, opened 7 November 2024.',
-  },
-  'MAA|Blue Line Extension|2022-03-13': {
-    url: WIKI_MAA,
-    note: 'Phase 1 table on 2 Nov 2026: Washermanpet–Wimco Nagar (8.57 km, 8 stations, 14 February 2021) and Wimco Nagar–Wimco Nagar Depot (0.5 km, 1 station, 13 March 2022). The opening is dated to the final station.',
-  },
+/** What the source said about a section opening, keyed by `${metro}|${line}|${date}` as in OPENINGS. */
+export const OPENING_NOTES = {
+  'MAA|Yellow Line|2026-10-11': 'Phase 2 table on 2 Nov 2026: Poonamallee Bypass–Vadapalani, 14.64 km, 11 stations, opened 11 October 2026.',
+  'BLR|Yellow Line|2025-08-11': 'Phase 2 sections table on 2 Nov 2026: Rashtreeya Vidyalaya Road–Delta Electronics Bommasandra, 19.15 km, 16 stations, opened 11 August 2025.',
+  'BLR|Green Line|2024-11-07': 'Phase 2 sections table on 2 Nov 2026: Nagasandra–Madavara, 3.14 km, 3 stations, opened 7 November 2024.',
+  'MAA|Blue Line Extension|2022-03-13': 'Phase 1 table on 2 Nov 2026: Washermanpet–Wimco Nagar (8.57 km, 8 stations, 14 February 2021) and Wimco Nagar–Wimco Nagar Depot (0.5 km, 1 station, 13 March 2022). The opening is dated to the final station.',
 };
 
 /** Phase costs. Empty until a URL has been checked: overview.js names its cost sources in each

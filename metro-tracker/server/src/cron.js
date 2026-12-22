@@ -1,5 +1,6 @@
 /* A five-field cron schedule (minute hour day-of-month month day-of-week), evaluated in the server's
-   local time. Supports *, lists, ranges and steps, which is all SCRAPE_CRON needs. */
+   local time. Supports *, lists, ranges and steps, which is all SCRAPE_CRON needs. It is only ever
+   asked when it last came round, so a time that passed while the machine slept is not lost. */
 
 const FIELDS = [
   { name: 'minute', min: 0, max: 59 },
@@ -39,26 +40,27 @@ export function parseCron(expression) {
   };
 }
 
-/** Standard cron semantics: when both day fields are restricted, either one matching is enough. */
-export function cronMatches(schedule, date) {
-  if (!schedule.minute.has(date.getMinutes()) || !schedule.hour.has(date.getHours()) || !schedule.month.has(date.getMonth() + 1)) return false;
+/* Standard cron semantics: when both day fields are restricted, either one matching is enough. */
+function dayMatches(schedule, date) {
+  if (!schedule.month.has(date.getMonth() + 1)) return false;
   const dom = schedule.dom.has(date.getDate());
   const dow = schedule.dow.has(date.getDay());
-  if (schedule.domAny && schedule.dowAny) return true;
-  if (schedule.domAny) return dow;
-  if (schedule.dowAny) return dom;
-  return dom || dow;
+  return schedule.domAny || schedule.dowAny ? dom && dow : dom || dow;
 }
 
-/** Calls `task` at every minute that matches `expression`. Returns a function that stops the schedule. */
-export function schedule(expression, task, { onError = console.error } = {}) {
-  const parsed = parseCron(expression);
-  let timer = null;
-  const tick = () => {
-    const now = new Date();
-    if (cronMatches(parsed, now)) Promise.resolve().then(task).catch(onError);
-    timer = setTimeout(tick, 60_000 - (Date.now() % 60_000) + 50);
-  };
-  timer = setTimeout(tick, 60_000 - (Date.now() % 60_000) + 50);
-  return () => clearTimeout(timer);
+const MINUTE = 60_000;
+const LOOK_BACK = 400 * 24 * 60 * MINUTE;
+
+/** The latest time at or before `now` that the schedule came round; null if it has not in 400 days. */
+export function previousRun(schedule, now) {
+  let t = new Date(now).setSeconds(0, 0);
+  const limit = t - LOOK_BACK;
+  while (t >= limit) {
+    const at = new Date(t);
+    if (!dayMatches(schedule, at)) t = new Date(at.getFullYear(), at.getMonth(), at.getDate()).getTime() - MINUTE;
+    else if (!schedule.hour.has(at.getHours())) t -= (at.getMinutes() + 1) * MINUTE;
+    else if (!schedule.minute.has(at.getMinutes())) t -= MINUTE;
+    else return at;
+  }
+  return null;
 }

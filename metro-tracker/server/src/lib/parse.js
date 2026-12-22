@@ -1,6 +1,8 @@
 /* Parsers that turn scraped text into figures. Each one returns null when it is not sure:
    an unparsed figure is recorded as unavailable, never coerced to 0. */
 
+import { whenLabel } from './dates.js';
+
 /** Scraped values more than this far from the curated baseline are stored as low confidence. */
 export const TOLERANCE_PCT = 5;
 
@@ -30,7 +32,10 @@ export function parseCount(text) {
 }
 
 const pad = (n) => String(n).padStart(2, '0');
-const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+const MONTHS = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
+
+/** "Sept" or "September" → 9; 0 for a word that is not a month. */
+const monthNumber = (word) => (word.length < 3 ? 0 : MONTHS.findIndex((name) => name.startsWith(word.toLowerCase())) + 1);
 
 function isoDate(y, m, d) {
   const date = new Date(Date.UTC(y, m - 1, d));
@@ -45,10 +50,25 @@ export function parseDayFirstDate(text) {
   if (m) return isoDate(Number(m[3]), Number(m[2]), Number(m[1]));
   m = t.match(/\b(\d{1,2})\s+([A-Za-z]{3,9})\.?,?\s+(\d{4})\b/);
   if (m) {
-    const month = MONTHS.indexOf(m[2].slice(0, 3).toLowerCase()) + 1;
+    const month = monthNumber(m[2]);
     if (month) return isoDate(Number(m[3]), month, Number(m[1]));
   }
   return null;
+}
+
+/**
+ * A date at the precision the source gives: "13 November 2026" → "2026-11-13", "September 2027" →
+ * "2027-09", "2036" → "2036". The whole text has to be the date, so "mid-2027" and "Expected by
+ * 15 August 2026" are null: neither says when anything opened.
+ */
+export function parseWhen(text) {
+  const m = cleanText(text).match(/^(?:(?:(\d{1,2})\s+)?([A-Za-z]+)\.?,?\s+)?(\d{4})$/);
+  if (!m) return null;
+  const [, day, word, year] = m;
+  if (!word) return year;
+  const month = monthNumber(word);
+  if (!month) return null;
+  return day ? isoDate(Number(year), month, Number(day)) : `${year}-${pad(month)}`;
 }
 
 /** RFC 822 dates from RSS ("Sun, 01 Nov 2026 08:00:00 GMT") → "2026-11-01" in India Standard Time. */
@@ -97,4 +117,19 @@ export function checkNote({ value, baseline, confidence, diffPct, unit, reason }
   const pct = Math.round(diffPct);
   if (confidence === 'low') return `${figure(value, unit)} disagrees with curated baseline ${baseline} by ${pct}% — needs review`;
   return `${figure(value, unit)} agrees with curated baseline ${baseline} (within ${TOLERANCE_PCT}%)`;
+}
+
+/** The same check for a date, at the precision both sides have: "2028" agrees with any month of 2028. */
+export function crossCheckDate(when, baseline) {
+  if (!when) return 'unavailable';
+  if (!baseline) return 'unchecked';
+  const precision = Math.min(when.length, baseline.length);
+  return when.slice(0, precision) === baseline.slice(0, precision) ? 'high' : 'low';
+}
+
+export function dateNote({ when, baseline, confidence, reason }) {
+  if (confidence === 'unavailable') return reason || 'no date could be read';
+  if (confidence === 'unchecked') return `${whenLabel(when)}, but the curated baseline has no date to check it against — needs review`;
+  if (confidence === 'low') return `${whenLabel(when)} differs from the curated baseline, ${whenLabel(baseline)} — needs review`;
+  return `${whenLabel(when)} agrees with the curated baseline`;
 }

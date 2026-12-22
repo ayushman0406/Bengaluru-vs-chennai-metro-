@@ -47,6 +47,7 @@ export function routes({ db, scrape, adminToken }) {
     ['GET', '/api/timeline', ({ query }) => q.timelinePayload(db, { months: int(query.get('months'), 12, { min: 1, max: 240 }), asOf: query.get('asOf') })],
     ['GET', '/api/news', ({ query }) => q.news(db, { metro: metroParam(query.get('metro')), limit: int(query.get('limit'), 20, { min: 1, max: 200 }) })],
     ['GET', '/api/sources', () => q.sources(db)],
+    ['GET', '/api/review', () => q.reviewPayload(db)],
     [
       'POST',
       '/api/refresh',
@@ -56,7 +57,7 @@ export function routes({ db, scrape, adminToken }) {
         const wait = lastRefreshAt + MIN_REFRESH_GAP_MS - Date.now();
         if (wait > 0) throw Object.assign(new Error(`a refresh ran less than 10 minutes ago; try again in ${Math.ceil(wait / 60000)} min`), { status: 429 });
         lastRefreshAt = Date.now();
-        const outcome = await scrape('api');
+        const outcome = await scrape({ trigger: 'api' });
         return outcome.skipped ? { ok: false, skipped: true, reason: outcome.reason } : { ok: outcome.status !== 'failed', runId: outcome.runId, status: outcome.status, sources: outcome.results.map(({ id, status, detail }) => ({ id, status, detail })) };
       },
     ],

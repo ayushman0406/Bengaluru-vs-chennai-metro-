@@ -84,7 +84,7 @@ export function createHttp({ userAgent, timeoutMs = 25_000, minIntervalMs = 3_00
     const u = new URL(url);
     const robots = await robotsFor(u.origin);
     if (robots.state === 'unreachable') {
-      return { allowed: false, reason: `robots.txt could not be read (${robots.error}), so the site is treated as off limits` };
+      return { allowed: false, unreachable: true, reason: `robots.txt could not be read (${robots.error}), so the site is treated as off limits` };
     }
     if (robots.state === 'none') return { allowed: true, reason: `no robots.txt (HTTP ${robots.status}), so no restrictions apply` };
     const verdict = robotsVerdict(robots.groups, token, u.pathname + u.search);
@@ -95,12 +95,13 @@ export function createHttp({ userAgent, timeoutMs = 25_000, minIntervalMs = 3_00
 
   /**
    * Fetches `url` if robots.txt allows it.
-   * Result: { url, fetchedAt, blocked, reason, status, ok, text, bytes, sha256, error }.
+   * Result: { url, fetchedAt, blocked, unreachable, reason, status, ok, text, bytes, sha256, error }.
+   * `unreachable` means robots.txt itself could not be read, which is a failure to retry, not a rule.
    */
   async function get(url, { accept = 'text/html,application/xhtml+xml;q=0.9,*/*;q=0.5' } = {}) {
     const fetchedAt = new Date().toISOString();
     const verdict = await permission(url);
-    if (!verdict.allowed) return { url, fetchedAt, blocked: true, reason: verdict.reason, status: null, ok: false };
+    if (!verdict.allowed) return { url, fetchedAt, blocked: true, unreachable: Boolean(verdict.unreachable), reason: verdict.reason, status: null, ok: false };
     try {
       const { res, body } = await fetchWithRetry(url, accept);
       return {

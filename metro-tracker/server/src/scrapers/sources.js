@@ -35,7 +35,7 @@ export const SOURCES = [
     metro: 'BLR',
     kind: 'bmrcl',
     urls: ['https://www.bmrc.co.in/news/'],
-    role: 'BMRCL notices. Note: bmrcl.co.in does not resolve; www.bmrc.co.in is the live domain, and its news list is JavaScript-rendered so little of it parses.',
+    role: 'BMRCL notices. The live site is www.bmrc.co.in, not bmrcl.co.in. Its news list is filled in by JavaScript, so nothing in it can be read yet.',
   },
   {
     id: 'news_rss_BLR',

@@ -1,18 +1,17 @@
+import { addMonths, longDate, longMonth, monthsBetween, shortDate, timestampLabel, whenLabel } from './dates.js';
 import { TOLERANCE_PCT } from './parse.js';
+import { sourceName } from './review.js';
 
 /* Everything the page shows, computed from the curated baseline as of one date. Pure: no database,
    no clock (the caller passes `asOf` and `now`), so it can be tested against overview.js directly.
 
    The output has the same shape as the exports of web/src/data/overview.js, so the page can read
-   either. Scraped values never change a figure here: they only add review flags, source statuses
-   and headlines. A figure that is not known stays null and is labelled "Not yet announced". */
+   either. Scraped values never change a figure here: they only add the differences waiting for a
+   person (REVIEW), how the last reading went (READING), review flags, source statuses and headlines. A figure that is not known stays null and is labelled "Not yet announced". */
 
 export const UNAVAILABLE = 'Not yet announced';
 export const CODES = ['BLR', 'MAA'];
 const OTHER = { BLR: 'MAA', MAA: 'BLR' };
-
-const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-const pad = (n) => String(n).padStart(2, '0');
 
 /** Decimal rounding that keeps null as null (43.603 → 43.6 at dp 1). */
 export function round(n, dp = 0) {
@@ -20,51 +19,6 @@ export function round(n, dp = 0) {
   return Number(`${Math.round(Number(`${n}e${dp}`))}e-${dp}`);
 }
 const sum = (values) => values.reduce((s, v) => s + v, 0);
-
-/* ---------- Dates ('YYYY-MM' months, 'YYYY-MM-DD' days) ---------- */
-
-export function monthsBetween(fromYm, toYm) {
-  const [y1, m1] = fromYm.split('-').map(Number);
-  const [y2, m2] = toYm.split('-').map(Number);
-  return (y2 - y1) * 12 + (m2 - m1);
-}
-
-export function addMonths(isoDay, n) {
-  const [y, m, d] = isoDay.split('-').map(Number);
-  const index = y * 12 + (m - 1) + n;
-  const year = Math.floor(index / 12);
-  const month = (index % 12) + 1;
-  const lastDay = new Date(Date.UTC(year, month, 0)).getUTCDate();
-  return `${year}-${pad(month)}-${pad(Math.min(d, lastDay))}`;
-}
-
-export const longDate = (iso) => {
-  const [y, m, d] = iso.split('-').map(Number);
-  return `${d} ${MONTHS[m - 1]} ${y}`;
-};
-export const shortDate = (iso) => {
-  const [y, m, d] = iso.split('-').map(Number);
-  return `${d} ${MONTHS[m - 1].slice(0, 3)} ${y}`;
-};
-export const longMonth = (ym) => {
-  const [y, m] = ym.split('-').map(Number);
-  return `${MONTHS[m - 1]} ${y}`;
-};
-
-/** A timestamp as the page prints it, in India Standard Time: "25 Aug 2026, 12:54 pm". */
-export function timestampLabel(iso) {
-  if (!iso) return null;
-  const parts = Object.fromEntries(
-    new Intl.DateTimeFormat('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit', hour12: true })
-      .formatToParts(new Date(iso))
-      .map((p) => [p.type, p.value]),
-  );
-  return `${parts.day} ${parts.month} ${parts.year}, ${parts.hour}:${parts.minute} ${parts.dayPeriod.toLowerCase()}`;
-}
-
-/** Today's date in India Standard Time. */
-export const todayInIndia = (now = new Date()) =>
-  new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit' }).format(now);
 
 /* ---------- Delay and cost ---------- */
 
@@ -240,18 +194,31 @@ function nextRound(code, figures, rounds, baseline, cities) {
 
 /* ---------- Scrape results on the page ---------- */
 
-const FIELD = { wiki_length_km: 'km', wiki_stations: 'stations', wiki_network_km: 'network_km', wiki_network_stations: 'network_stations' };
+const FIELD = { wiki_length_km: 'km', wiki_stations: 'stations', wiki_completes: 'completes', wiki_network_km: 'network_km', wiki_network_stations: 'network_stations' };
 
 /** Scraped figures that did not simply agree with the baseline, in the shape overview.js uses. */
 function flags(metrics) {
   return metrics
     .filter((m) => m.confidence !== 'high')
     .map((m) => {
-      const isKm = m.metric.endsWith('_km');
       let value = null;
-      if (m.value !== null) value = isKm ? `${round(m.value, 1)} km` : String(m.value);
+      if (m.value !== null) {
+        if (m.metric.endsWith('_km')) value = `${round(m.value, 1)} km`;
+        else value = m.metric === 'wiki_completes' ? whenLabel(m.value) : String(m.value);
+      }
       return { field: FIELD[m.metric] ?? m.metric, value, status: m.confidence === 'unavailable' ? 'unavailable' : 'review', note: m.note };
     });
+}
+
+/** One sentence on the last reading of the sources: what agreed, what is waiting, what was kept, what is not there. */
+function reading(label, counts, review) {
+  const kept = review.filter((f) => f.kept).length;
+  const waiting = review.length - kept;
+  const parts = [`${counts.high} of the figures there agree with this page`];
+  if (waiting) parts.push(`${waiting} ${waiting === 1 ? 'difference is' : 'differences are'} waiting for a person to check`);
+  if (kept) parts.push(`${kept} ${kept === 1 ? 'was' : 'were'} checked and the figure here kept`);
+  if (counts.unavailable) parts.push(`${counts.unavailable} ${counts.unavailable === 1 ? 'was' : 'were'} not found there`);
+  return `The sources were last read on ${label}. ${[parts.slice(0, -1).join(', '), parts.at(-1)].filter(Boolean).join(' and ')}.`;
 }
 
 const GAP_FIELDS = [
@@ -305,7 +272,7 @@ export function timeline(baseline, asOf, months) {
 
 /**
  * @param baseline { curatedAt, metros, corridors, phases, openings, lineColors, rounds, rules, generatedFrom }
- * @param scrape   { lastRun, sources, metrics, news } (all may be empty)
+ * @param scrape   { readAt, lastRun, sources, metrics, review, news } (all may be empty)
  * @param options  { asOf: 'YYYY-MM-DD', months, now: Date }
  */
 export function buildOverview(baseline, scrape, { asOf = baseline.curatedAt, months = 36, now = new Date() } = {}) {
@@ -413,9 +380,9 @@ export function buildOverview(baseline, scrape, { asOf = baseline.curatedAt, mon
 
   const OPENINGS = [...baseline.openings]
     .sort((a, b) => b.date.localeCompare(a.date))
-    .map((o) => ({ metro: o.metro, line: o.line, name: o.name, date: o.date, stations: o.stations, km: o.km }));
+    .map((o) => ({ metro: o.metro, line: o.line, name: o.name, date: o.date, stations: o.stations, km: o.km, source: o.sourceUrl }));
 
-  const SCRAPED_LABEL = timestampLabel(scrape.lastRun?.finishedAt ?? null);
+  const SCRAPED_LABEL = timestampLabel(scrape.readAt ?? null);
   const SOURCES = (scrape.sources ?? []).map((s) => ({
     id: s.id,
     metro: s.metro,
@@ -428,12 +395,7 @@ export function buildOverview(baseline, scrape, { asOf = baseline.curatedAt, mon
 
   const counts = { high: 0, low: 0, unchecked: 0, unavailable: 0 };
   for (const m of metrics) counts[m.confidence] += 1;
-  const RULES = [...baseline.rules];
-  if (SCRAPED_LABEL) {
-    RULES.push(
-      `The sources were last scraped on ${SCRAPED_LABEL}. Of the figures read there, ${counts.high} agree with the baseline, ${counts.low + counts.unchecked} are flagged for review and ${counts.unavailable} could not be read.`,
-    );
-  }
+  const review = scrape.review ?? [];
 
   const HEADLINES = [...(scrape.news ?? [])]
     .sort((a, b) => (b.published ?? '').localeCompare(a.published ?? ''))
@@ -454,7 +416,9 @@ export function buildOverview(baseline, scrape, { asOf = baseline.curatedAt, mon
     CORRIDORS,
     OPENINGS,
     SOURCES,
-    RULES,
+    RULES: baseline.rules,
+    READING: SCRAPED_LABEL && reading(SCRAPED_LABEL, counts, review),
+    REVIEW: review.filter((f) => !f.kept).map(({ id, metro, text, url }) => ({ id, metro, by: sourceName(url), text, url })),
     HEADLINES,
     GAPS: baselineGaps(baseline),
     TIMELINE: timeline(baseline, asOf, months),

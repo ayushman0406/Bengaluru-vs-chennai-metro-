@@ -18,7 +18,6 @@ export const config = {
   host: env('HOST', '127.0.0.1'),
   dbPath: path.resolve(ROOT, env('DB_PATH', './data/metro.db')),
   scrapeCron: env('SCRAPE_CRON', '15 3 * * *'),
-  scrapeOnBoot: env('SCRAPE_ON_BOOT', 'false') === 'true',
   adminToken: env('ADMIN_TOKEN', 'change-me'),
   httpTimeoutMs: Number(env('HTTP_TIMEOUT_MS', '25000')),
   httpMinIntervalMs: Number(env('HTTP_MIN_INTERVAL_MS', '3000')),

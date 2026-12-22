@@ -1,15 +1,16 @@
-import { existsSync, readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { OVERVIEW_PATH, config } from '../config.js';
-import { openDb, schemaVersion, SCHEMA_VERSION, setMeta } from '../db/index.js';
+import { SCHEMA_VERSION, openDb, schemaVersion, setMeta } from '../db/index.js';
+import { migrate } from '../db/migrate.js';
 import { isMain } from '../lib/cli.js';
-import { COSTS_FILE, SEED_FILE, generateSeed, writeSeed } from './generate.js';
+import { differences, recompute } from './accept.js';
+import { importText, readCurated, writeSeed } from './generate.js';
 
-export const readSeedFiles = () => ({
-  seed: JSON.parse(readFileSync(SEED_FILE, 'utf8')),
-  costs: JSON.parse(readFileSync(COSTS_FILE, 'utf8')),
-});
+/** Changes whenever anything in the curated figures does. */
+export const versionOf = ({ seed, costs }) => createHash('sha256').update(JSON.stringify([seed, costs])).digest('hex');
 
-/** Replaces the curated baseline with the contents of seed.json and costs.json. Scrape history is untouched. */
+/** Replaces the curated figures in the database. Scrape history is untouched. */
 export function loadSeed(db, { seed, costs }) {
   db.transaction(() => {
     for (const table of ['station_events', 'line_baseline', 'lines', 'phases', 'metros']) db.run(`DELETE FROM ${table}`);
@@ -49,15 +50,24 @@ export function loadSeed(db, { seed, costs }) {
     setMeta(db, 'generated_from', seed.generatedFrom);
     setMeta(db, 'rounds', seed.rounds);
     setMeta(db, 'rules', seed.rules);
+    setMeta(db, 'kept', seed.kept ?? []);
     setMeta(db, 'line_colors', seed.lineColors);
     setMeta(db, 'seeded_at', new Date().toISOString());
+    setMeta(db, 'loaded', versionOf({ seed, costs }));
   });
 }
 
 if (isMain(import.meta.url)) {
-  // overview.js is the curated source of truth while the web app ships it, so regenerate first.
+  // overview.js is the source of truth while the web app sits beside the server, so start from it.
   if (existsSync(OVERVIEW_PATH)) {
-    const generated = await generateSeed();
+    const before = readFileSync(OVERVIEW_PATH, 'utf8');
+    const text = await recompute(before);
+    if (text !== before) {
+      const changes = differences(await importText(before), await importText(text));
+      writeFileSync(OVERVIEW_PATH, text);
+      console.log(`Worked out again in overview.js: ${changes.map((c) => c.path).join(', ')}.`);
+    }
+    const generated = await readCurated();
     const changed = writeSeed(generated);
     if (changed.length) console.log(`Regenerated ${changed.join(', ')} from ${generated.seed.generatedFrom.file}.`);
     for (const w of generated.warnings) console.warn(`  note: ${w}`);
@@ -66,11 +76,8 @@ if (isMain(import.meta.url)) {
   }
 
   const db = openDb(config.dbPath);
-  if (schemaVersion(db) < SCHEMA_VERSION) {
-    console.error('The database has no schema yet. Run `npm run migrate` first.');
-    process.exit(1);
-  }
-  const files = readSeedFiles();
+  if (schemaVersion(db) < SCHEMA_VERSION) migrate(db);
+  const files = await readCurated();
   loadSeed(db, files);
   const count = (table) => db.get(`SELECT COUNT(*) AS n FROM ${table}`).n;
   console.log(

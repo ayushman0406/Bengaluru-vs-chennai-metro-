@@ -1,5 +1,5 @@
 import * as cheerio from 'cheerio';
-import { cleanText, parseCount, parseKm } from '../lib/parse.js';
+import { cleanText, parseCount, parseKm, parseWhen } from '../lib/parse.js';
 
 /* Wikipedia is a secondary source: it is read for line tables and network totals, and every figure
    is cross-checked against the curated baseline rather than trusted.
@@ -61,6 +61,7 @@ const HEADERS = {
   terminals: /^terminals?$/i,
   stations: /^(?:no\.? of )?stations?$/i,
   length: /^(?:route )?(?:length|distance)\b/i,
+  opens: /\bopening date\b/i,
 };
 
 function nearestHeading($, table) {
@@ -95,6 +96,7 @@ export function parseLineTables(html) {
     const lineCol = col(HEADERS.line);
     const stationsCol = col(HEADERS.stations);
     const lengthCol = col(HEADERS.length);
+    const opensCol = col(HEADERS.opens);
     if (lineCol === -1 || lengthCol === -1) return;
     const terminalCols = header.map((cell, i) => (cell && HEADERS.terminals.test(cell.text) ? i : -1)).filter((i) => i !== -1);
     const unitless = /\bkm\b/i.test(header[lengthCol].text);
@@ -117,6 +119,7 @@ export function parseLineTables(html) {
       const stationsCell = stationsCol === -1 ? null : row[stationsCol];
       const km = kmCell ? parseKm(kmCell.text, { unitless }) : null;
       const stations = stationsCell && !headerIds.has(stationsCell.id) ? parseCount(stationsCell.text) : null;
+      const opens = opensCol === -1 ? null : row[opensCol]?.text ?? null;
       rows.push({
         line,
         lineKey: lineKey(line),
@@ -128,6 +131,8 @@ export function parseLineTables(html) {
         stationsCell: stationsCell?.id ?? null,
         rawKm: kmCell?.text ?? null,
         rawStations: stationsCell?.text ?? null,
+        when: parseWhen(opens),
+        rawWhen: opens,
         trusted: km !== null && stations !== null,
       });
     }
@@ -140,8 +145,9 @@ const anyOf = (value) => (Array.isArray(value) ? value : [value]).map(words);
 const tableMatches = (table, name) => new RegExp(`^${words(name).replace(/\s+/g, '\\s+')}(?![\\p{L}\\p{N}])`, 'u').test(words(table.title ?? ''));
 
 /* A terminal cell can carry a station's new and old names ("Sri Balagangadharanatha Swamiji Stn.,
-   Hosahalli"), so it matches a name that equals the whole cell or one of its comma-separated parts. */
-const terminalNames = (text) => [text, ...String(text ?? '').split(/,|\/|\(|\)/)].map(words).filter(Boolean);
+   Hosahalli", "N.S. Palya - JP Nagar 4th Phase"), so it matches a name that equals the whole cell
+   or one of its parts. */
+const terminalNames = (text) => [text, ...String(text ?? '').split(/,|\/|\(|\)|\s[-–]\s/)].map(words).filter(Boolean);
 const terminalIs = (text, names) => terminalNames(text).some((n) => names.includes(n));
 
 function rowMatches(row, spec) {
@@ -154,17 +160,20 @@ function rowMatches(row, spec) {
 
 /**
  * The length and station count Wikipedia gives for one corridor, summed over the rows its matcher
- * selects (each table cell counted once, so a rowspanned length is not double-counted).
- * Returns { km, stations, rawKm, rawStations, rows, table } or { km: null, stations: null, reason }.
+ * selects (each table cell counted once, so a rowspanned length is not double-counted), and the date
+ * its last section opened or is due, which is null while any section has no date.
+ * Returns { km, stations, completes, rawKm, rawStations, rawWhen, rows, table } or, when the rows
+ * cannot be trusted, { km: null, stations: null, completes: null, reason }.
  */
 export function matchCorridor(tables, match) {
-  if (!match) return { km: null, stations: null, reason: 'no Wikipedia row matcher is configured for this corridor' };
+  const unread = (reason, table) => ({ km: null, stations: null, completes: null, reason, table });
+  if (!match) return unread('no Wikipedia row matcher is configured for this corridor');
   const table = tables.find((t) => tableMatches(t, match.table));
-  if (!table) return { km: null, stations: null, reason: `no line table titled "${match.table}" was found` };
+  if (!table) return unread(`no line table titled "${match.table}" was found`);
   const picked = [];
   for (const spec of match.rows) {
     const rows = table.rows.filter((row) => rowMatches(row, spec));
-    if (!rows.length || rows.some((row) => !row.trusted)) return { km: null, stations: null, reason: UNTRUSTED_ROW, table: table.title };
+    if (!rows.length || rows.some((row) => !row.trusted)) return unread(UNTRUSTED_ROW, table.title);
     picked.push(...rows);
   }
   const sumDistinct = (valueKey, cellKey, rawKey) => {
@@ -175,7 +184,17 @@ export function matchCorridor(tables, match) {
   };
   const km = sumDistinct('km', 'kmCell', 'rawKm');
   const stations = sumDistinct('stations', 'stationsCell', 'rawStations');
-  return { km: Math.round(km.total * 100) / 100, stations: stations.total, rawKm: km.raw, rawStations: stations.raw, rows: picked.length, table: table.title };
+  const dates = picked.map((row) => row.when);
+  return {
+    km: Math.round(km.total * 100) / 100,
+    stations: stations.total,
+    completes: dates.every(Boolean) ? dates.sort().at(-1) : null,
+    rawKm: km.raw,
+    rawStations: stations.raw,
+    rawWhen: [...new Set(picked.map((row) => row.rawWhen).filter(Boolean))].join(' + ') || null,
+    rows: picked.length,
+    table: table.title,
+  };
 }
 
 /** Network totals from the infobox: "System length" and "Number of stations", operational figures only. */
@@ -217,12 +236,39 @@ export function articleHtml(body) {
   return typeof text === 'string' ? text : text?.['*'] ?? '';
 }
 
-/** Parses one article into network totals and per-corridor figures. */
+/* The corridor a row belongs to: the one whose matcher selects it, or else the one named after the
+   line, which is how an extension beyond a corridor's curated scope still finds its line. */
+function corridorOf(table, row, corridors) {
+  const selects = (c) => c.wikipedia && tableMatches(table, c.wikipedia.table) && c.wikipedia.rows.some((spec) => rowMatches(row, spec));
+  return corridors.find(selects) ?? corridors.find((c) => lineKey(c.name) === row.lineKey) ?? null;
+}
+
+/** Every trusted row of the tables that date their sections, with the date it opened or is due. */
+function sectionsOf(tables, corridors) {
+  return tables
+    .filter((table) => table.rows.some((row) => row.when))
+    .flatMap((table) =>
+      table.rows
+        .filter((row) => row.trusted)
+        .map((row) => ({
+          lineId: corridorOf(table, row, corridors)?.id ?? null,
+          line: row.line,
+          name: `${row.from} – ${row.to}`,
+          km: row.km,
+          stations: row.stations,
+          opens: row.when,
+          raw: [row.rawKm, row.rawStations, row.rawWhen].filter(Boolean).join(' | '),
+        })),
+    );
+}
+
+/** Parses one article into network totals, per-corridor figures and dated sections. */
 export function parseWikipediaArticle(html, corridors) {
   const tables = parseLineTables(html);
   return {
     tables,
     network: parseInfoboxTotals(html),
     corridors: corridors.map((c) => ({ id: c.id, ...matchCorridor(tables, c.wikipedia) })),
+    sections: sectionsOf(tables, corridors),
   };
 }
