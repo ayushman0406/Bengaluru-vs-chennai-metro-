@@ -30,9 +30,10 @@ Type: **Epilogue** (variable), one family. Five steps only: `.t-small`, `.t-body
 
 ## The page
 
-`src/App.jsx`, in order: `Hero` (the scoreboard: Bengaluru and its score on the top row, Chennai on the bottom row, the train between them) → `Intro` → `Ride` (eight rounds) → `Flips` (rounds that can still flip) → `Timetables` (the live control: km in service on each city's own published dates) → `Deadlines` → `Pipeline` (proposed / sanctioned / under construction / open) → `Method` → `Footer` (share the scoreboard).
+`src/App.jsx`, in order: `Hero` (the scoreboard: Bengaluru and its score on the top row, Chennai on the bottom row, the train between them, and a giant two-tone VS behind both, `components/Versus.jsx`, in the fixed layer under the canvas) → `Intro` → `Ride` (eight rounds) → `Flips` (rounds that can still flip) → `Timetables` (the live control: km in service on each city's own published dates) → `Deadlines` → `Pipeline` (proposed / sanctioned / under construction / open) → `Method` → `Footer` (share the scoreboard).
 
 - Every number and sentence with a number is derived in `src/data/race.js` from `overview.js`. Never hard-code a figure in JSX.
+- A round with `scored: false` (network length, station count: Bengaluru opened first) is shown for information: both numbers in the ink, nobody leads, the tally does not move.
 - Headlines fit two lines at every width (about 32 characters). No eyebrow labels above headings, no small uppercase letter-spaced labels, no 01/02/03 numbering, no monospace, no glass or blur, no gradients, no shadows on things at rest, no decorative rules (real tables may keep row lines).
 - Pictures are stills of the illustrative model, rendered from the 3D scene (`src/three/stills.js`, `scripts/stills.sh`), captioned "Illustrative 3D model".
 

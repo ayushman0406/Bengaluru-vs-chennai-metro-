@@ -14,6 +14,7 @@ export function loadBaseline(db) {
     name: m.name,
     system: m.system,
     agency: m.agency,
+    opened: m.opened,
     color: m.color,
     fill: m.fill,
     networkKm: m.network_km,

@@ -26,16 +26,16 @@ describe('the overview recomputed from the baseline', { skip: !haveSnapshot && '
     for (const key of Object.keys(snapshot)) assert.ok(key in live, `missing ${key}`);
   });
 
-  it('scores the same eight rounds the same way', () => {
+  it('scores the same rounds the same way, and shows the unscored ones without counting them', () => {
     assert.deepEqual(live.SCORE, snapshot.SCORE);
     for (const r of snapshot.ROUNDS) {
       const mine = live.ROUNDS.find((x) => x.id === r.id);
-      assert.deepEqual([mine.winner, mine.blr, mine.maa], [r.winner, r.blr, r.maa], r.id);
+      assert.deepEqual([mine.scored, mine.winner, mine.blr, mine.maa], [r.scored, r.winner, r.blr, r.maa], r.id);
     }
   });
 
   it('rolls up each city and both cities to the same figures', () => {
-    const keys = ['overrunCr', 'overrunPct', 'yearsLate', 'delayMonths', 'openKm', 'sanctionedKm', 'costPerKm', 'stations', 'lateCorridors', 'totalCorridors', 'worse'];
+    const keys = ['opened', 'overrunCr', 'overrunPct', 'yearsLate', 'delayMonths', 'openKm', 'sanctionedKm', 'costPerKm', 'stations', 'lateCorridors', 'totalCorridors', 'worse'];
     for (const code of ['BLR', 'MAA']) for (const k of keys) assert.deepEqual(live.CITIES[code][k], snapshot.CITIES[code][k], `${code}.${k}`);
     assert.deepEqual(live.COMBINED, snapshot.COMBINED);
   });
@@ -68,7 +68,7 @@ describe('missing figures', () => {
     const network = live.ROUNDS.find((r) => r.id === 'network');
     assert.deepEqual(network.maa, { value: null, label: UNAVAILABLE });
     assert.equal(network.winner, null);
-    assert.equal(live.SCORE.rounds, 6); // network and delivered both need the network length
+    assert.equal(live.SCORE.rounds, 5); // delivery needs the network length; network length itself is never scored
     assert.equal(live.CITIES.MAA.openKm, null);
     const p3 = live.CORRIDORS.find((c) => c.id === 'blr-p3');
     assert.equal(p3.delayMonths, null);
@@ -92,7 +92,8 @@ describe('API', () => {
   it('serves the overview in the shape the page reads, before any scrape', async () => {
     const { status, body } = await call('/api/overview');
     assert.equal(status, 200);
-    assert.equal(body.SCORE.rounds, 8);
+    assert.equal(body.SCORE.rounds, 6);
+    assert.equal(body.ROUNDS.length, 8);
     assert.equal(body.SCRAPED_LABEL, null);
     assert.equal(body.meta.source, 'api');
   });

@@ -18,6 +18,7 @@ CREATE TABLE IF NOT EXISTS metros (
   name             TEXT NOT NULL,
   system           TEXT NOT NULL,
   agency           TEXT NOT NULL,
+  opened           TEXT,                    -- 'YYYY-MM-DD', first passenger service
   color            TEXT,
   fill             TEXT,
   network_km       REAL,                    -- route km carrying passengers

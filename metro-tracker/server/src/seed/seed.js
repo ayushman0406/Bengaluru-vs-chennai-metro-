@@ -16,8 +16,8 @@ export function loadSeed(db, { seed, costs }) {
 
     for (const m of seed.metros) {
       db.run(
-        'INSERT INTO metros (code, name, system, agency, color, fill, network_km, network_stations, source_url, source_note, sort) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
-        m.code, m.name, m.system, m.agency, m.color, m.fill, m.networkKm, m.networkStations, m.sourceUrl, m.sourceNote, m.sort,
+        'INSERT INTO metros (code, name, system, agency, opened, color, fill, network_km, network_stations, source_url, source_note, sort) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+        m.code, m.name, m.system, m.agency, m.opened, m.color, m.fill, m.networkKm, m.networkStations, m.sourceUrl, m.sourceNote, m.sort,
       );
     }
     for (const p of costs.phases) {

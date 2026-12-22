@@ -16,11 +16,13 @@ const sideOf = (el) => Number(el.dataset.side) || 1;
 const INK = { BLR: 'var(--blr)', MAA: 'var(--maa)' };
 const token = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 
-function City({ code, value, leads }) {
+function City({ code, value, leads, scored }) {
   const right = code === 'MAA';
+  // A round shown for information keeps both numbers in the ink; nobody leads it.
+  const color = !scored ? 'var(--ink)' : leads ? INK[code] : 'var(--muted)';
   return (
-    <div data-car data-side={right ? 1 : -1} data-leads={leads ? 'true' : 'false'} className={right ? 'text-right' : ''}>
-      <p data-value className="t-head figures" style={{ color: leads ? INK[code] : 'var(--muted)' }}>
+    <div data-car data-side={right ? 1 : -1} data-leads={!scored ? 'none' : leads ? 'true' : 'false'} className={right ? 'text-right' : ''}>
+      <p data-value className="t-head figures" style={{ color }}>
         <FlapText text={value} />
       </p>
       <p className="t-small mt-2 font-semibold" style={{ color: INK[code] }}>
@@ -93,11 +95,11 @@ function Round({ round }) {
             {round.question}
           </h3>
           <p data-sentence className="t-body mt-5 max-w-[46ch]">
-            {round.sentence} {round.rule}.
+            {round.sentence} {round.rule}
           </p>
         </div>
         <p data-tally className="t-small hidden shrink-0 text-right lg:block">
-          Score after this round
+          {round.scored ? 'Score after this round' : 'Not scored. Score so far'}
           <span className="t-lead figures mt-1 block">
             <span className="text-blr">Bengaluru {round.tally.BLR}</span>, <span className="text-maa">Chennai {round.tally.MAA}</span>
           </span>
@@ -106,8 +108,8 @@ function Round({ round }) {
       {/* On narrow screens the two numbers sit on a band of their own, so the track
           running towards the camera passes behind them. */}
       <div data-band className="-mx-[var(--margin)] grid grid-cols-2 items-end gap-6 bg-ground px-[var(--margin)] pb-[5svh] pt-6 lg:mx-0 lg:bg-transparent lg:p-0">
-        <City code="BLR" value={round.BLR} leads={round.winner === 'BLR'} />
-        <City code="MAA" value={round.MAA} leads={round.winner === 'MAA'} />
+        <City code="BLR" value={round.BLR} leads={round.winner === 'BLR'} scored={round.scored} />
+        <City code="MAA" value={round.MAA} leads={round.winner === 'MAA'} scored={round.scored} />
       </div>
     </section>
   );
@@ -116,7 +118,7 @@ function Round({ round }) {
 export default function Ride() {
   return (
     <div id="rounds">
-      <h2 className="sr-only">The eight rounds</h2>
+      <h2 className="sr-only">The rounds</h2>
       {RACE_ROUNDS.map((r) => (
         <div key={r.id} data-station-wrap>
           <Round round={r} />

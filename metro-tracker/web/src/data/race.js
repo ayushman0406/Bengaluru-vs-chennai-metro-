@@ -22,9 +22,31 @@ const longDate = (iso) => {
 const round = (id) => ROUNDS.find((r) => r.id === id);
 const val = (id, code) => round(id)[code.toLowerCase()].value;
 
+const WORDS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
+const word = (n) => WORDS[n] ?? String(n);
+const cap = (s) => s[0].toUpperCase() + s.slice(1);
+
 export const CHECKED = longDate(UPDATED_AT);
 export const SCORELINE = `${SCORE.blr}–${SCORE.maa}`;
 export const LEADER = SCORE.blr === SCORE.maa ? null : SCORE.blr > SCORE.maa ? 'BLR' : 'MAA';
+// "Six measures", "six scored rounds".
+export const MEASURES = word(SCORE.rounds);
+export const MEASURES_CAP = cap(MEASURES);
+export const INTRO_TITLE = LEADER ? `The race is closer than ${SCORELINE}` : `Level, ${word(SCORE.blr)} rounds each`;
+
+/* Bengaluru's system opened first; the gap explains why size is shown, not scored. */
+const monthsBetween = (a, b) => {
+  const [ya, ma] = a.split('-').map(Number);
+  const [yb, mb] = b.split('-').map(Number);
+  return (yb - ya) * 12 + (mb - ma);
+};
+const HEAD = monthsBetween(CITIES.BLR.opened, CITIES.MAA.opened);
+export const HEAD_START = `${Math.floor(HEAD / 12)} years ${HEAD % 12} months`;
+export const OPENED = {
+  BLR: longMonth(CITIES.BLR.opened.slice(0, 7)),
+  MAA: longMonth(CITIES.MAA.opened.slice(0, 7)),
+};
+export const NOT_SCORED = `Shown, not scored: Namma Metro opened in ${OPENED.BLR} and Chennai Metro in ${OPENED.MAA}, a head start of ${HEAD_START}.`;
 
 /* Corridors that will add line: under construction, or partly open. */
 const opened = (c) => OPENINGS.filter((o) => o.metro === c.metro && o.line === c.name).reduce((s, o) => s + o.km, 0);
@@ -38,8 +60,8 @@ const corridor = (id) => CORRIDORS.find((c) => c.id === id);
 
 const WINDOW_START_YEAR = Number(UPDATED_AT.slice(0, 4)) - 2;
 const QUESTIONS = {
-  network: 'Who runs more metro?',
-  stations: 'Where can more people board?',
+  network: 'How much metro is running?',
+  stations: 'How many stations are open?',
   opened24: `Who opened more since ${WINDOW_START_YEAR}?`,
   delivered: 'Who has built more of the plan?',
   costKm: 'Whose kilometre costs less?',
@@ -58,9 +80,9 @@ function sentence(id) {
   const M = () => val(id, 'MAA');
   switch (id) {
     case 'network':
-      return `Kilometres carrying passengers. Chennai needs ${km(B() - M())} more to draw level.`;
+      return `Kilometres carrying passengers. Bengaluru has ${km(B() - M())} more, but it also started first.`;
     case 'stations':
-      return `Stations in service, interchanges counted once. Chennai is ${B() - M()} stations behind.`;
+      return `Stations in service, interchanges counted once. Bengaluru has ${B() - M()} more, for the same reason.`;
     case 'opened24':
       return `New line opened in the last two years. Chennai’s ${monthLabel(latestMAA.date.slice(0, 7))} stretch cut the gap to ${km(B() - M())}.`;
     case 'delivered': {
@@ -86,13 +108,15 @@ export const RACE_ROUNDS = (() => {
   const tally = { BLR: 0, MAA: 0 };
   return ORDER.map((id) => {
     const r = round(id);
-    tally[r.winner] += 1;
+    const scored = r.scored !== false;
+    if (scored) tally[r.winner] += 1;
     return {
       id,
+      scored,
       question: QUESTIONS[id],
       sentence: sentence(id),
-      winner: r.winner,
-      rule: r.direction === 'more' ? 'Higher wins' : 'Lower wins',
+      winner: scored ? r.winner : null,
+      rule: scored ? `${r.direction === 'more' ? 'Higher' : 'Lower'} wins.` : NOT_SCORED,
       BLR: r.blr.label,
       MAA: r.maa.label,
       tally: { ...tally },
@@ -121,10 +145,6 @@ export const FLIPS = [
   {
     figure: km(pinkElevatedKm),
     text: `Bengaluru’s Pink Line elevated stretch, due November 2026, would lift its delivery share to ${r1(((CITIES.BLR.openKm + pinkElevatedKm) / CITIES.BLR.sanctionedKm) * 100).toFixed(1)}%.`,
-  },
-  {
-    figure: km(CITIES.BLR.openKm - CITIES.MAA.openKm),
-    text: 'Chennai’s gap on network length. Its three Phase 2 corridors are due by the end of 2028.',
   },
   {
     figure: `${val('avgDelay', 'BLR') - val('avgDelay', 'MAA')} months`,

@@ -1,7 +1,7 @@
 {
   "generatedFrom": {
     "file": "metro-tracker/web/src/data/overview.js",
-    "sha256": "3bdd90420c0a62c70540f83aa9c11c560c1b5e710f776466a527b58d53d46f07",
+    "sha256": "f89b83c468b7467f66768e6d273993002b7cb88a2b13a720313e0639072942d8",
     "snapshotUpdatedAt": "2026-11-01"
   },
   "curatedAt": "2026-11-01",
@@ -11,6 +11,7 @@
       "name": "Bengaluru",
       "system": "Namma Metro",
       "agency": "BMRCL",
+      "opened": "2011-10-20",
       "color": "#2563EB",
       "fill": "#1D4ED8",
       "networkKm": 96.1,
@@ -24,6 +25,7 @@
       "name": "Chennai",
       "system": "Chennai Metro",
       "agency": "CMRL",
+      "opened": "2015-06-29",
       "color": "#EA580C",
       "fill": "#C2410C",
       "networkKm": 68.8,
@@ -492,48 +494,56 @@
       "id": "network",
       "name": "Network in service",
       "direction": "more",
+      "scored": false,
       "note": "Route kilometres carrying passengers. Chennai’s total includes the Poonamallee Bypass–Vadapalani stretch opened on 11 October 2026."
     },
     {
       "id": "stations",
       "name": "Stations in service",
       "direction": "more",
+      "scored": false,
       "note": "Network totals, which count interchange stations once."
     },
     {
       "id": "opened24",
       "name": "Opened in last 24 months",
       "direction": "more",
+      "scored": true,
       "note": "Openings between 1 November 2024 and 1 November 2026: wide enough to catch a real opening, narrow enough that nobody coasts on work finished a decade ago."
     },
     {
       "id": "delivered",
       "name": "Sanctioned network delivered",
       "direction": "more",
+      "scored": true,
       "note": "How much of the network sanctioned so far is carrying passengers. Bengaluru’s Phase 3A is still a proposal, so it is not counted."
     },
     {
       "id": "avgDelay",
       "name": "Average delay per late corridor",
       "direction": "less",
+      "scored": true,
       "note": "Fairer than the total, which would penalise whichever city simply has more corridors."
     },
     {
       "id": "worstDelay",
       "name": "Worst single delay",
       "direction": "less",
+      "scored": true,
       "note": "The single most overdue corridor in each city."
     },
     {
       "id": "costKm",
       "name": "Cost per kilometre",
       "direction": "less",
+      "scored": true,
       "note": "Not like-for-like: underground corridors cost far more, and Chennai has proportionally more of them."
     },
     {
       "id": "overrun",
       "name": "Cost overrun",
       "direction": "less",
+      "scored": true,
       "note": "Revised cost against sanctioned cost, for the phases that have published a revised figure."
     }
   ],

@@ -71,6 +71,7 @@ export async function generateSeed(overviewPath = OVERVIEW_PATH) {
     name: c.name,
     system: c.system,
     agency: c.agency,
+    opened: c.opened ?? null,
     color: c.color,
     fill: c.fill,
     networkKm: c.openKm ?? null,
@@ -140,7 +141,7 @@ export async function generateSeed(overviewPath = OVERVIEW_PATH) {
     corridors,
     openings,
     lineColors: snap.LINE_COLORS,
-    rounds: snap.ROUNDS.map(({ id, name, direction, note }) => ({ id, name, direction, note })),
+    rounds: snap.ROUNDS.map(({ id, name, direction, scored, note }) => ({ id, name, direction, scored: scored !== false, note })),
     rules: snap.RULES,
   };
   const costs = { generatedFrom, phases };

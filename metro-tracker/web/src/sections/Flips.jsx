@@ -1,4 +1,5 @@
 import { FLIPS } from '../data/race.js';
+import { PHOTOS } from '../data/photos.js';
 import useEntrance from '../lib/useEntrance.js';
 
 /* Numbers stated without raising the voice: each margin, and what would move it. */
@@ -21,8 +22,8 @@ export default function Flips() {
           </dl>
         </div>
         <figure data-enter className="col-span-8 col-start-5 mt-14 sm:col-span-6 sm:col-start-7 lg:col-span-3 lg:col-start-9 lg:mt-20">
-          <img src="/images/nose.jpg" width="1000" height="1000" decoding="async" alt="The train's nose: a white body with a deep blue sweep, its windscreen and lamp housings." className="aspect-square w-full object-cover" />
-          <figcaption className="t-small mt-3 text-muted">Illustrative 3D model</figcaption>
+          <img src={PHOTOS.blueLine.src} width={PHOTOS.blueLine.width} height={PHOTOS.blueLine.height} decoding="async" alt={PHOTOS.blueLine.alt} className="aspect-square w-full object-cover" />
+          <figcaption className="t-small mt-3 text-muted">{PHOTOS.blueLine.caption}</figcaption>
         </figure>
       </div>
     </section>

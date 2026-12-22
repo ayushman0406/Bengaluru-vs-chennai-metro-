@@ -149,7 +149,7 @@ function cityFigures(metro, baseline, asOf) {
   };
 }
 
-/* ---------- The eight rounds ---------- */
+/* ---------- The rounds: scored ones move the tally, the others are shown for information ---------- */
 
 const km1 = (v) => `${v.toFixed(1)} km`;
 const ROUND_VALUE = {
@@ -316,9 +316,10 @@ export function buildOverview(baseline, scrape, { asOf = baseline.curatedAt, mon
   const ROUNDS = baseline.rounds.map((def) => {
     const blr = side(def.id, figures.BLR);
     const maa = side(def.id, figures.MAA);
-    return { id: def.id, name: def.name, direction: def.direction, winner: winner(def.direction, blr, maa), blr, maa, note: roundNote(def, figures) };
+    const round = { id: def.id, name: def.name, direction: def.direction, winner: winner(def.direction, blr, maa), blr, maa, note: roundNote(def, figures) };
+    return def.scored === false ? { ...round, scored: false } : round;
   });
-  const scored = ROUNDS.filter((r) => r.winner !== null);
+  const scored = ROUNDS.filter((r) => r.scored !== false && r.winner !== null);
   const draws = scored.filter((r) => r.winner === 'draw').length;
   const SCORE = {
     blr: scored.filter((r) => r.winner === 'BLR').length + draws / 2,
@@ -337,6 +338,7 @@ export function buildOverview(baseline, scrape, { asOf = baseline.curatedAt, mon
         name: m.name,
         system: m.system,
         agency: m.agency,
+        opened: m.opened,
         color: m.color,
         fill: m.fill,
         overrunCr: f.overrunCr,

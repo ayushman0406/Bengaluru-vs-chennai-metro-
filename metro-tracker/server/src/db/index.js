@@ -3,7 +3,7 @@ import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { config } from '../config.js';
 
-export const SCHEMA_VERSION = 1;
+export const SCHEMA_VERSION = 2;
 
 /* node:sqlite cannot bind undefined or booleans, so every parameter goes through here.
    Parameters are positional (`?`) because named-parameter binding changed across Node 22 releases. */

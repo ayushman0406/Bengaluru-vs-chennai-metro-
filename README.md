@@ -3,9 +3,9 @@
 A local-only, single-page site that pits **Namma Metro (BMRCL, Bengaluru)** against **Chennai Metro
 (CMRL)** and scores them against the deadlines and budgets they were originally given.
 
-**Current score: Bengaluru 5 – 3 Chennai** across eight rounds. The split is the interesting part:
-Bengaluru wins every round about *scale and delivery*, Chennai wins every round about *discipline*
-(delays, cost overruns). Neither city is actually winning — between them they are **~36 years late**
+**Current score: Bengaluru 3 – 3 Chennai** across six scored rounds. The split is the interesting part:
+Bengaluru wins the rounds about *delivery and cost per kilometre*, Chennai wins every round about
+*discipline* (delays, cost overruns). Neither city is actually winning — between them they are **~36 years late**
 and **₹26,430 crore over budget** on just the phases where a revised cost has been published.
 
 Every figure carries a source URL and a scrape timestamp. Nothing is estimated or invented: a value
@@ -14,13 +14,17 @@ never as `0` or a blank cell.
 
 ## The scoring
 
-Eight rounds, one point each, half each for a genuine tie. Each metric declares in the data whether
-higher or lower wins, so the comparison direction is never something the UI guesses.
+Six scored rounds, one point each, half each for a genuine tie. Each metric declares in the data
+whether higher or lower wins, so the comparison direction is never something the UI guesses.
+
+Network length and station count are **shown but not scored**: Namma Metro opened on 20 Oct 2011 and
+Chennai Metro on 29 Jun 2015, so a bigger network today partly measures a head start of almost four
+years rather than how well either city is building now (`scored: false` in `overview.js`).
 
 | Round | Direction | Bengaluru | Chennai | Winner |
 |---|---|---|---|---|
-| Network in service | more | 96.1 km | 68.8 km | BLR |
-| Stations in service | more | 83 | 52 | BLR |
+| Network in service | more | 96.1 km | 68.8 km | not scored |
+| Stations in service | more | 83 | 52 | not scored |
 | Opened in last 24 months | more | 22.3 km | 14.6 km | BLR |
 | Sanctioned network delivered | more | 43.6% | 39.7% | BLR |
 | Average delay per late corridor | less | 53 mo | 28 mo | MAA |
