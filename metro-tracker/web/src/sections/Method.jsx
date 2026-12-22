@@ -1,4 +1,4 @@
-import { CITIES, GAPS, RULES, SCRAPED_LABEL, SOURCES } from '../data/live.js';
+import { CITIES, GAPS, READING, REVIEW, RULES, SCRAPED_LABEL, SOURCES } from '../data/live.js';
 import { GAP_RULE, MEASURES_CAP, NOT_SCORED, PHASE_ROWS } from '../data/race.js';
 import { UNAVAILABLE, rupees } from '../lib/format.js';
 import useEntrance from '../lib/useEntrance.js';
@@ -105,8 +105,24 @@ export default function Method() {
             ))}
           </ul>
           <p data-enter className="t-small mt-8 max-w-[56ch] text-muted">
-            The scraper last ran on {SCRAPED_LABEL}. It flags any figure its sources disagree with; the figures themselves are checked and changed by hand.
+            {READING ?? `The sources were last read on ${SCRAPED_LABEL}.`} A figure on this page changes only once a person has checked it.
           </p>
+
+          {REVIEW.length > 0 && (
+            <>
+              <h3 data-enter className="t-lead mt-16">Waiting for a check</h3>
+              <ul className="mt-6 space-y-4">
+                {REVIEW.map((r) => (
+                  <li key={r.id} data-enter className="t-body max-w-[52ch] text-ink">
+                    <a href={r.url} className="link" target="_blank" rel="noreferrer">
+                      {r.by}
+                    </a>
+                    {r.text.slice(r.by.length)}
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
         </div>
       </div>
     </section>

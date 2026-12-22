@@ -1,6 +1,7 @@
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { PINNED, WIDE } from '../lib/motion.js';
+import { laidOut } from '../lib/place.js';
 import { LEAD_EVENT, live } from './live.js';
 import { PLACES } from './buildLine.js';
 import { TRAIN_LENGTH as L } from './buildTrain.js';
@@ -81,6 +82,9 @@ const SHOTS = {
     ],
     plate: (l) => ({ az: 9, el: 14, fov: 22, subject: pair(l, 4), fit: 'both', align: 0.5, clear: [5, 28] }),
   },
+  // Above the timetables on a phone held sideways the space is a strip: seen from the side, the gap runs
+  // along it. From Chennai's side, so that both noses show while Bengaluru leads.
+  strip: (l) => ({ az: -72, el: 20, fov: 22, subject: pair(l, 12, { y: [-0.6, 4.4] }), fit: 'both', align: 0.5, clear: [14, 50] }),
 };
 
 const CREEP = 2.4; // metres the pair edges forward while a round is on screen
@@ -136,7 +140,7 @@ function perform(scene) {
     const bar = 56;
     const rect = (el) => el.getBoundingClientRect();
     const [first, second] = document.querySelectorAll('#race-title > span:not(.sr-only)');
-    const hero = { left: 0, right: w, top: rect(first).bottom + window.scrollY, bottom: rect(second).top + window.scrollY };
+    const hero = { left: 0, right: w, top: laidOut(first).bottom, bottom: laidOut(second).top };
     const intro = $('#intro');
     const introFoot = Math.max(...[...intro.querySelectorAll('[data-enter]')].map((el) => el.offsetTop + el.offsetHeight));
     const stage = rect($('#timetables .stage-gap'));
@@ -147,7 +151,7 @@ function perform(scene) {
         ? { ...hero, top: hero.top + (hero.bottom - hero.top) * 0.06, bottom: hero.bottom + (hero.bottom - hero.top) * 0.02 }
         : { left: margin, right: w - margin, top: hero.top + (hero.bottom - hero.top) * 0.4, bottom: hero.bottom - (hero.bottom - hero.top) * 0.04 },
       intro: { left: margin, right: w - margin, top: pinned.matches ? Math.min(h * 0.62, introFoot + h * 0.06) : introFoot + h * 0.06, bottom: Math.max(h, intro.offsetHeight) * 0.96 },
-      plate: { left: margin, right: Math.min(w, stage.width) - margin, top: bar + h * 0.04, bottom: Math.min(h, stage.height) - (wide.matches ? h * 0.08 : margin) },
+      plate: { left: margin, right: Math.min(w, stage.width) - margin, top: (pinned.matches ? bar : 0) + h * 0.04, bottom: Math.min(h, stage.height) - (wide.matches ? h * 0.08 : margin) },
       rounds: stops.map((stop) => {
         const top = rect(stop).top;
         const question = rect($('h3', stop));
@@ -166,6 +170,7 @@ function perform(scene) {
   function measure() {
     const shots = wide.matches ? SHOTS.wide : SHOTS.tall;
     const space = gaps();
+    const plateShot = space.plate.right - space.plate.left > 2.4 * (space.plate.bottom - space.plate.top) ? SHOTS.strip : shots.plate;
     // Unpinned, the canvas is moved down its section until the picture's space is in the middle of it.
     const drop = (gap) => (pinned.matches ? 0 : Math.max(0, (gap.top + gap.bottom) / 2 - scene.view.h / 2));
     const solve = (shot, gap) => {
@@ -219,12 +224,12 @@ function perform(scene) {
 
     const parked = { doors: 0, built: 0, goBLR: 0, goMAA: 0 };
     pictures.unshift({ el: $('#top'), gap: space.hero, at: () => ({ ...parked, ...hero, x: STOPS.hero, lead: level }) }, { el: $('#intro'), gap: space.intro, at: () => ({ ...parked, ...intro, x: STOPS.intro, lead: level }) });
-    pictures.push({ el: $('#timetables'), gap: space.plate, at: () => ({ ...parked, ...solve(shots.plate(plate.lead), space.plate), x: STOPS.plate, lead: plate.lead }) });
+    pictures.push({ el: $('#timetables'), gap: space.plate, at: () => ({ ...parked, ...solve(plateShot(plate.lead), space.plate), x: STOPS.plate, lead: plate.lead }) });
 
     // The next sections have fields of their own: the trains fade out behind
     // them, and come back beside the timetables with the gap the chosen date gives.
     const hidden = marks.flips.end + 1;
-    camera.push([hidden, () => solve(shots.plate(plate.lead), space.plate), 'hold']);
+    camera.push([hidden, () => solve(plateShot(plate.lead), space.plate), 'hold']);
     x.push([hidden, STOPS.plate, 'hold']);
     lead.push([hidden, () => plate.lead, 'hold']);
     const opacity = [[0, 1], [marks.flips.start, 1], [marks.flips.end, 0], [marks.plate.start, 0], [marks.plate.start + (marks.plate.end - marks.plate.start) * 0.66, 1, 'out'], [marks.leave.start, 1], [marks.leave.end, 0, 'linear']];
@@ -280,7 +285,7 @@ function perform(scene) {
   ScrollTrigger.refresh();
   if (!read) refreshed();
 
-  /* Unpinned: the canvas rides with whichever section is nearest the middle of the
+  /* Unpinned: the canvas stands in whichever section is nearest the middle of the
      screen, showing that section's picture, and fades as the section leaves. */
   let shown = '';
   function picture() {
@@ -301,7 +306,8 @@ function perform(scene) {
       Object.assign(s, now);
       scene.markDirty();
     }
-    scene.canvas.style.transform = `translateY(${best.top + best.down}px)`;
+    // In whole pixels of the page: it stays put under a scrolling finger, and moves only from section to section.
+    scene.canvas.style.transform = `translateY(${Math.round(best.top + window.scrollY + best.down)}px)`;
     scene.render();
   }
 

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { CITIES } from '../data/live.js';
 import { TIMETABLE } from '../data/race.js';
+import { UNAVAILABLE } from '../lib/format.js';
 import useEntrance from '../lib/useEntrance.js';
 import { showLead } from '../three/live.js';
 
@@ -16,7 +17,7 @@ function Track({ code, city, longest }) {
           {CITIES[code].name}
         </span>
         <span className="figures text-muted">
-          {city.km.toFixed(1)} of {city.of.toFixed(1)} km
+          {city.km === null ? UNAVAILABLE : `${city.km.toFixed(1)} of ${city.of.toFixed(1)} km`}
         </span>
       </p>
       <div className="mt-2 h-3 bg-[var(--tint-2)]" style={{ width: `${(city.of / longest) * 100}%` }}>
@@ -52,9 +53,11 @@ export default function Timetables() {
 
   return (
     <section ref={ref} id="timetables" data-lead={m.lead} aria-labelledby="timetables-title" className="relative grid min-h-[100svh] lg:grid-cols-2">
-      {/* The trains stand in this half; on a phone they sit above the panel. */}
-      <div className="stage-gap aspect-square lg:aspect-auto" aria-hidden="true" />
-      <div className="page-x flex flex-col justify-between gap-12 bg-ground py-[12svh] lg:bg-transparent lg:py-[14svh]">
+      {/* The trains stand in this half; on a narrow screen they sit above the panel, leaving room
+          for the dates, so that choosing one is seen to move them. The panel has the page's
+          ground behind it, so the line, which widens towards the reader, ends where the words begin. */}
+      <div className="stage-gap aspect-square max-h-[50svh] w-full lg:aspect-auto lg:max-h-none" aria-hidden="true" />
+      <div className="page-x flex flex-col justify-between gap-12 bg-ground py-[12svh] lg:py-[14svh]">
         <div role="tablist" aria-label="Date" onKeyDown={onKey} data-enter className="flex flex-wrap gap-x-6 gap-y-2">
           {TIMETABLE.map((t, i) => (
             <button
@@ -91,7 +94,7 @@ export default function Timetables() {
           {['BLR', 'MAA'].map((code) => (
             <div key={code} className={`flex min-h-[96px] flex-col justify-center px-5 py-4 ${code === 'BLR' ? 'bg-ink text-ground' : 'bg-surface text-ink'}`}>
               <span className="t-small font-semibold">{CITIES[code].name}</span>
-              <span className="t-lead figures">{m.cities[code].km.toFixed(1)} km · {m.cities[code].share}%</span>
+              <span className="t-lead figures">{m.cities[code].km === null ? UNAVAILABLE : `${m.cities[code].km.toFixed(1)} km · ${m.cities[code].share}%`}</span>
             </div>
           ))}
         </div>

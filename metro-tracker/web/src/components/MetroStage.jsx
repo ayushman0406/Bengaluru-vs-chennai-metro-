@@ -10,7 +10,7 @@ function hasWebGL() {
   }
 }
 
-/* The race, fixed behind the story: two 3D trains, one for each city. Three.js
+/* The race, behind the story: two 3D trains, one for each city. Three.js
    and the choreography load after first paint, so the hero text and score never
    wait on WebGL. If WebGL is unavailable the page simply has no trains; every
    figure is still in the DOM. */
@@ -78,7 +78,7 @@ export default function MetroStage() {
 
   return (
     // As tall as the screen ever gets, so a phone's address bar sliding away does not resize it.
-    <div className="pointer-events-none fixed inset-x-0 top-0 z-0 h-[100lvh]" aria-hidden="true">
+    <div className="backdrop h-[100lvh]" aria-hidden="true">
       <canvas
         ref={canvasRef}
         className={`relative block h-full w-full transition-[visibility] ${ready ? 'visible' : 'invisible'}`}

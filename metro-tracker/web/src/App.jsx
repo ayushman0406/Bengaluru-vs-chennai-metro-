@@ -11,13 +11,22 @@ import Deadlines from './sections/Deadlines.jsx';
 import Pipeline from './sections/Pipeline.jsx';
 import Method from './sections/Method.jsx';
 import Footer from './sections/Footer.jsx';
+import { keepPlace } from './lib/keepPlace.js';
 import { startSmoothScroll } from './lib/smoothScroll.js';
 
 // Development only: /?still=<name> shows the trains alone, for capturing stills.
 const STILL = import.meta.env.DEV && new URLSearchParams(window.location.search).has('still');
 
 export default function App() {
-  useEffect(() => (STILL ? undefined : startSmoothScroll()), []);
+  useEffect(() => {
+    if (STILL) return undefined;
+    const stop = startSmoothScroll();
+    const leave = keepPlace();
+    return () => {
+      leave();
+      stop();
+    };
+  }, []);
   if (STILL) return <MetroStage />;
 
   return (

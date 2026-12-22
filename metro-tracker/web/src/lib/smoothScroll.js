@@ -10,9 +10,6 @@ let lenis = null;
 /* Lenis is the page's only smooth-scroll engine, driven by GSAP's ticker so
    ScrollTrigger and the scroll position never disagree. Off under reduced motion. */
 export function startSmoothScroll() {
-  // The ride starts at Civic Square on every load, unless a #section link was followed.
-  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
-  if (!window.location.hash) window.scrollTo(0, 0);
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return () => {};
   // A low lerp and a lighter wheel make the ride glide rather than jump.
   lenis = new Lenis({ lerp: 0.075, wheelMultiplier: 0.8, anchors: true });
@@ -39,6 +36,13 @@ export function startSmoothScroll() {
     lenis.destroy();
     lenis = null;
   };
+}
+
+/* Go to a height of the page at once, with Lenis in step when it is running. */
+export function jumpTo(y) {
+  if (!lenis) return window.scrollTo(0, y);
+  lenis.resize(); // the page may have just changed height
+  lenis.scrollTo(y, { immediate: true, force: true });
 }
 
 /* Scroll to an element, through Lenis when it is running. */

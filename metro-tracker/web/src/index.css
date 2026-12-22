@@ -44,6 +44,9 @@
 
 html {
   scroll-padding-top: var(--bar);
+  /* The browser's own anchoring takes a pin being measured again for content added above, and
+     moves the page by the length of the pin. lib/keepPlace.js keeps the reader's place instead. */
+  overflow-anchor: none;
   background: var(--ground);
 }
 
@@ -133,6 +136,12 @@ body {
 .button:active {
   transform: scale(0.98);
 }
+/* In the bar, beside the links. */
+.button.compact {
+  min-height: 40px;
+  padding: 0 1.1em;
+  font-size: var(--step-small);
+}
 .button.on-pearl {
   background: var(--navy);
   color: var(--pearl);
@@ -202,6 +211,26 @@ body {
   to {
     opacity: 1;
     transform: none;
+  }
+}
+
+/* What lies behind the words: the trains' canvas, and the VS under it. It stands still while the
+   story moves over it; where no scene is pinned (PINNED in lib/motion.js) it belongs to the page,
+   so a picture and its words scroll as one. */
+.backdrop {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 0;
+  pointer-events: none;
+}
+@media (min-height: 520px) and (prefers-reduced-motion: no-preference) {
+  .backdrop {
+    position: fixed;
+  }
+  /* A link to the rounds goes on into the first one, to where it has been told: both numbers up,
+     the gap open, and some way still to scroll before they leave. */
+  #rounds {
+    scroll-margin-top: calc(var(--pin) * -0.55 - var(--bar));
   }
 }
 

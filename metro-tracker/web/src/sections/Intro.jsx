@@ -2,25 +2,27 @@ import { useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { INTRO_TITLE, LATEST } from '../data/race.js';
+import { PINNED } from '../lib/motion.js';
 
 gsap.registerPlugin(ScrollTrigger);
 
 /* A heading that captions the trains running below it. Its words appear only as
-   they rise clear of the trains, which are still sweeping down the screen. */
+   they rise clear of the trains, which are still sweeping down the screen. Where the
+   trains scroll with the page nothing crosses the words, and they are simply there. */
 export default function Intro() {
   const ref = useRef(null);
 
   useEffect(() => {
     const root = ref.current;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
-    const ctx = gsap.context(() => {
+    const mm = gsap.matchMedia(root);
+    mm.add(PINNED, () => {
       gsap.fromTo(
         gsap.utils.toArray('[data-enter]', root),
         { y: 32, opacity: 0 },
         { y: 0, opacity: 1, ease: 'power2.out', stagger: 0.12, scrollTrigger: { trigger: root, start: 'top 18%', end: 'top top', scrub: 0.3 } },
       );
-    }, root);
-    return () => ctx.revert();
+    });
+    return () => mm.revert();
   }, []);
 
   return (

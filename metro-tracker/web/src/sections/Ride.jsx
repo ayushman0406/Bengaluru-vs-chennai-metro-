@@ -125,7 +125,7 @@ function Round({ round }) {
 
 export default function Ride() {
   return (
-    <div id="rounds">
+    <div id="rounds" style={{ '--pin': `${PIN}svh` }}>
       <h2 className="sr-only">The rounds</h2>
       {RACE_ROUNDS.map((r) => (
         <div key={r.id} data-station-wrap>

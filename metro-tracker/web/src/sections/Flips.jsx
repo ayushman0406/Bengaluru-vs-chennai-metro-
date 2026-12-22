@@ -14,7 +14,7 @@ export default function Flips() {
           </h2>
           <dl className="mt-14 space-y-7">
             {FLIPS.map((f) => (
-              <div key={f.figure} data-enter className="grid grid-cols-[88px_1fr] items-baseline gap-x-5 sm:grid-cols-[132px_1fr] sm:gap-x-6">
+              <div key={f.text} data-enter className="grid grid-cols-[88px_1fr] items-baseline gap-x-5 sm:grid-cols-[132px_1fr] sm:gap-x-6">
                 <dt className="t-lead figures text-right font-medium text-ink">{f.figure}</dt>
                 <dd className="t-body max-w-[44ch] text-ink">{f.text}</dd>
               </div>

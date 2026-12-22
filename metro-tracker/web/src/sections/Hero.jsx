@@ -3,6 +3,7 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { CITIES, SCORE } from '../data/live.js';
 import { CHECKED, MEASURES_CAP, SCORE_LEAD } from '../data/race.js';
+import { PINNED } from '../lib/motion.js';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -33,9 +34,11 @@ export default function Hero() {
 
   // On the way out the board closes where it stands: each row sinks back behind its
   // baseline, held against the scroll, so no name is ever dragged across the trains.
+  // What has left is hidden outright: its button must not take the focus unseen.
+  // Where the trains scroll with the page, the board simply goes with them.
   useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
-    const ctx = gsap.context(() => {
+    const mm = gsap.matchMedia(ref);
+    mm.add(PINNED, () => {
       const root = ref.current;
       const close = 0.3; // of the first screen's height
       const travel = () => root.offsetHeight * close;
@@ -43,9 +46,10 @@ export default function Hero() {
         .timeline({ defaults: { ease: 'none', immediateRender: false }, scrollTrigger: { trigger: root, start: 'top top', end: () => `+=${travel()}`, scrub: true, invalidateOnRefresh: true } })
         .fromTo('[data-row]', { y: 0 }, { y: travel, duration: 1 }, 0)
         .fromTo('[data-sink]', { yPercent: 0 }, { yPercent: 132, duration: 0.8, ease: 'power1.in', stagger: 0.05 }, 0)
-        .fromTo('[data-foot]', { y: 0, opacity: 1 }, { y: travel, opacity: 0, duration: 0.55 }, 0);
-    }, ref);
-    return () => ctx.revert();
+        .fromTo('[data-foot]', { y: 0, autoAlpha: 1 }, { y: travel, autoAlpha: 0, duration: 0.55 }, 0)
+        .set('[data-sink]', { opacity: 0 }, 1);
+    });
+    return () => mm.revert();
   }, []);
 
   return (
