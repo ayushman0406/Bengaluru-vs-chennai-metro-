@@ -16,11 +16,11 @@ export default function Nav() {
   const checked = useNewFigures();
   return (
     <header className="page-x fixed inset-x-0 top-0 z-50 flex h-[var(--bar)] items-center justify-between gap-6 bg-ground">
-      <div className="flex items-center gap-6">
+      <div className="flex items-center">
         <a href="#top" className={`t-small font-semibold tracking-tight text-ink ${checked ? 'hidden sm:inline' : ''}`}>
           The metro race
         </a>
-        <div role="status" className="flex items-center gap-4">
+        <div role="status" className={checked ? 'flex items-center gap-4 sm:ml-6' : ''}>
           {checked && (
             <>
               <button type="button" onClick={reloadInPlace} className="button compact">

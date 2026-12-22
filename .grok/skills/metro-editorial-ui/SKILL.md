@@ -26,7 +26,7 @@ Owned by `metro-tracker/web/src/index.css`. One look, no theme toggle. Use the T
 
 Blue is always Bengaluru and orange is always Chennai. Colour is never the only signal: the leader is also named in words ("Bengaluru leads").
 
-Type: **Epilogue** (variable), one family. Five steps only: `.t-small`, `.t-body` (17–19px), `.t-lead`, `.t-head` (40–88px, 900), `.t-display` (the scoreboard, 12vw). Figures use `.figures` (tabular). Buttons are flat and square-cornered (`.button`, and `.button.compact` in the bar). Margins are `--margin` (16–32px) everywhere; sections are 18svh apart.
+Type: **Epilogue** (variable), one family. Five steps only: `.t-small`, `.t-body` (17–19px), `.t-lead`, `.t-head` (40–88px, 900), `.t-display` (the scoreboard, 12vw). A round's two numbers are `.t-head` with `.t-pair`, which shrinks them below 40px on a phone so both stay on one line. Figures use `.figures` (tabular). Buttons are flat and square-cornered (`.button`, and `.button.compact` in the bar). Margins are `--margin` (16–32px) everywhere; sections are 18svh apart.
 
 ## The page
 
@@ -76,4 +76,4 @@ The reader's place survives a change of layout. `src/lib/keepPlace.js` remembers
 
 ## Verify
 
-1440px desktop, a 768px tablet, a 390px phone, and a phone on its side (844×390). Scroll through every round: no word crosses a train, and text over the scene keeps 4.5:1 (3:1 for the giant names). Turn the phone and resize the window half-way down: the same part of the page stays in view. Keyboard, forwards and backwards, through the nav, the timetable tabs (arrow keys) and the pipeline. First paint shows the score. Reduced motion shows still trains. `npm test` and `npm run build` pass; run the design inspector on `vite preview`.
+1440px desktop, a 768px tablet, a 390px phone, and a phone on its side (844×390). Scroll through every round: no word crosses a train, and text over the scene keeps 4.5:1 (3:1 for the giant names). Accepting a figure can make it a digit longer: look at the rounds' numbers at 320px too, where the pair has the least room. Turn the phone and resize the window half-way down: the same part of the page stays in view. Keyboard, forwards and backwards, through the nav, the timetable tabs (arrow keys) and the pipeline. First paint shows the score. Reduced motion shows still trains. `npm test` and `npm run build` pass; run the design inspector on `vite preview`.

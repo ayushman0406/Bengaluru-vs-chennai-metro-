@@ -97,6 +97,10 @@ body {
   letter-spacing: -0.04em;
   text-wrap: balance;
 }
+/* A round's two figures share a line, so on a phone they go on shrinking with the screen where a heading stops. */
+.t-pair {
+  font-size: min(var(--step-head), 9.6vw);
+}
 .t-display {
   font-size: var(--step-display);
   line-height: 0.82;

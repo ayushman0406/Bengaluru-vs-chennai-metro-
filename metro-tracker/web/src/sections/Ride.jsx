@@ -25,7 +25,7 @@ function City({ code, value, leads, scored }) {
   const color = !scored ? 'var(--ink)' : leads ? INK[code] : 'var(--muted)';
   return (
     <div data-car data-side={right ? 1 : -1} data-leads={!scored ? 'none' : leads ? 'true' : 'false'} className={right ? 'text-right' : ''}>
-      <p data-value className="t-head figures" style={{ color }}>
+      <p data-value className="t-head t-pair figures" style={{ color }}>
         <RiseText text={value} />
       </p>
       <p data-name className="t-small mt-2 font-semibold" style={{ color: INK[code] }}>
@@ -115,7 +115,7 @@ function Round({ round }) {
       </div>
       {/* On narrow screens the two numbers sit on a band of their own, so the track
           running towards the camera passes behind them. */}
-      <div data-band className="-mx-[var(--margin)] grid grid-cols-2 items-end gap-6 bg-ground px-[var(--margin)] pb-[5svh] pt-6 lg:mx-0 lg:bg-transparent lg:p-0">
+      <div data-band className="-mx-[var(--margin)] flex items-end justify-between gap-4 bg-ground px-[var(--margin)] pb-[5svh] pt-6 lg:mx-0 lg:bg-transparent lg:p-0">
         <City code="BLR" value={round.BLR} leads={round.winner === 'BLR'} scored={round.scored} />
         <City code="MAA" value={round.MAA} leads={round.winner === 'MAA'} scored={round.scored} />
       </div>
