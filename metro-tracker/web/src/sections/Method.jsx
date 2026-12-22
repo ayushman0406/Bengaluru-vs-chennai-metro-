@@ -1,5 +1,5 @@
-import { CITIES, GAPS, RULES, SCRAPED_LABEL, SOURCES } from '../data/overview.js';
-import { MEASURES_CAP, NOT_SCORED, PHASE_ROWS } from '../data/race.js';
+import { CITIES, GAPS, READING, REVIEW, RULES, SCRAPED_LABEL, SOURCES } from '../data/live.js';
+import { GAP_RULE, MEASURES_CAP, NOT_SCORED, PHASE_ROWS } from '../data/race.js';
 import { UNAVAILABLE, rupees } from '../lib/format.js';
 import useEntrance from '../lib/useEntrance.js';
 
@@ -26,11 +26,14 @@ export default function Method() {
             <li data-enter className="t-body max-w-[52ch] text-ink">
               {MEASURES_CAP} scored rounds, one point each. Each round states in the data whether the higher or the lower figure wins, so the page never guesses. Network length and station count are {NOT_SCORED.charAt(0).toLowerCase() + NOT_SCORED.slice(1)}
             </li>
+            <li data-enter className="t-body max-w-[52ch] text-ink">
+              {GAP_RULE}
+            </li>
           </ul>
 
           <figure data-enter className="mt-16">
-            <img src="/images/stripes.jpg" width="1300" height="866" decoding="async" alt="Detail of the train's side: a blue stripe and an orange stripe running along the body and ending in a point before the blue sweep of the nose." className="aspect-[3/2] w-full object-cover" />
-            <figcaption className="t-small mt-3 text-muted">Blue for Bengaluru, orange for Chennai: every figure on this page uses the same two colours. Illustrative 3D model.</figcaption>
+            <img src="/images/noses.jpg" width="1300" height="867" decoding="async" alt="Two metro trains side by side with their noses level: the left one white and blue with Bengaluru on its destination board, the right one white and orange with Chennai on its own." className="aspect-[3/2] w-full object-cover" />
+            <figcaption className="t-small mt-3 text-muted">Blue for Bengaluru, orange for Chennai: every figure on this page uses the same two colours. Illustrative 3D models.</figcaption>
           </figure>
 
           <h3 data-enter className="t-lead mt-16">Still missing</h3>
@@ -102,8 +105,24 @@ export default function Method() {
             ))}
           </ul>
           <p data-enter className="t-small mt-8 max-w-[56ch] text-muted">
-            The scraper last ran on {SCRAPED_LABEL}. It is not part of this repository, so these figures are maintained by hand until it is restored.
+            {READING ?? `The sources were last read on ${SCRAPED_LABEL}.`} A figure on this page changes only once a person has checked it.
           </p>
+
+          {REVIEW.length > 0 && (
+            <>
+              <h3 data-enter className="t-lead mt-16">Waiting for a check</h3>
+              <ul className="mt-6 space-y-4">
+                {REVIEW.map((r) => (
+                  <li key={r.id} data-enter className="t-body max-w-[52ch] text-ink">
+                    <a href={r.url} className="link" target="_blank" rel="noreferrer">
+                      {r.by}
+                    </a>
+                    {r.text.slice(r.by.length)}
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
         </div>
       </div>
     </section>

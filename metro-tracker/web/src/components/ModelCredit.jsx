@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { MODEL_EVENT, live } from '../three/live.js';
 
-/* Caption for the 3D train, with attribution when a downloaded model is in use. */
+/* Caption for the 3D trains, with attribution when a downloaded model is in use. */
 export default function ModelCredit({ className = '' }) {
   const [credit, setCredit] = useState(() => live.credit ?? null);
 
@@ -13,7 +13,7 @@ export default function ModelCredit({ className = '' }) {
 
   return (
     <p className={className}>
-      Illustrative 3D model. Not a BMRCL or CMRL train.
+      Illustrative 3D models. Not BMRCL or CMRL trains.
       {credit?.author && (
         <>
           {' '}

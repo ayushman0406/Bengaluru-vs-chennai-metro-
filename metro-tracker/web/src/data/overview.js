@@ -1,12 +1,16 @@
-/** Curated snapshot. Captured from the published tracker on 25 Aug 2026 and
- *  re-checked by hand against the cited sources on 1 Nov 2026 (the scraper is
- *  not part of this repository, so nothing here updates itself).
+/** The curated figures, as they stood on UPDATED_AT. This is the one place they are kept: the server in
+ *  metro-tracker/server builds its baseline from this file, and the page reads it when the API is not running.
+ *
+ *  Nothing here changes on its own. `npm run review` in metro-tracker/server lists what the sources now say
+ *  differently, and accepting a difference writes it here together with every figure that follows from it
+ *  (scores, delays, shares, totals). After changing a figure by hand, `npm run seed` works those out again.
+ *
  *  Missing figures stay null and render as "Not yet announced". Never coerce to 0. */
 
-export const UPDATED_AT = '2026-11-01';
-export const UPDATED_LABEL = '1 Nov 2026';
-// When the original scraper last ran; the SOURCES statuses below are from that run.
-export const SCRAPED_LABEL = '25 Aug 2026, 12:54 pm';
+export const UPDATED_AT = '2026-12-22';
+export const UPDATED_LABEL = '22 Dec 2026';
+// When the sources were last read; the SOURCES statuses below are from that pass.
+export const SCRAPED_LABEL = '22 Dec 2026, 8:58 pm';
 
 export const CITIES = {
   BLR: {
@@ -19,12 +23,12 @@ export const CITIES = {
     fill: '#1D4ED8',
     overrunCr: 22030,
     overrunPct: 67.2,
-    yearsLate: 22.0,
-    delayMonths: 264,
-    openKm: 96.1,
+    yearsLate: 22.3,
+    delayMonths: 267,
+    openKm: 103.6,
     sanctionedKm: 220.4,
     costPerKm: 387,
-    stations: 83,
+    stations: 88,
     lateCorridors: 5,
     totalCorridors: 7,
     worse: { overrun: true, delay: true },
@@ -53,8 +57,8 @@ export const CITIES = {
 
 export const COMBINED = {
   overrunCr: 26430,
-  yearsLate: 35.8,
-  opened24mKm: 36.9,
+  yearsLate: 36.1,
+  opened24mKm: 41.3,
   sanctionedCrLakh: 1.45,
   currentCrLakh: 1.71,
 };
@@ -70,9 +74,9 @@ export const ROUNDS = [
     direction: 'more',
     winner: 'BLR',
     scored: false,
-    blr: { value: 96.1, label: '96.1 km' },
+    blr: { value: 103.6, label: '103.6 km' },
     maa: { value: 68.8, label: '68.8 km' },
-    note: 'Route kilometres carrying passengers. Chennai’s total includes the Poonamallee Bypass–Vadapalani stretch opened on 11 October 2026.',
+    note: 'Route kilometres carrying passengers. Bengaluru’s total includes the Kalena Agrahara–Suddagunte Palya stretch opened on 14 November 2026, and Chennai’s the Poonamallee Bypass–Vadapalani stretch opened on 11 October 2026.',
   },
   {
     id: 'stations',
@@ -80,7 +84,7 @@ export const ROUNDS = [
     direction: 'more',
     winner: 'BLR',
     scored: false,
-    blr: { value: 83, label: '83' },
+    blr: { value: 88, label: '88' },
     maa: { value: 52, label: '52' },
     note: 'Network totals, which count interchange stations once.',
   },
@@ -89,16 +93,16 @@ export const ROUNDS = [
     name: 'Opened in last 24 months',
     direction: 'more',
     winner: 'BLR',
-    blr: { value: 22.3, label: '22.3 km' },
+    blr: { value: 26.7, label: '26.7 km' },
     maa: { value: 14.6, label: '14.6 km' },
-    note: 'Openings between 1 November 2024 and 1 November 2026: wide enough to catch a real opening, narrow enough that nobody coasts on work finished a decade ago.',
+    note: 'Openings between 22 December 2024 and 22 December 2026: wide enough to catch a real opening, narrow enough that nobody coasts on work finished a decade ago.',
   },
   {
     id: 'delivered',
     name: 'Sanctioned network delivered',
     direction: 'more',
     winner: 'BLR',
-    blr: { value: 43.6, label: '43.6%' },
+    blr: { value: 47, label: '47.0%' },
     maa: { value: 39.7, label: '39.7%' },
     note: 'How much of the network sanctioned so far is carrying passengers. Bengaluru’s Phase 3A is still a proposal, so it is not counted.',
   },
@@ -116,7 +120,7 @@ export const ROUNDS = [
     name: 'Worst single delay',
     direction: 'less',
     winner: 'MAA',
-    blr: { value: 75, label: '75 mo' },
+    blr: { value: 78, label: '78 mo' },
     maa: { value: 38, label: '38 mo' },
     note: 'The single most overdue corridor in each city.',
   },
@@ -142,14 +146,14 @@ export const ROUNDS = [
 
 export const NEXT_ROUND = {
   BLR: [
-    'Blue Line: first deadline December 2025, full service now reported for March 2028. Every month it slips adds to the delay rounds Chennai already leads.',
-    'Pink Line: the 7.5 km elevated half is due in November 2026. Opening it lifts delivery from 43.6% to 47.0% and widens the network lead.',
-    'Running 67% over budget on the two phases with a revised cost, with 124.3 km sanctioned but not yet carrying anyone.',
+    'Blue Line: first deadline December 2025, now expected March 2028. Every month it slips adds to the delay rounds Chennai already leads.',
+    'Pink Line is due in June 2027. Opening all 13.8 km would lift delivery from 47.0% to 53.3% and widen the lead.',
+    'Running 67% over budget on the two phases with a revised cost, with 116.8 km sanctioned but not yet carrying anyone.',
   ],
   MAA: [
-    'Delivery is within reach: about 7 km more in service (75.5 km of 173.1 km) passes Bengaluru’s 43.6% today.',
-    'Phase 2 is reported for end-2028, two years after its first deadline. Holding that date keeps both delay rounds.',
-    'Phase 1 ran 30% over its sanctioned cost. Phase 2, at ₹63,246 crore, has not published a revised figure yet.',
+    'Yellow Line: first deadline December 2026, now expected December 2028. Every month it slips erodes Chennai’s lead in the delay rounds.',
+    'Delivery is within reach: about 13 km more in service (81.4 km of 173.1 km) passes Bengaluru’s 47.0% today.',
+    'Running 30% over budget on the one phase with a revised cost, with 104.3 km sanctioned but not yet carrying anyone.',
   ],
 };
 
@@ -324,16 +328,16 @@ export const CORRIDORS = [
     name: 'Pink Line',
     terminals: 'Kalena Agrahara – Nagawara',
     phase: 'Phase 2',
-    status: 'Under construction',
+    status: 'Partly operational',
     plannedKm: 21.3,
     plannedStations: 18,
     original: '2020-12',
-    expected: '2027-03',
+    expected: '2027-06',
     opened: null,
-    delayLabel: '6 yr 3 mo',
-    delayMonths: 75,
-    source: 'https://en.wikipedia.org/wiki/Pink_Line_(Namma_Metro)',
-    note: 'Phase 2 line, originally deadlined 2020, then March 2025, then December 2026. BMRCL now expects the 7.5 km elevated section (Kalena Agrahara–Tavarekere) in November 2026 and the 13.8 km underground section in March 2027, so the delay is measured to March 2027. 12 of its 18 stations are underground, the main driver of the slip.',
+    delayLabel: '6 yr 6 mo',
+    delayMonths: 78,
+    source: 'https://metrorailnews.in/bengaluru-metro-pink-line-underground-trials-2027/',
+    note: 'Phase 2 line, originally deadlined 2020, then March 2025, then December 2026. The 7.5 km elevated section, Kalena Agrahara to Suddagunte Palya (formerly Tavarekere), opened on 14 November 2026. The delay is measured to June 2027: in December 2026 BMRCL’s managing director gave mid-2027 for the 13.8 km underground section, in place of March 2027. 12 of its 18 stations are underground, the main driver of the slip.',
   },
   {
     id: 'blr-blue',
@@ -350,9 +354,6 @@ export const CORRIDORS = [
     delayLabel: '2 yr 3 mo',
     delayMonths: 27,
     source: 'https://swarajyamag.com/news-brief/bengaluru-metro-blue-line-to-open-in-phases-full-airport-connectivity-now-targeted-for-march-2028',
-    scrape: [
-      { field: 'stations', value: '29', status: 'review', note: 'disagrees with curated baseline 32 by 9% — needs review' },
-    ],
     note: 'Phase 2A (Central Silk Board–KR Pura, 13 stations) announced Sept 2016, state cabinet approval 1 Mar 2017; Phase 2A + 2B cleared by Union Cabinet 20 Apr 2021. Originally targeted 2024-25. Reported in August 2026 to open in phases from 2027, with full service to the airport now targeted for March 2028, three months after the previous December 2027 target.',
   },
   {
@@ -370,10 +371,6 @@ export const CORRIDORS = [
     delayLabel: null,
     delayMonths: null,
     source: 'https://en.wikipedia.org/wiki/Namma_Metro',
-    scrape: [
-      { field: 'km', value: null, status: 'unavailable', note: 'no wikitable row gave both a distance and a station count' },
-      { field: 'stations', value: null, status: 'unavailable', note: 'no wikitable row gave both a distance and a station count' },
-    ],
     note: 'Two fully elevated corridors announced 7 Mar 2020; approved by the Union Cabinet on 16 Aug 2024 at an estimated ₹15,611 crore. No completion date has been confirmed in the sources checked, so both the original and current expected dates are left unrecorded rather than estimated.',
   },
   {
@@ -391,10 +388,6 @@ export const CORRIDORS = [
     delayLabel: null,
     delayMonths: null,
     source: 'https://en.wikipedia.org/wiki/Namma_Metro',
-    scrape: [
-      { field: 'km', value: null, status: 'unavailable', note: 'no wikitable row gave both a distance and a station count' },
-      { field: 'stations', value: null, status: 'unavailable', note: 'no wikitable row gave both a distance and a station count' },
-    ],
     note: 'Announced in the state budget speech of 4 Mar 2022 as a 35 km corridor costing about ₹15,000 crore; approved by the Karnataka state finance department on 11 Nov 2024. Not yet sanctioned, so it is left out of the sanctioned-network and cost totals. Station count and completion dates are not stated in the sources checked.',
   },
   {
@@ -412,9 +405,6 @@ export const CORRIDORS = [
     delayLabel: '3 yr 2 mo',
     delayMonths: 38,
     source: 'https://en.wikipedia.org/wiki/Chennai_Metro',
-    scrape: [
-      { field: 'km', value: '15.5 km', status: 'review', note: '15.46 km disagrees with curated baseline 23.1 by 33% — needs review' },
-    ],
     note: 'Corridor 1 of Phase 1: state approval Nov 2007, Union Council of Ministers approval Jan 2009, construction from Feb 2009, original completion target 2015. Completed 10 Feb 2019 when the AG-DMS–Washermanpet underground stretch opened, also completing Phase 1. Phase 1 as a whole is 45.1 km with 40 stations; the per-line station split is not stated in the sources checked, so it is left unrecorded.',
   },
   {
@@ -432,10 +422,6 @@ export const CORRIDORS = [
     delayLabel: '2 yr 5 mo',
     delayMonths: 29,
     source: 'https://en.wikipedia.org/wiki/Chennai_Metro',
-    scrape: [
-      { field: 'km', value: null, status: 'unavailable', note: 'no wikitable row gave both a distance and a station count' },
-      { field: 'stations', value: null, status: 'unavailable', note: 'no wikitable row gave both a distance and a station count' },
-    ],
     note: 'Corridor 2 of Phase 1: 22 km, of which 9.7 km underground. Original Phase 1 completion target was 2015. The Nehru Park–Chennai Central section opened 25 May 2018, completing the line. Per-line station split is not stated in the sources checked.',
   },
   {
@@ -453,10 +439,6 @@ export const CORRIDORS = [
     delayLabel: '2 yr 3 mo',
     delayMonths: 27,
     source: 'https://en.wikipedia.org/wiki/Chennai_Metro',
-    scrape: [
-      { field: 'km', value: null, status: 'unavailable', note: 'no wikitable row gave both a distance and a station count' },
-      { field: 'stations', value: null, status: 'unavailable', note: 'no wikitable row gave both a distance and a station count' },
-    ],
     note: '9 km northern extension of the Blue Line with nine stations, announced 2014, state approval Dec 2015 and central approval Jun 2016, originally deadlined for end 2019. Construction began Jul 2016, trial runs Dec 2020. Passenger service from 14 Feb 2021, with the final station (Wimco Nagar Depot) opening 13 Mar 2022.',
   },
   {
@@ -474,10 +456,6 @@ export const CORRIDORS = [
     delayLabel: '2 yr',
     delayMonths: 24,
     source: 'https://en.wikipedia.org/wiki/Chennai_Metro',
-    scrape: [
-      { field: 'km', value: '52.9 km', status: 'review', note: '52.9 km disagrees with curated baseline 26.1 by 103% — needs review' },
-      { field: 'stations', value: '19', status: 'review', note: 'disagrees with curated baseline 27 by 30% — needs review' },
-    ],
     note: 'Corridor 4, announced Jul 2017 as a Phase 2 extension from Lighthouse to Poonamallee Bypass. Length and stations are the sum of the cited segments: Poonamallee Bypass–Vadapalani 14.6 km / 11+6 stations and Vadapalani–Lighthouse 11.5 km / 10 stations. The 14.6 km Poonamallee Bypass–Vadapalani stretch (11 stations) opened on 11 Oct 2026, eight months after its announced February 2026 date; Vadapalani–Lighthouse is under construction. Phase 2 was originally deadlined 2026 and is now reported as end-2028, so the corridor’s delay is measured to December 2028.',
   },
   {
@@ -519,12 +497,22 @@ export const CORRIDORS = [
 /** Section-opening events with an explicit kilometre figure in the snapshot. */
 export const OPENINGS = [
   {
+    metro: 'BLR',
+    line: 'Pink Line',
+    name: 'Kalena Agrahara – Suddagunte Palya',
+    date: '2026-11-14',
+    stations: 6,
+    km: 7.5,
+    source: 'https://www.deccanherald.com/india/karnataka/bengaluru/bengaluru-metro-1st-day-of-pink-line-attracts-over-33k-commuters-4218766',
+  },
+  {
     metro: 'MAA',
     line: 'Yellow Line',
     name: 'Poonamallee Bypass – Vadapalani',
     date: '2026-10-11',
     stations: 11,
     km: 14.6,
+    source: 'https://en.wikipedia.org/wiki/Chennai_Metro',
   },
   {
     metro: 'BLR',
@@ -533,6 +521,7 @@ export const OPENINGS = [
     date: '2025-08-11',
     stations: 16,
     km: 19.15,
+    source: 'https://en.wikipedia.org/wiki/Namma_Metro',
   },
   {
     metro: 'BLR',
@@ -541,6 +530,7 @@ export const OPENINGS = [
     date: '2024-11-07',
     stations: 3,
     km: 3.14,
+    source: 'https://en.wikipedia.org/wiki/Namma_Metro',
   },
   {
     metro: 'MAA',
@@ -549,6 +539,7 @@ export const OPENINGS = [
     date: '2022-03-13',
     stations: 9,
     km: 9,
+    source: 'https://en.wikipedia.org/wiki/Chennai_Metro',
   },
 ];
 
@@ -557,10 +548,10 @@ export const SOURCES = [
     id: 'bmrcl_official',
     metro: 'BLR',
     url: 'https://www.bmrc.co.in/news/',
-    role: 'BMRCL notices. Note: bmrcl.co.in does not resolve; www.bmrc.co.in is the live domain, and its news list is JavaScript-rendered so little of it parses.',
+    role: 'BMRCL notices. The live site is www.bmrc.co.in, not bmrcl.co.in. Its news list is filled in by JavaScript, so nothing in it can be read yet.',
     last: SCRAPED_LABEL,
-    status: 'ok',
-    detail: '1 press releases parsed',
+    status: 'empty',
+    detail: '0 news items parsed: the news list is rendered by JavaScript in the browser and the page as served reads "No Data Found", so nothing could be parsed',
   },
   {
     id: 'cmrl_official',
@@ -569,7 +560,7 @@ export const SOURCES = [
     role: 'CMRL press-release archive, parsed from a dated table.',
     last: SCRAPED_LABEL,
     status: 'ok',
-    detail: '1,122 press releases parsed',
+    detail: '1,347 press releases parsed',
   },
   {
     id: 'news_rss_BLR',
@@ -577,8 +568,8 @@ export const SOURCES = [
     url: 'https://news.google.com/rss/search?q=Namma%20Metro%20BMRCL%20Bengaluru%20metro%20delay%20OR%20deadline%20OR%20opening&hl=en-IN&gl=IN&ceid=IN:en',
     role: 'Google News RSS, Bengaluru. Headlines only — no figures are taken from news prose.',
     last: SCRAPED_LABEL,
-    status: 'ok',
-    detail: '100 headlines',
+    status: 'blocked',
+    detail: 'robots.txt disallows /rss/search (Disallow: /), so it was not fetched',
   },
   {
     id: 'news_rss_MAA',
@@ -586,34 +577,35 @@ export const SOURCES = [
     url: 'https://news.google.com/rss/search?q=Chennai%20Metro%20CMRL%20phase%202%20delay%20OR%20deadline%20OR%20opening&hl=en-IN&gl=IN&ceid=IN:en',
     role: 'Google News RSS, Chennai. Headlines only — no figures are taken from news prose.',
     last: SCRAPED_LABEL,
-    status: 'ok',
-    detail: '100 headlines',
+    status: 'blocked',
+    detail: 'robots.txt disallows /rss/search (Disallow: /), so it was not fetched',
   },
   {
     id: 'wikipedia_MAA',
     metro: 'MAA',
-    url: 'https://en.wikipedia.org/w/api.php?action=parse&page=Chennai_Metro&prop=text&format=json',
+    url: 'https://en.wikipedia.org/wiki/Chennai_Metro',
     role: 'Structured line tables and network totals. Secondary source, cross-checked against the curated baseline.',
     last: SCRAPED_LABEL,
     status: 'ok',
-    detail: '14 metrics',
+    detail: '17 of 20 metrics read: 15 agree with the baseline, 2 need review, 3 unavailable. Read the article page because the parse API is off limits: robots.txt disallows /w/api.php (Disallow: /w/), so it was not fetched.',
   },
   {
     id: 'wikipedia_BLR',
     metro: 'BLR',
-    url: 'https://en.wikipedia.org/w/api.php?action=parse&page=Namma_Metro&prop=text&format=json',
+    url: 'https://en.wikipedia.org/wiki/Namma_Metro',
     role: 'Structured line tables and network totals. Secondary source, cross-checked against the curated baseline.',
     last: SCRAPED_LABEL,
     status: 'ok',
-    detail: '14 metrics',
+    detail: '23 of 23 metrics read: 14 agree with the baseline, 9 need review, 0 unavailable. Read the article page because the parse API is off limits: robots.txt disallows /w/api.php (Disallow: /w/), so it was not fetched.',
   },
 ];
 
 export const RULES = [
-  'The scraper is not part of this repository. Every figure on the page was last checked by hand against its cited source on 1 November 2026.',
+  'Every figure on the page was last checked by hand against its cited source on 1 November 2026.',
+  'Openings, lengths, stations and due dates were compared with their sources again on 22 December 2026, and a person approved every change.',
   'A hand-verified baseline holds original deadlines, lengths, station counts and sanctioned costs, each with a source and a note explaining its basis. Scrapers never overwrite it.',
   'Scrapers append a timestamped snapshot on every run, so history is recorded rather than overwritten.',
-  'Scraped values are cross-checked against the baseline; a gap over 5% is flagged “needs review” instead of being trusted.',
+  'Scraped values are cross-checked against the baseline. A gap over 5%, a new opening or a moved due date is put to a person, who accepts it or keeps the figure here.',
   'Anything unparseable is stored as unavailable and shown as “Not yet announced”. Nothing is estimated, and nothing defaults to zero.',
   'Delay is measured against the first announced deadline, never a later revised one. Cost overrun is only claimed where a revised figure has actually been published.',
 ];

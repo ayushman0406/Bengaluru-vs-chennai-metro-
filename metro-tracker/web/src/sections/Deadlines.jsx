@@ -1,10 +1,7 @@
-import { CITIES, OPENINGS } from '../data/overview.js';
+import { CITIES } from '../data/live.js';
 import { DEADLINES } from '../data/race.js';
 import { PHOTOS } from '../data/photos.js';
-import { monthLabel } from '../lib/format.js';
 import useEntrance from '../lib/useEntrance.js';
-
-const partOpen = (code, line) => OPENINGS.find((o) => o.metro === code && o.line === line);
 
 /* Every corridor: when it was first promised, and when it opened or is due. */
 export default function Deadlines() {
@@ -24,10 +21,16 @@ export default function Deadlines() {
         </p>
         <div className="order-1 col-span-12 lg:order-2 lg:col-span-5 lg:col-start-8">
           {DEADLINES.map((group) => (
-            <table key={group.code} data-enter className="w-full border-collapse [&:not(:first-child)]:mt-11">
+            <table key={group.code} data-enter className="w-full table-fixed border-collapse [&:not(:first-child)]:mt-11">
               <caption className="t-body pb-4 text-left font-semibold" style={{ color: group.code === 'BLR' ? 'var(--blr)' : 'var(--maa)' }}>
                 {CITIES[group.code].name}
               </caption>
+              {/* The same columns for both cities, each wide enough on a phone to keep a date on one line. */}
+              <colgroup>
+                <col className="w-[38%]" />
+                <col className="w-[28%]" />
+                <col />
+              </colgroup>
               <thead className="sr-only">
                 <tr>
                   <th scope="col">Corridor</th>
@@ -36,23 +39,22 @@ export default function Deadlines() {
                 </tr>
               </thead>
               <tbody>
-                {group.rows.map((r) => {
-                  const part = r.partly ? partOpen(group.code, r.line) : null;
-                  return (
-                    <tr key={r.id} className="align-baseline">
-                      <th scope="row" className="t-small py-[13px] pr-4 text-left font-normal text-muted">
-                        <span className="mr-2 inline-block h-2.5 w-2.5" style={{ background: r.color || 'var(--muted)' }} aria-hidden="true" />
+                {group.rows.map((r) => (
+                  <tr key={r.id} className="align-baseline">
+                    <th scope="row" className="t-small py-[13px] pr-4 text-left font-normal text-muted">
+                      <span className="flex items-baseline gap-2">
+                        <span className="h-2.5 w-2.5 shrink-0" style={{ background: r.color || 'var(--muted)' }} aria-hidden="true" />
                         {r.line}
-                      </th>
-                      <td className="t-small py-[13px] pr-4 text-ink">{r.promised.replace('Promised ', '')}</td>
-                      <td className="t-small py-[13px] text-right text-ink">
-                        {r.when}
-                        {r.late && <span className="block text-muted">{r.late}</span>}
-                        {part && <span className="block text-muted">{part.km} km open since {monthLabel(part.date.slice(0, 7))}</span>}
-                      </td>
-                    </tr>
-                  );
-                })}
+                      </span>
+                    </th>
+                    <td className="t-small py-[13px] pr-4 text-ink">{r.promised.replace('Promised ', '')}</td>
+                    <td className="t-small py-[13px] text-right text-ink">
+                      {r.when}
+                      {r.late && <span className="block text-muted">{r.late}</span>}
+                      {r.open && <span className="block text-muted">{r.open}</span>}
+                    </td>
+                  </tr>
+                ))}
               </tbody>
             </table>
           ))}

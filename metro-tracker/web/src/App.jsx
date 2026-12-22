@@ -11,13 +11,22 @@ import Deadlines from './sections/Deadlines.jsx';
 import Pipeline from './sections/Pipeline.jsx';
 import Method from './sections/Method.jsx';
 import Footer from './sections/Footer.jsx';
+import { keepPlace } from './lib/keepPlace.js';
 import { startSmoothScroll } from './lib/smoothScroll.js';
 
-// Development only: /?still=<name> shows the train alone, for capturing stills.
+// Development only: /?still=<name> shows the trains alone, for capturing stills.
 const STILL = import.meta.env.DEV && new URLSearchParams(window.location.search).has('still');
 
 export default function App() {
-  useEffect(() => (STILL ? undefined : startSmoothScroll()), []);
+  useEffect(() => {
+    if (STILL) return undefined;
+    const stop = startSmoothScroll();
+    const leave = keepPlace();
+    return () => {
+      leave();
+      stop();
+    };
+  }, []);
   if (STILL) return <MetroStage />;
 
   return (
@@ -25,7 +34,7 @@ export default function App() {
       <a href="#main" className="button sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60]">
         Skip to content
       </a>
-      {/* The VS sits under the train's canvas, so the train crosses in front of it. */}
+      {/* The VS sits under the trains' canvas, so the trains cross in front of it. */}
       <Versus />
       <MetroStage />
       <Nav />

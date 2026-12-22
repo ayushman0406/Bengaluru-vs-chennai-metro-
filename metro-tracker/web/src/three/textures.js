@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 
-/* Small procedural textures drawn once on a canvas. They are surface data for the
-   3D model (steel grain, lit interiors, signage), not illustrations. */
+/* Small procedural textures drawn once on a canvas: surface data for the 3D
+   model, not illustrations. */
 
 function canvas(w, h) {
   const c = document.createElement('canvas');
@@ -19,114 +19,104 @@ function rng(seed) {
   };
 }
 
-function finish(c, { srgb = true, repeat } = {}) {
+function finish(c, { srgb = true, repeat = false } = {}) {
   const t = new THREE.CanvasTexture(c);
   if (srgb) t.colorSpace = THREE.SRGBColorSpace;
   t.anisotropy = 8;
-  if (repeat) {
-    t.wrapS = t.wrapT = THREE.RepeatWrapping;
-    t.repeat.set(...repeat);
-  }
+  if (repeat) t.wrapS = t.wrapT = THREE.RepeatWrapping;
   return t;
 }
 
-/* Fine horizontal grain for stainless steel, used as a roughness map. */
-export function brushedSteel() {
-  const [c, g] = canvas(512, 512);
-  const r = rng(7);
-  g.fillStyle = '#7a7a7a';
-  g.fillRect(0, 0, 512, 512);
-  for (let i = 0; i < 2600; i++) {
-    const y = r() * 512;
-    const v = 100 + r() * 70;
-    g.strokeStyle = `rgba(${v},${v},${v},${0.25 + r() * 0.35})`;
-    g.lineWidth = 0.6 + r() * 0.8;
-    g.beginPath();
-    const x = r() * 512;
-    g.moveTo(x, y);
-    g.lineTo(x + 40 + r() * 220, y + (r() - 0.5) * 0.6);
-    g.stroke();
-  }
-  return finish(c, { srgb: false, repeat: [0.12, 0.6] });
-}
-
-/* What you see through a metro window: ceiling light strip, grab rails, seat backs. */
-export function carInterior({ doorway = false } = {}) {
-  const [c, g] = canvas(512, 256);
-  const grad = g.createLinearGradient(0, 0, 0, 256);
-  grad.addColorStop(0, '#fff6e2');
-  grad.addColorStop(0.18, '#f1e3c4');
-  grad.addColorStop(0.65, '#cdbb98');
-  grad.addColorStop(1, '#8f7f63');
-  g.fillStyle = grad;
-  g.fillRect(0, 0, 512, 256);
-
-  // Ceiling light strip.
-  g.fillStyle = '#ffffff';
-  g.fillRect(0, 10, 512, 10);
-  // Far-side windows (darker sky band).
-  g.fillStyle = 'rgba(60,80,110,0.55)';
-  for (let x = 20; x < 512; x += 170) g.fillRect(x, 56, 130, 70);
-  // Grab rail and poles.
-  g.fillStyle = 'rgba(210,214,220,0.95)';
-  g.fillRect(0, 40, 512, 4);
-  for (let x = doorway ? 240 : 60; x < 512; x += doorway ? 600 : 130) g.fillRect(x, 40, 5, 216);
-
-  if (doorway) {
-    // Standing area: floor visible, no seats.
-    g.fillStyle = '#6f6555';
-    g.fillRect(0, 200, 512, 56);
-  } else {
-    // Longitudinal seat backs (blue) and floor.
-    g.fillStyle = '#2b4f8f';
-    for (let x = 0; x < 512; x += 128) {
-      g.beginPath();
-      g.roundRect(x + 6, 150, 116, 60, 10);
-      g.fill();
-    }
-    g.fillStyle = '#5c5446';
-    g.fillRect(0, 214, 512, 42);
-  }
-  return finish(c);
-}
-
-/* Station name board. */
-export function stationSign(name, sub) {
-  const [c, g] = canvas(1024, 256);
-  g.fillStyle = '#0f1b33';
-  g.fillRect(0, 0, 1024, 256);
-  g.fillStyle = '#ffffff';
-  g.font = '800 104px Inter, system-ui, sans-serif';
-  g.textAlign = 'center';
-  g.textBaseline = 'middle';
-  g.fillText(name, 512, 112);
-  g.fillStyle = '#9fb3d9';
-  g.font = '600 38px Inter, system-ui, sans-serif';
-  g.fillText(sub, 512, 200);
-  g.fillStyle = '#2563eb';
-  g.fillRect(0, 238, 512, 18);
-  g.fillStyle = '#ea580c';
-  g.fillRect(512, 238, 512, 18);
-  return finish(c);
-}
-
-/* Roof grille slats. */
-export function grille() {
-  const [c, g] = canvas(256, 64);
-  g.fillStyle = '#4b5260';
-  g.fillRect(0, 0, 256, 64);
-  g.fillStyle = '#1d2129';
-  for (let x = 4; x < 256; x += 10) g.fillRect(x, 6, 5, 52);
-  return finish(c);
-}
-
-/* Soft radial falloff, used for headlight beams and contact shadows. */
+/* Soft radial falloff, for the halo round a lamp. */
 export function radial() {
   const [c, g] = canvas(128, 128);
   const grad = g.createRadialGradient(64, 64, 0, 64, 64, 64);
   grad.addColorStop(0, 'rgba(255,255,255,1)');
+  grad.addColorStop(0.25, 'rgba(255,255,255,0.35)');
   grad.addColorStop(1, 'rgba(255,255,255,0)');
   g.fillStyle = grad;
   g.fillRect(0, 0, 128, 128);
   return finish(c, { srgb: false });
+}
+
+// A 5 × 7 dot-matrix face, for the letters the two destination boards need.
+const GLYPHS = {
+  A: ['01110', '10001', '10001', '11111', '10001', '10001', '10001'],
+  B: ['11110', '10001', '10001', '11110', '10001', '10001', '11110'],
+  C: ['01110', '10001', '10000', '10000', '10000', '10001', '01110'],
+  E: ['11111', '10000', '10000', '11110', '10000', '10000', '11111'],
+  G: ['01110', '10001', '10000', '10111', '10001', '10001', '01110'],
+  H: ['10001', '10001', '10001', '11111', '10001', '10001', '10001'],
+  I: ['01110', '00100', '00100', '00100', '00100', '00100', '01110'],
+  L: ['10000', '10000', '10000', '10000', '10000', '10000', '11111'],
+  N: ['10001', '11001', '10101', '10011', '10001', '10001', '10001'],
+  R: ['11110', '10001', '10001', '11110', '10100', '10010', '10001'],
+  U: ['10001', '10001', '10001', '10001', '10001', '10001', '01110'],
+};
+export const BOARD_RATIO = 60 / 9;
+
+/* The destination board: the train's city in lit dots, so colour is never the
+   only thing telling the two trains apart. */
+export function destination(text) {
+  const [cols, rows, dot] = [60, 9, 14];
+  const [c, g] = canvas(cols * dot, rows * dot);
+  g.fillStyle = '#05070b';
+  g.fillRect(0, 0, c.width, c.height);
+  const start = Math.round((cols - (text.length * 6 - 1)) / 2);
+  const lit = (x, y) => {
+    const i = Math.floor((x - start) / 6);
+    const glyph = GLYPHS[text[i]];
+    return glyph?.[y - 1]?.[(x - start) % 6] === '1';
+  };
+  for (let y = 0; y < rows; y++) {
+    for (let x = 0; x < cols; x++) {
+      const on = x >= start && lit(x, y);
+      g.fillStyle = on ? '#f4f8ff' : '#10151f';
+      g.beginPath();
+      g.arc((x + 0.5) * dot, (y + 0.5) * dot, dot * (on ? 0.47 : 0.3), 0, Math.PI * 2);
+      g.fill();
+    }
+  }
+  return finish(c);
+}
+
+/* Soft-edged dark strip laid under a train, where its body keeps light off the track. */
+export function underShade() {
+  const [c, g] = canvas(256, 64);
+  const image = g.createImageData(256, 64);
+  const ease = (v) => Math.min(1, Math.max(0, v)) ** 1.5;
+  for (let y = 0; y < 64; y++) {
+    for (let x = 0; x < 256; x++) {
+      const across = ease((1 - Math.abs((y + 0.5) / 32 - 1)) * 2.2);
+      const along = ease(Math.min(x + 0.5, 255.5 - x) / 7);
+      image.data[(y * 256 + x) * 4 + 3] = 255 * across * along;
+    }
+  }
+  g.putImageData(image, 0, 0);
+  return finish(c, { srgb: false });
+}
+
+/* A stretch of bored-tunnel lining, unrolled: precast rings with their joints
+   and bolt pockets. u runs round the bore, v along it, one ring per repeat. */
+export function lining() {
+  const [c, g] = canvas(1024, 128);
+  const r = rng(11);
+  g.fillStyle = '#8f98ab';
+  g.fillRect(0, 0, 1024, 128);
+  for (let i = 0; i < 900; i++) {
+    const v = 120 + r() * 60;
+    g.fillStyle = `rgba(${v},${v + 6},${v + 18},0.10)`;
+    g.fillRect(r() * 1024, r() * 128, 4 + r() * 40, 1 + r() * 5);
+  }
+  g.fillStyle = '#4a5164';
+  g.fillRect(0, 0, 1024, 5);
+  for (let i = 0; i < 6; i++) {
+    const x = (i / 6) * 1024 + 40;
+    g.fillRect(x, 0, 5, 128);
+    g.fillStyle = '#5d657a';
+    for (const y of [38, 84]) g.fillRect(x + 28, y, 20, 11);
+    for (const y of [38, 84]) g.fillRect(x - 46, y, 20, 11);
+    g.fillStyle = '#4a5164';
+  }
+  return finish(c, { repeat: true });
 }

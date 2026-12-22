@@ -12,8 +12,8 @@
   --color-maa: var(--maa);
 }
 
-/* The page wears the train's livery: one navy field (the sweep round its nose)
-   and its pearl paint as the ink. Each city keeps its line colour. */
+/* One navy field, the night both trains run through, with their pearl paint as
+   the ink. Each city keeps the colour its train wears. */
 :root {
   color-scheme: dark;
   --ground: #141a33;
@@ -44,6 +44,9 @@
 
 html {
   scroll-padding-top: var(--bar);
+  /* The browser's own anchoring takes a pin being measured again for content added above, and
+     moves the page by the length of the pin. lib/keepPlace.js keeps the reader's place instead. */
+  overflow-anchor: none;
   background: var(--ground);
 }
 
@@ -79,6 +82,7 @@ body {
 .t-body {
   font-size: var(--step-body);
   line-height: 1.5;
+  text-wrap: pretty;
 }
 .t-lead {
   font-size: var(--step-lead);
@@ -92,6 +96,10 @@ body {
   font-weight: 900;
   letter-spacing: -0.04em;
   text-wrap: balance;
+}
+/* A round's two figures share a line, so on a phone they go on shrinking with the screen where a heading stops. */
+.t-pair {
+  font-size: min(var(--step-head), 9.6vw);
 }
 .t-display {
   font-size: var(--step-display);
@@ -132,6 +140,12 @@ body {
 .button:active {
   transform: scale(0.98);
 }
+/* In the bar, beside the links. */
+.button.compact {
+  min-height: 40px;
+  padding: 0 1.1em;
+  font-size: var(--step-small);
+}
 .button.on-pearl {
   background: var(--navy);
   color: var(--pearl);
@@ -153,19 +167,33 @@ body {
 
 /* ---------- Masked lines: each line rises from behind its own baseline ---------- */
 
+/* Clipped top and bottom only: tight tracking leaves the last glyph wider than its box. */
 .mask {
   display: block;
-  overflow: clip;
-  padding-block: 0.06em;
-  margin-block: -0.06em;
+  overflow: visible clip;
+  padding-block: 0.1em 0.16em;
+  margin-block: -0.1em -0.16em;
 }
-.mask > span {
+.mask > span,
+.mask [data-sink] {
+  display: inline-block;
+}
+
+/* One character of a figure, hidden below its baseline until it rises. */
+.rise-char {
+  display: inline-block;
+  overflow: visible clip;
+  padding-block: 0.1em;
+  margin-block: -0.1em;
+  vertical-align: bottom;
+}
+.rise-char > span {
   display: inline-block;
 }
 
 @media (prefers-reduced-motion: no-preference) {
   .js .rise-on-load > span {
-    transform: translateY(108%);
+    transform: translateY(124%);
     animation: rise 900ms var(--ease-out) forwards;
   }
   .js .rise-on-load.second > span {
@@ -190,19 +218,36 @@ body {
   }
 }
 
-/* The VS behind the train on the first screen: V in Bengaluru's colour, S in
-   Chennai's, both sunk into the navy so the scoreboard stays the loudest thing. */
+/* What lies behind the words: the trains' canvas, and the VS under it. It stands still while the
+   story moves over it; where no scene is pinned (PINNED in lib/motion.js) it belongs to the page,
+   so a picture and its words scroll as one. */
+.backdrop {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 0;
+  pointer-events: none;
+}
+@media (min-height: 520px) and (prefers-reduced-motion: no-preference) {
+  .backdrop {
+    position: fixed;
+  }
+  /* A link to the rounds goes on into the first one, to where it has been told: both numbers up,
+     the gap open, and some way still to scroll before they leave. */
+  #rounds {
+    scroll-margin-top: calc(var(--pin) * -0.55 - var(--bar));
+  }
+}
+
+/* The VS on the first screen: V in Bengaluru's colour beside Bengaluru's train, S
+   in Chennai's beside Chennai's, both sunk into the navy so the scoreboard and
+   the trains stay the loudest things. Versus.jsx measures where they go. */
 .versus-mark {
   position: absolute;
   left: 50%;
   top: var(--vs-y, 46%);
-  margin: 0;
-  display: flex;
-  transform: translate(-50%, -50%);
   font-size: var(--vs-size, 30vw);
   font-weight: 900;
   line-height: 0.8;
-  letter-spacing: -0.06em;
   white-space: nowrap;
 }
 .versus-mark > span,
@@ -211,15 +256,17 @@ body {
 }
 .versus-v {
   color: color-mix(in srgb, var(--blr) 40%, var(--ground));
+  transform: translate(calc(-50% - var(--vs-out, 30vw)), -50%);
 }
 .versus-s {
   color: color-mix(in srgb, var(--maa) 40%, var(--ground));
+  transform: translate(calc(-50% + var(--vs-out, 30vw)), -50%);
 }
 @media (prefers-reduced-motion: no-preference) {
-  .js .versus-v > span {
+  .js .versus-v > span > span {
     animation: vs-from-left 1200ms var(--ease-out) 250ms both;
   }
-  .js .versus-s > span {
+  .js .versus-s > span > span {
     animation: vs-from-right 1200ms var(--ease-out) 330ms both;
   }
 }
@@ -236,7 +283,7 @@ body {
   }
 }
 
-/* The live 3D train sits behind the page; sections with their own field cover it. */
+/* The live 3D trains sit behind the page; sections with their own field cover them. */
 .stage-gap {
   pointer-events: none;
 }

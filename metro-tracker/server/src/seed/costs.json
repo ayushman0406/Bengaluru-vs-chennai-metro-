@@ -1,0 +1,116 @@
+{
+  "generatedFrom": {
+    "file": "metro-tracker/web/src/data/overview.js",
+    "sha256": "9fa6eeb4acaffe96eca543966af4f5265f0a60536155f9fd2e577c4ef27dff95",
+    "snapshotUpdatedAt": "2026-12-22"
+  },
+  "phases": [
+    {
+      "id": "blr-p1",
+      "metro": "BLR",
+      "name": "Phase 1",
+      "km": 42.3,
+      "sanctionedCr": 6395,
+      "sanctionedYear": 2006,
+      "revisedCr": 14405,
+      "revisedYear": 2017,
+      "stillRising": false,
+      "knownGaps": [],
+      "sourceUrl": null,
+      "sourceNote": "Budgeted at ₹6,395 crore on approval in 2006. Revised four times as the scope grew from 33 km to 42.3 km and deadlines slipped: ₹8,158 crore, then ₹11,609 crore in 2011, ₹13,845 crore in 2015, and a final ₹14,405 crore. Phase 1 missed nine deadlines.",
+      "sort": 0
+    },
+    {
+      "id": "blr-p2",
+      "metro": "BLR",
+      "name": "Phase 2",
+      "km": 75.3,
+      "sanctionedCr": 26405,
+      "sanctionedYear": 2014,
+      "revisedCr": 40425,
+      "revisedYear": 2025,
+      "stillRising": true,
+      "knownGaps": [],
+      "sourceUrl": null,
+      "sourceNote": "Estimated at ₹26,405 crore when the Union Cabinet cleared Phase 2 in January 2014. Reported at ₹30,000 crore, then ₹32,000 crore by October 2018. In May 2025 the Karnataka government approved a further escalation of ₹9,729 crore, taking Phase 2 to ₹40,425 crore. Still under construction, so this is not yet a final figure.",
+      "sort": 1
+    },
+    {
+      "id": "blr-p2ab",
+      "metro": "BLR",
+      "name": "Phase 2A & 2B",
+      "km": 58.2,
+      "sanctionedCr": 14788,
+      "sanctionedYear": 2021,
+      "revisedCr": null,
+      "revisedYear": null,
+      "stillRising": false,
+      "knownGaps": [],
+      "sourceUrl": null,
+      "sourceNote": "Phase 2A alone was estimated at ₹4,202 crore in its 2016 DPR. The Union Cabinet cleared Phase 2A and 2B together on 20 April 2021 at ₹14,788 crore for 58.19 km. No revised figure has been published in the sources checked, so no overrun is claimed.",
+      "sort": 2
+    },
+    {
+      "id": "blr-p3",
+      "metro": "BLR",
+      "name": "Phase 3",
+      "km": 44.6,
+      "sanctionedCr": 15611,
+      "sanctionedYear": 2024,
+      "revisedCr": null,
+      "revisedYear": null,
+      "stillRising": false,
+      "knownGaps": [],
+      "sourceUrl": null,
+      "sourceNote": "Two elevated corridors approved by the Union Cabinet on 16 August 2024 at an estimated ₹15,611 crore. Construction had not started at the time of writing.",
+      "sort": 3
+    },
+    {
+      "id": "maa-p1",
+      "metro": "MAA",
+      "name": "Phase 1",
+      "km": 45.1,
+      "sanctionedCr": 14600,
+      "sanctionedYear": 2009,
+      "revisedCr": 19000,
+      "revisedYear": 2016,
+      "stillRising": false,
+      "knownGaps": [
+        "audited_final_cost"
+      ],
+      "sourceUrl": null,
+      "sourceNote": "Base cost of ₹14,600 crore at approval (59% loaned by JICA, 15% Government of India, 21% Government of Tamil Nadu). Revised to about ₹19,000 crore by 2016 because of contract problems, price escalation and project variations (Business Standard, Sept 2016). No audited final cost was found in the sources checked; a ₹23,770 crore figure that circulates online is unsourced and is not used. 25 km of the 45.1 km is underground, which is the main reason the per-km cost is higher than Bengaluru's Phase 1.",
+      "sort": 4
+    },
+    {
+      "id": "maa-p1x",
+      "metro": "MAA",
+      "name": "Phase 1 Extension",
+      "km": 9.1,
+      "sanctionedCr": 3770,
+      "sanctionedYear": 2016,
+      "revisedCr": null,
+      "revisedYear": null,
+      "stillRising": false,
+      "knownGaps": [],
+      "sourceUrl": null,
+      "sourceNote": "Washermanpet–Wimco Nagar, ₹3,770 crore inclusive of escalation and taxes, 57% loaned by JICA. CMRL publishes this as the completed cost, so no separate revised figure exists and no overrun is claimed.",
+      "sort": 5
+    },
+    {
+      "id": "maa-p2",
+      "metro": "MAA",
+      "name": "Phase 2",
+      "km": 118.9,
+      "sanctionedCr": 63246,
+      "sanctionedYear": 2024,
+      "revisedCr": null,
+      "revisedYear": null,
+      "stillRising": false,
+      "knownGaps": [],
+      "sourceUrl": null,
+      "sourceNote": "Three corridors totalling 118.9 km and 128 stations, approved by the Union Cabinet on 3 October 2024 at ₹63,246 crore. Note: the English Wikipedia article states '₹63.25 billion', which is a units error — the sanctioned figure is ₹63,246 crore (₹632.46 billion), as per the PIB release. Construction began in November 2020, four years before this sanction.",
+      "sort": 6
+    }
+  ]
+}

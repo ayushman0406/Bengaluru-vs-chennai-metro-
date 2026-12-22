@@ -1,0 +1,22 @@
+{
+  "name": "metro-tracker-server",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Scraper and API for the Bengaluru vs Chennai metro tracker.",
+  "type": "module",
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "scripts": {
+    "migrate": "node --experimental-sqlite --disable-warning=ExperimentalWarning src/db/migrate.js",
+    "seed": "node --experimental-sqlite --disable-warning=ExperimentalWarning src/seed/seed.js",
+    "seed:generate": "node src/seed/generate.js",
+    "scrape": "node --experimental-sqlite --disable-warning=ExperimentalWarning src/scrapers/runner.js",
+    "review": "node --experimental-sqlite --disable-warning=ExperimentalWarning src/review.js",
+    "start": "node --experimental-sqlite --disable-warning=ExperimentalWarning src/index.js",
+    "test": "node --experimental-sqlite --disable-warning=ExperimentalWarning --test test/*.test.js"
+  },
+  "dependencies": {
+    "cheerio": "^1.2.0"
+  }
+}

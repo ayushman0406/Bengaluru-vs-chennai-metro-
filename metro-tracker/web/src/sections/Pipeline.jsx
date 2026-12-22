@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { CITIES } from '../data/overview.js';
+import { CITIES } from '../data/live.js';
 import { STAGES } from '../data/race.js';
 import { PHOTOS } from '../data/photos.js';
 import useEntrance from '../lib/useEntrance.js';

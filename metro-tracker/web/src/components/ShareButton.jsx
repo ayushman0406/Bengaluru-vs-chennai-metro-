@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { CITIES, SCORE } from '../data/overview.js';
+import { CITIES, SCORE } from '../data/live.js';
 
 /* Shares the scoreboard: the system share sheet where there is one, otherwise
    the link goes to the clipboard and the button says so. */

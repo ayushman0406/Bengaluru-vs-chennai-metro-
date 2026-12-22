@@ -1,0 +1,571 @@
+{
+  "generatedFrom": {
+    "file": "metro-tracker/web/src/data/overview.js",
+    "sha256": "9fa6eeb4acaffe96eca543966af4f5265f0a60536155f9fd2e577c4ef27dff95",
+    "snapshotUpdatedAt": "2026-12-22"
+  },
+  "curatedAt": "2026-12-22",
+  "metros": [
+    {
+      "code": "BLR",
+      "name": "Bengaluru",
+      "system": "Namma Metro",
+      "agency": "BMRCL",
+      "opened": "2011-10-20",
+      "color": "#2563EB",
+      "fill": "#1D4ED8",
+      "networkKm": 103.6,
+      "networkStations": 88,
+      "sourceUrl": "https://en.wikipedia.org/wiki/Namma_Metro",
+      "sourceNote": "Route length and stations in service, interchange stations counted once. Compared with the infobox of the Wikipedia article on every scrape.",
+      "sort": 0
+    },
+    {
+      "code": "MAA",
+      "name": "Chennai",
+      "system": "Chennai Metro",
+      "agency": "CMRL",
+      "opened": "2015-06-29",
+      "color": "#EA580C",
+      "fill": "#C2410C",
+      "networkKm": 68.8,
+      "networkStations": 52,
+      "sourceUrl": "https://en.wikipedia.org/wiki/Chennai_Metro",
+      "sourceNote": "Route length and stations in service, interchange stations counted once. Compared with the infobox of the Wikipedia article on every scrape.",
+      "sort": 1
+    }
+  ],
+  "corridors": [
+    {
+      "id": "blr-purple",
+      "metro": "BLR",
+      "name": "Purple Line",
+      "terminals": "Whitefield (Kadugodi) – Challaghatta",
+      "phase": "Phase 1 & 2",
+      "phaseIds": [
+        "blr-p1",
+        "blr-p2"
+      ],
+      "status": "Operational",
+      "plannedKm": 18.2,
+      "plannedStations": 17,
+      "original": "2011-12",
+      "expected": null,
+      "opened": "2016-04",
+      "color": "#7C3AED",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Namma_Metro",
+      "sourceNote": "Original scope = Phase 1, approved 2006 targeting 2011; Phase 1 missed nine deadlines. Purple Line's Phase 1 scope completed 30 Apr 2016 when the Cubbon Park–KSR underground section linked the east and west sections.",
+      "wikipedia": {
+        "table": "Phase 1",
+        "rows": [
+          {
+            "line": "Purple"
+          }
+        ]
+      },
+      "sort": 0
+    },
+    {
+      "id": "blr-green",
+      "metro": "BLR",
+      "name": "Green Line",
+      "terminals": "Madavara – Silk Institute",
+      "phase": "Phase 1 & 2",
+      "phaseIds": [
+        "blr-p1",
+        "blr-p2"
+      ],
+      "status": "Operational",
+      "plannedKm": 24.1,
+      "plannedStations": 23,
+      "original": "2011-12",
+      "expected": null,
+      "opened": "2017-06",
+      "color": "#16A34A",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Namma_Metro",
+      "sourceNote": "Original scope = Phase 1, approved 2006 targeting 2011. Green Line's Phase 1 scope completed 18 Jun 2017, which also completed Phase 1 overall. Planned figures are derived: Phase 1 total (42.3 km / 40 stations) minus the Purple Line Phase 1 sections (18.22 km / 17 stations).",
+      "wikipedia": {
+        "table": "Phase 1",
+        "rows": [
+          {
+            "line": "Green"
+          }
+        ]
+      },
+      "sort": 1
+    },
+    {
+      "id": "blr-yellow",
+      "metro": "BLR",
+      "name": "Yellow Line",
+      "terminals": "RV Road – Bommasandra",
+      "phase": "Phase 2",
+      "phaseIds": [
+        "blr-p2"
+      ],
+      "status": "Operational",
+      "plannedKm": 19.1,
+      "plannedStations": 16,
+      "original": "2021-12",
+      "expected": null,
+      "opened": "2025-08",
+      "color": "#EAB308",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Namma_Metro",
+      "sourceNote": "Part of Phase 2 (Union Cabinet approval 30 Jan 2014); originally deadlined for 2021. Opening was delayed largely by rolling-stock supply: the CRRC train contract was held up by manufacturing clearances and visa issues for Chinese engineers until Dec 2023. Inaugurated 10 Aug 2025, revenue service 11 Aug 2025.",
+      "wikipedia": {
+        "table": "Phase 2",
+        "rows": [
+          {
+            "line": "Yellow"
+          }
+        ]
+      },
+      "sort": 2
+    },
+    {
+      "id": "blr-pink",
+      "metro": "BLR",
+      "name": "Pink Line",
+      "terminals": "Kalena Agrahara – Nagawara",
+      "phase": "Phase 2",
+      "phaseIds": [
+        "blr-p2"
+      ],
+      "status": "Partly operational",
+      "plannedKm": 21.3,
+      "plannedStations": 18,
+      "original": "2020-12",
+      "expected": "2027-06",
+      "opened": null,
+      "color": "#EC4899",
+      "sourceUrl": "https://metrorailnews.in/bengaluru-metro-pink-line-underground-trials-2027/",
+      "sourceNote": "Phase 2 line, originally deadlined 2020, then March 2025, then December 2026. The 7.5 km elevated section, Kalena Agrahara to Suddagunte Palya (formerly Tavarekere), opened on 14 November 2026. The delay is measured to June 2027: in December 2026 BMRCL’s managing director gave mid-2027 for the 13.8 km underground section, in place of March 2027. 12 of its 18 stations are underground, the main driver of the slip.",
+      "wikipedia": {
+        "table": "Phase 2",
+        "rows": [
+          {
+            "line": "Pink"
+          }
+        ]
+      },
+      "sort": 3
+    },
+    {
+      "id": "blr-blue",
+      "metro": "BLR",
+      "name": "Blue Line",
+      "terminals": "Central Silk Board – KR Pura – Kempegowda International Airport",
+      "phase": "Phase 2A & 2B",
+      "phaseIds": [
+        "blr-p2ab"
+      ],
+      "status": "Under construction",
+      "plannedKm": 58.2,
+      "plannedStations": 32,
+      "original": "2025-12",
+      "expected": "2028-03",
+      "opened": null,
+      "color": "#2563EB",
+      "sourceUrl": "https://swarajyamag.com/news-brief/bengaluru-metro-blue-line-to-open-in-phases-full-airport-connectivity-now-targeted-for-march-2028",
+      "sourceNote": "Phase 2A (Central Silk Board–KR Pura, 13 stations) announced Sept 2016, state cabinet approval 1 Mar 2017; Phase 2A + 2B cleared by Union Cabinet 20 Apr 2021. Originally targeted 2024-25. Reported in August 2026 to open in phases from 2027, with full service to the airport now targeted for March 2028, three months after the previous December 2027 target.",
+      "wikipedia": {
+        "table": "Phase 2",
+        "rows": [
+          {
+            "line": "Blue"
+          }
+        ]
+      },
+      "sort": 4
+    },
+    {
+      "id": "blr-p3",
+      "metro": "BLR",
+      "name": "Phase 3 (Orange + Red Lines)",
+      "terminals": "Kempapura – JP Nagar 4th Phase; Hosahalli – Kadabagere",
+      "phase": "Phase 3",
+      "phaseIds": [
+        "blr-p3"
+      ],
+      "status": "Approved",
+      "plannedKm": 44.6,
+      "plannedStations": 31,
+      "original": null,
+      "expected": null,
+      "opened": null,
+      "color": "#EA580C",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Namma_Metro",
+      "sourceNote": "Two fully elevated corridors announced 7 Mar 2020; approved by the Union Cabinet on 16 Aug 2024 at an estimated ₹15,611 crore. No completion date has been confirmed in the sources checked, so both the original and current expected dates are left unrecorded rather than estimated.",
+      "wikipedia": {
+        "table": "Phase 3",
+        "rows": [
+          {
+            "line": "Orange",
+            "from": "Kempapura",
+            "to": "JP Nagar 4th Phase"
+          },
+          {
+            "line": "Grey",
+            "from": "Hosahalli",
+            "to": "Kadabagere"
+          }
+        ]
+      },
+      "sort": 5
+    },
+    {
+      "id": "blr-p3a",
+      "metro": "BLR",
+      "name": "Phase 3A (Sarjapura - Hebbal)",
+      "terminals": "Hebbal – Sarjapura",
+      "phase": "Phase 3A",
+      "phaseIds": [],
+      "status": "DPR stage",
+      "plannedKm": 35,
+      "plannedStations": null,
+      "original": null,
+      "expected": null,
+      "opened": null,
+      "color": "#F97316",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Namma_Metro",
+      "sourceNote": "Announced in the state budget speech of 4 Mar 2022 as a 35 km corridor costing about ₹15,000 crore; approved by the Karnataka state finance department on 11 Nov 2024. Not yet sanctioned, so it is left out of the sanctioned-network and cost totals. Station count and completion dates are not stated in the sources checked.",
+      "wikipedia": {
+        "table": "Phase 3",
+        "rows": [
+          {
+            "line": "Red",
+            "from": [
+              "Hebbal",
+              "Hebbala"
+            ],
+            "to": "Sarjapura"
+          }
+        ]
+      },
+      "sort": 6
+    },
+    {
+      "id": "maa-blue",
+      "metro": "MAA",
+      "name": "Blue Line",
+      "terminals": "Washermanpet – Chennai International Airport",
+      "phase": "Phase 1",
+      "phaseIds": [
+        "maa-p1"
+      ],
+      "status": "Operational",
+      "plannedKm": 23.1,
+      "plannedStations": null,
+      "original": "2015-12",
+      "expected": null,
+      "opened": "2019-02",
+      "color": "#2563EB",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Chennai_Metro",
+      "sourceNote": "Corridor 1 of Phase 1: state approval Nov 2007, Union Council of Ministers approval Jan 2009, construction from Feb 2009, original completion target 2015. Completed 10 Feb 2019 when the AG-DMS–Washermanpet underground stretch opened, also completing Phase 1. Phase 1 as a whole is 45.1 km with 40 stations; the per-line station split is not stated in the sources checked, so it is left unrecorded.",
+      "wikipedia": {
+        "table": "Phase 1",
+        "rows": [
+          {
+            "line": "Blue",
+            "from": "Chennai Airport",
+            "to": "Little Mount"
+          },
+          {
+            "line": "Blue",
+            "from": "Little Mount",
+            "to": "AG–DMS"
+          },
+          {
+            "line": "Blue",
+            "from": "AG–DMS",
+            "to": "Washermanpet"
+          }
+        ]
+      },
+      "sort": 7
+    },
+    {
+      "id": "maa-green",
+      "metro": "MAA",
+      "name": "Green Line",
+      "terminals": "Chennai Central – St. Thomas Mount",
+      "phase": "Phase 1",
+      "phaseIds": [
+        "maa-p1"
+      ],
+      "status": "Operational",
+      "plannedKm": 22,
+      "plannedStations": null,
+      "original": "2015-12",
+      "expected": null,
+      "opened": "2018-05",
+      "color": "#16A34A",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Chennai_Metro",
+      "sourceNote": "Corridor 2 of Phase 1: 22 km, of which 9.7 km underground. Original Phase 1 completion target was 2015. The Nehru Park–Chennai Central section opened 25 May 2018, completing the line. Per-line station split is not stated in the sources checked.",
+      "wikipedia": {
+        "table": "Phase 1",
+        "rows": [
+          {
+            "line": "Green"
+          }
+        ]
+      },
+      "sort": 8
+    },
+    {
+      "id": "maa-bluex",
+      "metro": "MAA",
+      "name": "Blue Line Extension",
+      "terminals": "Washermanpet – Wimco Nagar",
+      "phase": "Phase 1 Extension",
+      "phaseIds": [
+        "maa-p1x"
+      ],
+      "status": "Operational",
+      "plannedKm": 9,
+      "plannedStations": 9,
+      "original": "2019-12",
+      "expected": null,
+      "opened": "2022-03",
+      "color": "#60A5FA",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Chennai_Metro",
+      "sourceNote": "9 km northern extension of the Blue Line with nine stations, announced 2014, state approval Dec 2015 and central approval Jun 2016, originally deadlined for end 2019. Construction began Jul 2016, trial runs Dec 2020. Passenger service from 14 Feb 2021, with the final station (Wimco Nagar Depot) opening 13 Mar 2022.",
+      "wikipedia": {
+        "table": "Phase 1",
+        "rows": [
+          {
+            "line": "Blue",
+            "from": "Washermanpet",
+            "to": "Wimco Nagar"
+          },
+          {
+            "line": "Blue",
+            "from": "Wimco Nagar",
+            "to": "Wimco Nagar Depot"
+          }
+        ]
+      },
+      "sort": 9
+    },
+    {
+      "id": "maa-yellow",
+      "metro": "MAA",
+      "name": "Yellow Line",
+      "terminals": "Poonamallee Bypass – Lighthouse (Corridor 4)",
+      "phase": "Phase 2",
+      "phaseIds": [
+        "maa-p2"
+      ],
+      "status": "Partly operational",
+      "plannedKm": 26.1,
+      "plannedStations": 27,
+      "original": "2026-12",
+      "expected": "2028-12",
+      "opened": null,
+      "color": "#EAB308",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Chennai_Metro",
+      "sourceNote": "Corridor 4, announced Jul 2017 as a Phase 2 extension from Lighthouse to Poonamallee Bypass. Length and stations are the sum of the cited segments: Poonamallee Bypass–Vadapalani 14.6 km / 11+6 stations and Vadapalani–Lighthouse 11.5 km / 10 stations. The 14.6 km Poonamallee Bypass–Vadapalani stretch (11 stations) opened on 11 Oct 2026, eight months after its announced February 2026 date; Vadapalani–Lighthouse is under construction. Phase 2 was originally deadlined 2026 and is now reported as end-2028, so the corridor’s delay is measured to December 2028.",
+      "wikipedia": {
+        "table": "Phase 2",
+        "rows": [
+          {
+            "line": "Yellow"
+          }
+        ]
+      },
+      "sort": 10
+    },
+    {
+      "id": "maa-purple",
+      "metro": "MAA",
+      "name": "Purple Line",
+      "terminals": "Madhavaram Milk Colony – Siruseri SIPCOT II (Corridor 3)",
+      "phase": "Phase 2",
+      "phaseIds": [
+        "maa-p2"
+      ],
+      "status": "Under construction",
+      "plannedKm": 45.8,
+      "plannedStations": 48,
+      "original": "2026-12",
+      "expected": "2028-12",
+      "opened": null,
+      "color": "#7C3AED",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Chennai_Metro",
+      "sourceNote": "Corridor 3 of Phase 2, announced Jul 2016. Foundation stone laid 20 Nov 2020. Phase 2 was originally deadlined 2026 and is now reported as end-2028.",
+      "wikipedia": {
+        "table": "Phase 2",
+        "rows": [
+          {
+            "line": "Purple"
+          }
+        ]
+      },
+      "sort": 11
+    },
+    {
+      "id": "maa-red",
+      "metro": "MAA",
+      "name": "Red Line",
+      "terminals": "Madhavaram Milk Colony – Sholinganallur (Corridor 5)",
+      "phase": "Phase 2",
+      "phaseIds": [
+        "maa-p2"
+      ],
+      "status": "Under construction",
+      "plannedKm": 47,
+      "plannedStations": 45,
+      "original": "2026-12",
+      "expected": "2028-12",
+      "opened": null,
+      "color": "#DC2626",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Chennai_Metro",
+      "sourceNote": "Corridor 5 of Phase 2, announced Jul 2016. Phase 2 totals 118.9 km and 128 stations as announced (revised to 116.1 km in May 2023 after nine stations were scrapped). Originally deadlined 2026, now reported as end-2028.",
+      "wikipedia": {
+        "table": "Phase 2",
+        "rows": [
+          {
+            "line": "Red"
+          }
+        ]
+      },
+      "sort": 12
+    }
+  ],
+  "openings": [
+    {
+      "metro": "BLR",
+      "corridorId": "blr-pink",
+      "line": "Pink Line",
+      "name": "Kalena Agrahara – Suddagunte Palya",
+      "date": "2026-11-14",
+      "stations": 6,
+      "km": 7.5,
+      "sourceUrl": "https://www.deccanherald.com/india/karnataka/bengaluru/bengaluru-metro-1st-day-of-pink-line-attracts-over-33k-commuters-4218766",
+      "sourceNote": null
+    },
+    {
+      "metro": "MAA",
+      "corridorId": "maa-yellow",
+      "line": "Yellow Line",
+      "name": "Poonamallee Bypass – Vadapalani",
+      "date": "2026-10-11",
+      "stations": 11,
+      "km": 14.6,
+      "sourceUrl": "https://en.wikipedia.org/wiki/Chennai_Metro",
+      "sourceNote": "Phase 2 table on 2 Nov 2026: Poonamallee Bypass–Vadapalani, 14.64 km, 11 stations, opened 11 October 2026."
+    },
+    {
+      "metro": "BLR",
+      "corridorId": "blr-yellow",
+      "line": "Yellow Line",
+      "name": "RV Road – Bommasandra (full line)",
+      "date": "2025-08-11",
+      "stations": 16,
+      "km": 19.15,
+      "sourceUrl": "https://en.wikipedia.org/wiki/Namma_Metro",
+      "sourceNote": "Phase 2 sections table on 2 Nov 2026: Rashtreeya Vidyalaya Road–Delta Electronics Bommasandra, 19.15 km, 16 stations, opened 11 August 2025."
+    },
+    {
+      "metro": "BLR",
+      "corridorId": "blr-green",
+      "line": "Green Line",
+      "name": "Nagasandra – Madavara (Phase 2 north)",
+      "date": "2024-11-07",
+      "stations": 3,
+      "km": 3.14,
+      "sourceUrl": "https://en.wikipedia.org/wiki/Namma_Metro",
+      "sourceNote": "Phase 2 sections table on 2 Nov 2026: Nagasandra–Madavara, 3.14 km, 3 stations, opened 7 November 2024."
+    },
+    {
+      "metro": "MAA",
+      "corridorId": "maa-bluex",
+      "line": "Blue Line Extension",
+      "name": "Washermanpet – Wimco Nagar",
+      "date": "2022-03-13",
+      "stations": 9,
+      "km": 9,
+      "sourceUrl": "https://en.wikipedia.org/wiki/Chennai_Metro",
+      "sourceNote": "Phase 1 table on 2 Nov 2026: Washermanpet–Wimco Nagar (8.57 km, 8 stations, 14 February 2021) and Wimco Nagar–Wimco Nagar Depot (0.5 km, 1 station, 13 March 2022). The opening is dated to the final station."
+    }
+  ],
+  "lineColors": {
+    "Purple Line": "#7C3AED",
+    "Green Line": "#16A34A",
+    "Yellow Line": "#EAB308",
+    "Pink Line": "#EC4899",
+    "Blue Line": "#2563EB",
+    "Blue Line Extension": "#60A5FA",
+    "Red Line": "#DC2626",
+    "Phase 3 (Orange + Red Lines)": "#EA580C",
+    "Phase 3A (Sarjapura - Hebbal)": "#F97316"
+  },
+  "rounds": [
+    {
+      "id": "network",
+      "name": "Network in service",
+      "direction": "more",
+      "scored": false,
+      "note": "Route kilometres carrying passengers. Bengaluru’s total includes the Kalena Agrahara–Suddagunte Palya stretch opened on 14 November 2026, and Chennai’s the Poonamallee Bypass–Vadapalani stretch opened on 11 October 2026."
+    },
+    {
+      "id": "stations",
+      "name": "Stations in service",
+      "direction": "more",
+      "scored": false,
+      "note": "Network totals, which count interchange stations once."
+    },
+    {
+      "id": "opened24",
+      "name": "Opened in last 24 months",
+      "direction": "more",
+      "scored": true,
+      "note": "Openings between 22 December 2024 and 22 December 2026: wide enough to catch a real opening, narrow enough that nobody coasts on work finished a decade ago."
+    },
+    {
+      "id": "delivered",
+      "name": "Sanctioned network delivered",
+      "direction": "more",
+      "scored": true,
+      "note": "How much of the network sanctioned so far is carrying passengers. Bengaluru’s Phase 3A is still a proposal, so it is not counted."
+    },
+    {
+      "id": "avgDelay",
+      "name": "Average delay per late corridor",
+      "direction": "less",
+      "scored": true,
+      "note": "Fairer than the total, which would penalise whichever city simply has more corridors."
+    },
+    {
+      "id": "worstDelay",
+      "name": "Worst single delay",
+      "direction": "less",
+      "scored": true,
+      "note": "The single most overdue corridor in each city."
+    },
+    {
+      "id": "costKm",
+      "name": "Cost per kilometre",
+      "direction": "less",
+      "scored": true,
+      "note": "Not like-for-like: underground corridors cost far more, and Chennai has proportionally more of them."
+    },
+    {
+      "id": "overrun",
+      "name": "Cost overrun",
+      "direction": "less",
+      "scored": true,
+      "note": "Revised cost against sanctioned cost, for the phases that have published a revised figure."
+    }
+  ],
+  "rules": [
+    "Every figure on the page was last checked by hand against its cited source on 1 November 2026.",
+    "Openings, lengths, stations and due dates were compared with their sources again on 22 December 2026, and a person approved every change.",
+    "A hand-verified baseline holds original deadlines, lengths, station counts and sanctioned costs, each with a source and a note explaining its basis. Scrapers never overwrite it.",
+    "Scrapers append a timestamped snapshot on every run, so history is recorded rather than overwritten.",
+    "Scraped values are cross-checked against the baseline. A gap over 5%, a new opening or a moved due date is put to a person, who accepts it or keeps the figure here.",
+    "Anything unparseable is stored as unavailable and shown as “Not yet announced”. Nothing is estimated, and nothing defaults to zero.",
+    "Delay is measured against the first announced deadline, never a later revised one. Cost overrun is only claimed where a revised figure has actually been published."
+  ],
+  "kept": []
+}
