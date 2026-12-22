@@ -1,7 +1,7 @@
 {
   "generatedFrom": {
     "file": "metro-tracker/web/src/data/overview.js",
-    "sha256": "e5e71b074afb11d1018cc55a8e79dcf68c49583919dee5b5f430b0dc331b2334",
+    "sha256": "9fa6eeb4acaffe96eca543966af4f5265f0a60536155f9fd2e577c4ef27dff95",
     "snapshotUpdatedAt": "2026-12-22"
   },
   "curatedAt": "2026-12-22",
@@ -135,11 +135,11 @@
       "plannedKm": 21.3,
       "plannedStations": 18,
       "original": "2020-12",
-      "expected": "2027-03",
+      "expected": "2027-06",
       "opened": null,
       "color": "#EC4899",
-      "sourceUrl": "https://en.wikipedia.org/wiki/Pink_Line_(Namma_Metro)",
-      "sourceNote": "Phase 2 line, originally deadlined 2020, then March 2025, then December 2026. The 7.5 km elevated section, Kalena Agrahara to Suddagunte Palya (formerly Tavarekere), opened on 14 November 2026. The delay is measured to March 2027, the date given for the 13.8 km underground section in November 2026. 12 of its 18 stations are underground, the main driver of the slip.",
+      "sourceUrl": "https://metrorailnews.in/bengaluru-metro-pink-line-underground-trials-2027/",
+      "sourceNote": "Phase 2 line, originally deadlined 2020, then March 2025, then December 2026. The 7.5 km elevated section, Kalena Agrahara to Suddagunte Palya (formerly Tavarekere), opened on 14 November 2026. The delay is measured to June 2027: in December 2026 BMRCL’s managing director gave mid-2027 for the 13.8 km underground section, in place of March 2027. 12 of its 18 stations are underground, the main driver of the slip.",
       "wikipedia": {
         "table": "Phase 2",
         "rows": [

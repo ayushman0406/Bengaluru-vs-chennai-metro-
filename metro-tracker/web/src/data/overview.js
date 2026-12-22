@@ -23,8 +23,8 @@ export const CITIES = {
     fill: '#1D4ED8',
     overrunCr: 22030,
     overrunPct: 67.2,
-    yearsLate: 22.0,
-    delayMonths: 264,
+    yearsLate: 22.3,
+    delayMonths: 267,
     openKm: 103.6,
     sanctionedKm: 220.4,
     costPerKm: 387,
@@ -57,7 +57,7 @@ export const CITIES = {
 
 export const COMBINED = {
   overrunCr: 26430,
-  yearsLate: 35.8,
+  yearsLate: 36.1,
   opened24mKm: 41.3,
   sanctionedCrLakh: 1.45,
   currentCrLakh: 1.71,
@@ -120,7 +120,7 @@ export const ROUNDS = [
     name: 'Worst single delay',
     direction: 'less',
     winner: 'MAA',
-    blr: { value: 75, label: '75 mo' },
+    blr: { value: 78, label: '78 mo' },
     maa: { value: 38, label: '38 mo' },
     note: 'The single most overdue corridor in each city.',
   },
@@ -147,7 +147,7 @@ export const ROUNDS = [
 export const NEXT_ROUND = {
   BLR: [
     'Blue Line: first deadline December 2025, now expected March 2028. Every month it slips adds to the delay rounds Chennai already leads.',
-    'Pink Line is due in March 2027. Opening all 13.8 km would lift delivery from 47.0% to 53.3% and widen the lead.',
+    'Pink Line is due in June 2027. Opening all 13.8 km would lift delivery from 47.0% to 53.3% and widen the lead.',
     'Running 67% over budget on the two phases with a revised cost, with 116.8 km sanctioned but not yet carrying anyone.',
   ],
   MAA: [
@@ -332,12 +332,12 @@ export const CORRIDORS = [
     plannedKm: 21.3,
     plannedStations: 18,
     original: '2020-12',
-    expected: '2027-03',
+    expected: '2027-06',
     opened: null,
-    delayLabel: '6 yr 3 mo',
-    delayMonths: 75,
-    source: 'https://en.wikipedia.org/wiki/Pink_Line_(Namma_Metro)',
-    note: 'Phase 2 line, originally deadlined 2020, then March 2025, then December 2026. The 7.5 km elevated section, Kalena Agrahara to Suddagunte Palya (formerly Tavarekere), opened on 14 November 2026. The delay is measured to March 2027, the date given for the 13.8 km underground section in November 2026. 12 of its 18 stations are underground, the main driver of the slip.',
+    delayLabel: '6 yr 6 mo',
+    delayMonths: 78,
+    source: 'https://metrorailnews.in/bengaluru-metro-pink-line-underground-trials-2027/',
+    note: 'Phase 2 line, originally deadlined 2020, then March 2025, then December 2026. The 7.5 km elevated section, Kalena Agrahara to Suddagunte Palya (formerly Tavarekere), opened on 14 November 2026. The delay is measured to June 2027: in December 2026 BMRCL’s managing director gave mid-2027 for the 13.8 km underground section, in place of March 2027. 12 of its 18 stations are underground, the main driver of the slip.',
   },
   {
     id: 'blr-blue',

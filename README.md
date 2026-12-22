@@ -28,7 +28,7 @@ years rather than how well either city is building now (`scored: false` in `over
 | Opened in last 24 months | more | 26.7 km | 14.6 km | BLR |
 | Sanctioned network delivered | more | 47.0% | 39.7% | BLR |
 | Average delay per late corridor | less | 53 mo | 28 mo | MAA |
-| Worst single delay | less | 75 mo | 38 mo | MAA |
+| Worst single delay | less | 78 mo | 38 mo | MAA |
 | Cost per kilometre | less | ₹387 cr | ₹497 cr | BLR |
 | Cost overrun | less | 67.2% | 30.1% | MAA |
 
@@ -40,7 +40,9 @@ taken over the phases that actually published a revised cost, not over every pha
 
 The sources were read again on **22 Dec 2026**, and one opening was added: the elevated half of Bengaluru's
 Pink Line, Kalena Agrahara–Suddagunte Palya (7.5 km, six stations, 14 Nov 2026). The 24-month window moved
-to that date too, so the Green Line's November 2024 extension (3.1 km) no longer counts in it.
+to that date too, so the Green Line's November 2024 extension (3.1 km) no longer counts in it. The line's
+underground half moved from March 2027 to June 2027, which is how this page reads the "mid-2027" that
+BMRCL's managing director gave in December 2026.
 
 The delivery round uses a 24-month window. Twelve months was zero for both cities, which reads as
 missing data rather than as the indictment it is; a single 24-month round also avoids double-counting
